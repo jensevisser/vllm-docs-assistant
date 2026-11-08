@@ -1,0 +1,171 @@
+"""Zet de Markdown-bestanden van deze repo om naar losse PDF's in pdf/.
+
+De originelen blijven staan; pdf/ spiegelt de mappenstructuur, dus
+notes/code/llm_client-a.md wordt pdf/notes/code/llm_client-a.pdf.
+
+Draaien (haalt markdown-it-py en pygments los van de projectomgeving op):
+
+    uv run --no-project --with markdown-it-py --with pygments scripts/md_naar_pdf.py
+
+Eén of een paar bestanden:
+
+    uv run --no-project --with markdown-it-py --with pygments scripts/md_naar_pdf.py notes/00-het-grote-plaatje.md
+
+Voor één gebundelde PDF om elders te studeren: zie scripts/studieboek.py.
+Dit bestand levert ook de gereedschappen die dat script gebruikt.
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import date
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+from pygments import highlight as pyg_highlight
+from pygments.formatters import HtmlFormatter
+from pygments.lexers import get_lexer_by_name
+from pygments.util import ClassNotFound
+
+WORTEL = Path(__file__).resolve().parent.parent
+NEGEER = {".git", ".venv", ".pytest_cache", "__pycache__", ".ruff_cache", ".mypy_cache", "node_modules", "pdf"}
+CHROMES = ("google-chrome-stable", "chromium", "google-chrome", "brave")
+
+SJABLOON = """<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">{basis}<title>{titel}</title>
+<style>
+{css}
+</style></head>
+<body>
+{inhoud}
+</body></html>
+"""
+
+
+def markeer_code(code: str, lang: str, attrs: str = "") -> str:
+    """Kleurt een codeblok met pygments; lege string = markdown-it doet het zelf."""
+    if not lang:
+        return ""
+    try:
+        lexer = get_lexer_by_name(lang)
+    except ClassNotFound:
+        return ""
+    kern = pyg_highlight(code, lexer, HtmlFormatter(nowrap=True))
+    # Begint met <pre, dus markdown-it gebruikt dit blok ongewijzigd.
+    return f'<pre class="highlight"><code>{kern}</code></pre>'
+
+
+def maak_parser(ankers: dict[Path, str] | None = None) -> MarkdownIt:
+    """ankers = {bronbestand: anker-id}; dan worden .md-links interne sprongen
+    binnen één gebundelde PDF. Zonder ankers wijzen ze naar het losse .pdf."""
+
+    def link_open(self, tokens, idx, options, env) -> str:
+        href = tokens[idx].attrGet("href") or ""
+        if not href.startswith(("http://", "https://", "mailto:", "#")):
+            pad, hekje, anker = href.partition("#")
+            if pad.endswith(".md"):
+                doel = None
+                if ankers is not None and (bron := env.get("bron")):
+                    kandidaat = (Path(bron).parent / pad).resolve()
+                    doel = ankers.get(kandidaat)
+                tokens[idx].attrSet("href", f"#{doel}" if doel else f"{pad[:-3]}.pdf{hekje}{anker}")
+        return self.renderToken(tokens, idx, options, env)
+
+    md = MarkdownIt("commonmark", {"highlight": markeer_code})
+    md.enable(["table", "strikethrough"])
+    md.add_render_rule("link_open", link_open)
+    return md
+
+
+def bouw_css() -> str:
+    return "\n".join([
+        HtmlFormatter(style="friendly").get_style_defs("pre.highlight"),
+        (Path(__file__).parent / "pdf-stijl.css").read_text(encoding="utf-8"),
+    ])
+
+
+def vind_chrome() -> str | None:
+    return next((c for c in CHROMES if shutil.which(c)), None)
+
+
+def html_naar_pdf(html: str, pdf_pad: Path, chrome: str, tmp: Path, naam: str, outline: bool = False) -> None:
+    """Print een HTML-string naar PDF met headless Chrome."""
+    tijdelijk = tmp / f"{naam}.html"
+    tijdelijk.write_text(html, encoding="utf-8")
+    pdf_pad.parent.mkdir(parents=True, exist_ok=True)
+    vlaggen = [
+        chrome, "--headless", "--disable-gpu",
+        f"--user-data-dir={tmp / 'chrome-profiel'}",
+        "--no-pdf-header-footer",
+        "--virtual-time-budget=5000",
+    ]
+    if outline:
+        vlaggen.append("--generate-pdf-document-outline")
+    vlaggen += [f"--print-to-pdf={pdf_pad}", tijdelijk.as_uri()]
+    subprocess.run(vlaggen, check=True, capture_output=True)
+
+
+def zoek_markdown(paden: list[str]) -> list[Path]:
+    if paden:
+        return [Path(p).resolve() for p in paden]
+    return sorted(
+        p for p in WORTEL.rglob("*.md")
+        if not NEGEER & set(p.relative_to(WORTEL).parts)
+    )
+
+
+def naar_pdf(md_pad: Path, pdf_pad: Path, md: MarkdownIt, css: str, chrome: str, tmp: Path) -> None:
+    bron = md_pad.relative_to(WORTEL).as_posix()
+    kop = f'<div class="bronregel"><span>{bron}</span><span>omgezet {date.today().isoformat()}</span></div>'
+    html = SJABLOON.format(
+        # <base> zodat relatieve plaatjes vanuit de bronmap blijven werken.
+        basis=f'<base href="{md_pad.parent.as_uri()}/">',
+        titel=md_pad.stem,
+        css=css,
+        inhoud=kop + md.render(md_pad.read_text(encoding="utf-8"), {"bron": md_pad}),
+    )
+    html_naar_pdf(html, pdf_pad, chrome, tmp, md_pad.stem)
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description="Markdown naar losse PDF's, originelen blijven staan.")
+    p.add_argument("paden", nargs="*", help="losse .md-bestanden (leeg = alles in de repo)")
+    p.add_argument("--uit", default="pdf", help="uitvoermap, relatief aan de repo (standaard: pdf)")
+    args = p.parse_args()
+
+    chrome = vind_chrome()
+    if chrome is None:
+        print(f"Geen browser gevonden om mee te printen; gezocht naar: {', '.join(CHROMES)}", file=sys.stderr)
+        return 1
+
+    bestanden = zoek_markdown(args.paden)
+    if not bestanden:
+        print("Geen .md-bestanden gevonden.", file=sys.stderr)
+        return 1
+
+    css, md, uit = bouw_css(), maak_parser(), WORTEL / args.uit
+    mislukt: list[str] = []
+
+    with tempfile.TemporaryDirectory(prefix="md-naar-pdf-") as map_naam:
+        tmp = Path(map_naam)
+        for md_pad in bestanden:
+            relatief = md_pad.relative_to(WORTEL)
+            pdf_pad = uit / relatief.with_suffix(".pdf")
+            try:
+                naar_pdf(md_pad, pdf_pad, md, css, chrome, tmp)
+            except (subprocess.CalledProcessError, OSError) as fout:
+                mislukt.append(f"{relatief}: {fout}")
+                print(f"  MISLUKT  {relatief}", file=sys.stderr)
+            else:
+                print(f"  {relatief}  ->  {pdf_pad.relative_to(WORTEL)}  ({pdf_pad.stat().st_size // 1024} kB)")
+
+    print(f"\n{len(bestanden) - len(mislukt)} van {len(bestanden)} omgezet naar {uit.relative_to(WORTEL)}/")
+    for regel in mislukt:
+        print(f"mislukt: {regel}", file=sys.stderr)
+    return 1 if mislukt else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

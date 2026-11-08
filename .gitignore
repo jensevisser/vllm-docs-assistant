@@ -5,3 +5,5 @@ __pycache__/
 .env
 .claude/
 *.code-workspace
+# gegenereerd uit de .md-bestanden met scripts/md_naar_pdf.py
+pdf/
