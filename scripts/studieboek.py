@@ -18,7 +18,9 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from md_naar_pdf import SJABLOON, WORTEL, bouw_css, html_naar_pdf, maak_parser, markeer_code, vind_chrome
+from md_naar_pdf import (
+    SJABLOON, WORTEL, bouw_css, html_naar_pdf, maak_parser, markeer_code, verklein, vind_chrome,
+)
 
 TITEL = "vllm-docs-assistant — studieboek"
 
@@ -128,8 +130,10 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="studieboek-") as map_naam:
         html_naar_pdf(html, pdf_pad, chrome, Path(map_naam), "studieboek", outline=True)
 
+    bespaard = verklein(pdf_pad)
+    erbij = f", {bespaard // 1024} kB kleiner door qpdf" if bespaard > 0 else ""
     print(f"{len(bestanden)} hoofdstukken in {len(alles)} delen  ->  {args.uit}  "
-          f"({pdf_pad.stat().st_size // 1024} kB)")
+          f"({pdf_pad.stat().st_size // 1024} kB{erbij})")
     return 0
 
 
