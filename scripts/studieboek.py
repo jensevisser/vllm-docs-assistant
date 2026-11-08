@@ -26,6 +26,8 @@ TITEL = "vllm-docs-assistant — studieboek"
 def delen() -> list[tuple[str, list[Path]]]:
     """De stof in leesvolgorde. Lege of ontbrekende bestanden vallen af."""
     rauw = [
+        # Voorop, zodat je buiten de deur ziet waar je staat en wat de volgende stap is.
+        ("Deel 0 — Waar we staan", [WORTEL / "VOORTGANG.md"]),
         ("Deel 1 — Lessen", sorted((WORTEL / "notes").glob("[0-9]*.md"))),
         ("Deel 2 — Rondleidingen door de code", sorted((WORTEL / "notes/code").glob("*.md"))),
         ("Deel 3 — Spiekbriefjes", sorted((WORTEL / "notes/naslag").glob("*.md"))),
@@ -35,6 +37,8 @@ def delen() -> list[tuple[str, list[Path]]]:
             *sorted((WORTEL / "tests").glob("*.py")),
             *sorted((WORTEL / "notes/code/voorbeelden").glob("*.py")),
         ]),
+        # Achteraan: naslag over de werkwijze, niet om te studeren.
+        ("Deel 6 — Afspraken en overzicht", [WORTEL / "CLAUDE.md", WORTEL / "README.md"]),
     ]
     return [(naam, [p for p in paden if p.is_file() and p.stat().st_size > 0]) for naam, paden in rauw]
 

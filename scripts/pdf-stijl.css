@@ -32,8 +32,10 @@ body {
 }
 
 /* Belangrijk: is één element breder dan de tekstkolom, dan verkleint Chrome
-   zonder melding het hele document (gemeten: 12,22 pt -> 10,53 pt woordhoogte).
-   Alles wat een lang, onbreekbaar woord kan bevatten, moet dus mogen afbreken. */
+   zonder melding het HELE document (zie FM-002 in FAILURE_MODES.md).
+   Verzekering: alles wat een lang, onbreekbaar woord kan bevatten, mag afbreken.
+   Let op: in de metingen van 8 november was deze regel niet wat de verkleining
+   tegenhield — dat zijn de regels op `pre` hieronder en smalle tabellen. */
 h1, h2, h3, h4, th, td, a, li { overflow-wrap: break-word; }
 
 h1, h2, h3, h4 {
@@ -52,7 +54,10 @@ li { margin: 0.2em 0; }
 
 a { color: #1a4f8a; text-decoration: none; }
 
-/* Code: altijd afbreken, anders snijdt Chrome lange regels van de pagina af. */
+/* Code: altijd afbreken. Zonder deze twee regels snijdt Chrome de lange regel
+   niet af, maar verkleint hij het hele document: gemeten 12,22 -> 9,02 pt
+   (73,8%) bij één lange commandoregel. Dit is de belangrijkste regel tegen
+   FM-002. */
 code {
   font-family: "DejaVu Sans Mono", monospace;
   font-size: 9pt;

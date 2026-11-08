@@ -11,8 +11,18 @@ Eén of een paar bestanden:
 
     uv run --no-project --with markdown-it-py --with pygments scripts/md_naar_pdf.py notes/00-het-grote-plaatje.md
 
+Opruimen wat van een verdwenen of hernoemd .md-bestand is overgebleven:
+
+    uv run --no-project --with markdown-it-py --with pygments scripts/md_naar_pdf.py --schoon
+
 Voor één gebundelde PDF om elders te studeren: zie scripts/studieboek.py.
 Dit bestand levert ook de gereedschappen die dat script gebruikt.
+
+Let op: de hook (scripts/pdf_hook.sh) bouwt alleen het studieboek. Losse PDF's
+maak je met de hand, bijvoorbeeld om één spiekbriefje te printen; in een losse
+PDF wijzen verwijzingen naar andere lessen naar buurbestanden, dus los van de
+map werken ze niet. Daarom is --schoon er nog: na een handmatige volledige run
+kunnen er PDF's achterblijven van bestanden die je hebt hernoemd of verwijderd.
 """
 
 import argparse
@@ -108,12 +118,37 @@ def html_naar_pdf(html: str, pdf_pad: Path, chrome: str, tmp: Path, naam: str, o
 
 
 def zoek_markdown(paden: list[str]) -> list[Path]:
+    """Losse paden, of alles in de repo. Buiten de repo kan niet: de uitvoermap
+    spiegelt de mappenstructuur, dus elk bestand moet onder WORTEL liggen."""
     if paden:
-        return [Path(p).resolve() for p in paden]
+        binnen = []
+        for pad in (Path(p).resolve() for p in paden):
+            if pad.is_relative_to(WORTEL):
+                binnen.append(pad)
+            else:
+                print(f"  OVERGESLAGEN  {pad}: ligt buiten {WORTEL}", file=sys.stderr)
+        return binnen
     return sorted(
         p for p in WORTEL.rglob("*.md")
         if not NEGEER & set(p.relative_to(WORTEL).parts)
     )
+
+
+def ruim_op(uit: Path, bestanden: list[Path]) -> list[Path]:
+    """Gooit PDF's weg waarvan het .md-bestand verdwenen of hernoemd is.
+
+    Het studieboek blijft staan: dat heeft geen .md-tegenhanger.
+    """
+    verwacht = {uit / p.relative_to(WORTEL).with_suffix(".pdf") for p in bestanden}
+    verwacht.add(uit / "studieboek.pdf")
+    weg = [p for p in sorted(uit.rglob("*.pdf")) if p not in verwacht]
+    for pdf in weg:
+        pdf.unlink()
+    # Mappen die daardoor leeg zijn, gaan mee; de diepste eerst.
+    for map_ in sorted(uit.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+        if map_.is_dir() and not any(map_.iterdir()):
+            map_.rmdir()
+    return weg
 
 
 def naar_pdf(md_pad: Path, pdf_pad: Path, md: MarkdownIt, css: str, chrome: str, tmp: Path) -> None:
@@ -133,7 +168,13 @@ def main() -> int:
     p = argparse.ArgumentParser(description="Markdown naar losse PDF's, originelen blijven staan.")
     p.add_argument("paden", nargs="*", help="losse .md-bestanden (leeg = alles in de repo)")
     p.add_argument("--uit", default="pdf", help="uitvoermap, relatief aan de repo (standaard: pdf)")
+    p.add_argument("--schoon", action="store_true",
+                   help="verwijder PDF's zonder .md-bestand (alleen bij een volledige run)")
     args = p.parse_args()
+
+    if args.schoon and args.paden:
+        print("--schoon werkt alleen bij een volledige run, dus zonder losse bestanden.", file=sys.stderr)
+        return 1
 
     chrome = vind_chrome()
     if chrome is None:
@@ -160,6 +201,10 @@ def main() -> int:
                 print(f"  MISLUKT  {relatief}", file=sys.stderr)
             else:
                 print(f"  {relatief}  ->  {pdf_pad.relative_to(WORTEL)}  ({pdf_pad.stat().st_size // 1024} kB)")
+
+    if args.schoon:
+        for pdf in ruim_op(uit, bestanden):
+            print(f"  VERWIJDERD  {pdf.relative_to(WORTEL)}")
 
     print(f"\n{len(bestanden) - len(mislukt)} van {len(bestanden)} omgezet naar {uit.relative_to(WORTEL)}/")
     for regel in mislukt:
