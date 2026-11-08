@@ -13,6 +13,7 @@
 - [`src/llm_client.py` — deel B](code/llm_client-b.md): fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat als niemand hem opvangt.
 - [`src/llm_client.py` — deel C](code/llm_client-c.md): fouten gooien en vertalen (`raise`, het eigen fouttype `LLMError`, `raise ... from e`), en één gat in de foutafhandeling.
 - [`src/llm_client.py` — deel D](code/llm_client-d.md): de stopwatch, de inhoud controleren, `ChatResult` met `@dataclass`, en `chat()` zelf draaien.
+- [Bouwstap 2a — de eerste test, met een nep-server](code/tests-llm_client-a.md): waarom niet tegen de echte Ollama, pytest en `assert`, `httpx.MockTransport`, een functie als argument, en `pythonpath`.
 
 - [Zijpad: `sys.argv`](code/sys-argv.md): woorden meegeven op de opdrachtregel, waarom `[0]` het bestand zelf is, en wanneer je `argparse` wilt. Geen projectcode; komt uit de voorbeeldbestanden.
 
@@ -26,3 +27,4 @@ Spiekbriefjes om snel iets op te zoeken, één onderwerp per bestand.
 - [README](naslag/readme-checklist.md): wat een sterke README bevat.
 - [Python](naslag/python-spiekbriefje.md): de Python-constructies uit dit project, met waar je ze tegenkomt. Groeit mee.
 - [Python fouten](naslag/python-fouten-spiekbriefje.md): fouten opvangen, gooien en vertalen; de stamboom van fouten.
+- [pytest](naslag/pytest-spiekbriefje.md): namen, draaien, `assert`, een nep-server voor httpx, en `pythonpath`.

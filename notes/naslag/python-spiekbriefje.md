@@ -18,6 +18,7 @@ Fouten (`try`, `except`, `raise`) staan op een eigen spiekbriefje: [python-foute
 - [Dataclass: een paar gegevens bij elkaar houden](#dataclass-een-paar-gegevens-bij-elkaar-houden)
 - [Het @-teken: een decorator](#het--teken-een-decorator)
 - [Twee klokken: `perf_counter` tegenover `time.time`](#twee-klokken-hoe-lang-perf_counter-tegenover-wanneer-timetime)
+- [Een functie als argument (callback)](#een-functie-als-argument-callback)
 - [Kleine bekenden](#kleine-bekenden)
 - [Docstring: beschrijving bij een functie of class](#docstring-beschrijving-bij-een-functie-of-class)
 
@@ -271,6 +272,31 @@ duur = time.perf_counter() - start      # seconden, als float
 
 Het losse getal van `perf_counter` zegt niets; alleen het verschil van twee aflezingen. Meet je een duur met `time.time()`, dan kan een klokcorrectie je een negatieve of te lange duur geven. Omgekeerd kun je met `perf_counter` geen datum opschrijven.
 *Zie: `chat()`, regels 51 en 67 · rondleiding deel D, sectie 2.*
+
+## Een functie als argument (callback)
+
+```python
+def meet_reeks(lees_af, aantal):          # lees_af is een functie
+    metingen = []
+    for n in range(aantal):
+        metingen.append(lees_af(n))       # hier wordt hij aangeroepen
+    return metingen
+
+def nep_multimeter(n):
+    return 10.0003
+
+meet_reeks(nep_multimeter, 3)             # [10.0003, 10.0003, 10.0003]
+```
+
+| Je schrijft | Betekenis |
+|---|---|
+| `nep_multimeter` | de functie **zelf**, als waarde om door te geven |
+| `nep_multimeter(0)` | **roep hem aan**, en gebruik wat eruit komt |
+
+Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimeter at 0x7fb8b451dc60>`.
+Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
+De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
+*Zie: `tests/test_llm_client.py`, regels 27–31 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 5 · `../code/voorbeelden/functie_als_argument.py`.*
 
 ## Kleine bekenden
 
