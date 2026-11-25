@@ -1,6 +1,6 @@
 """Een functie als argument: je geeft geen waarde mee, maar een stukje gedrag.
 
-Hoort bij notes/code/tests-llm_client-a.md, sectie 5.
+Hoort bij notes/code/tests-llm_client-a.md, sectie 2.
 Draaien: uv run python notes/code/voorbeelden/functie_als_argument.py
 """
 

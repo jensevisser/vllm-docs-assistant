@@ -8,6 +8,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
 pythonpath = ["."]   # zodat `from src.llm_client import chat` werkt in tests
+testpaths = ["tests"]  # `uv run pytest` zonder argumenten kijkt alleen hier, niet in notes/
 
 [dependency-groups]
 dev = [

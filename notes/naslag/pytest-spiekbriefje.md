@@ -1,11 +1,13 @@
 # pytest — spiekbriefje
 
-Tests schrijven en draaien. De uitleg staat in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md).
+Tests schrijven en draaien. De theorie staat in les [02d](../02d-tests-en-pytest.md) en [02e](../02e-de-nep-server.md), onze eigen test in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md).
 
 **Inhoud**
 - [Namen: wat pytest vindt](#namen-wat-pytest-vindt)
 - [Draaien](#draaien)
 - [Controleren met assert](#controleren-met-assert)
+- [Floats vergelijken: pytest.approx](#floats-vergelijken-pytestapprox)
+- [De uitslag: punt, F en E](#de-uitslag-punt-f-en-e)
 - [Een nep-server voor httpx](#een-nep-server-voor-httpx)
 - [src niet gevonden](#src-niet-gevonden)
 
@@ -50,6 +52,30 @@ E         + hallo               ← werkelijk
 Eén controle per regel, niet alles in één `assert ... and ...`: dan zie je meteen welke faalt.
 Leg alleen vast wat vastligt. Een duur is niet vast: `assert result.seconds >= 0.0`, geen vaste waarde.
 
+## Floats vergelijken: pytest.approx
+
+```python
+0.1 + 0.2 == 0.3                      # False: 0.30000000000000004
+0.1 + 0.2 == pytest.approx(0.3)       # True
+pytest.approx(0.3, rel=1e-3)          # relatieve tolerantie: een promille
+pytest.approx(0.3, abs=0.01)          # absolute marge: 0,01
+```
+
+Standaard is `rel=1e-6`, een miljoenste van de waarde. Exact vergelijken mag bij tekst, tokenaantallen en statuscodes; alles wat berekend is met floats krijgt een tolerantie.
+*Zie: les [02d](../02d-tests-en-pytest.md), stap 3 · `../code/voorbeelden/test_tolerantie_voorbeeld.py`.*
+
+## De uitslag: punt, F en E
+
+| Teken | Betekenis |
+|---|---|
+| `.` | geslaagd |
+| `F` | *failed*: de test is gedraaid en er kwam een fout uit (niet alleen een `assert`: ook een `TypeError` in je code) |
+| `E` | *error*: het ging mis buiten de test, bijv. bij het inlezen (`collected 0 items / 1 error`) |
+
+Bij een `F` toont pytest ook de waarden waarmee de functie werd aangeroepen (`a = 0.1, b = '0.2'`).
+**Nooit gezien dat een test rood werd? Dan weet je niet of hij meet.** Schrijf hem vóór de reparatie, of sloop even iets.
+*Zie: les [02d](../02d-tests-en-pytest.md), stap 5 en 6.*
+
 ## Een nep-server voor httpx
 
 ```python
@@ -66,6 +92,22 @@ Geen netwerk, geen Ollama, geen GPU; een test draait in honderdsten van seconden
 In de nep-server is het verzoek te lezen: `request.method`, `request.url`, `request.content` (bytes).
 Gebruik een **echt gemeten** antwoord als nep-antwoord; verzin er geen.
 *Zie: `tests/test_llm_client.py`.*
+
+**Stub of spion.** Een stub geeft alleen een antwoord terug en test dus de terugweg. Een spion bewaart ook wat hij binnenkrijgt, zodat de test na de aanroep kan controleren wat er *verstuurd* is:
+
+```python
+ontvangen: list[str] = []
+
+def nep_multimeter(opdracht: str) -> str:
+    ontvangen.append(opdracht)      # meekijken
+    return "+1.00003E+01"
+
+meet_spanning(10, nep_multimeter)
+assert ontvangen == ["MEAS:VOLT:DC? 10"]
+```
+
+Met alleen een stub blijft een test groen als je code het verkeerde verzoek stuurt.
+*Zie: les [02e](../02e-de-nep-server.md), stap 4 · `../code/voorbeelden/test_spion_voorbeeld.py`.*
 
 ## src niet gevonden
 

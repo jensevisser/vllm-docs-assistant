@@ -14,6 +14,7 @@ Fouten (`try`, `except`, `raise`) staan op een eigen spiekbriefje: [python-foute
 - [and / or in een voorwaarde, en kortsluiting](#and--or-in-een-voorwaarde-en-kortsluiting)
 - [Een lijst of dict als standaardwaarde (valkuil)](#een-lijst-of-dict-als-standaardwaarde-valkuil)
 - [Naam versus ding (wat het is-gelijkteken doet)](#naam-versus-ding-wat-het-is-gelijkteken-doet)
+- [Hoe lang een object leeft, en wie erbij kan](#hoe-lang-een-object-leeft-en-wie-erbij-kan)
 - [Overerving: een class bouwen op een andere class](#overerving-een-class-bouwen-op-een-andere-class)
 - [Dataclass: een paar gegevens bij elkaar houden](#dataclass-een-paar-gegevens-bij-elkaar-houden)
 - [Het @-teken: een decorator](#het--teken-een-decorator)
@@ -184,6 +185,38 @@ log.append(10.0)     # op het ding ZELF schrijven → iedereen met dezelfde stic
 Daarom werkt `log = log or []`: een meegegeven logboek blijft, anders komt er een nieuw lijstje.
 `log = []` altijd: gooit ook een bewust meegegeven logboek weg.
 
+## Hoe lang een object leeft, en wie erbij kan
+
+**Een object leeft zolang er een verwijzing naar wijst, en je kunt er alleen bij als je die verwijzing hebt.** Dat geldt voor elk object: een lijst, een dict, een `Meting`, een `ChatResult`, en ook een functie.
+
+Een verwijzing komt alleen naar buiten als jij hem naar buiten brengt:
+- met `return`;
+- als argument aan een andere functie (`meet(s)`, `MockTransport(nep_ollama)`);
+- door hem op te slaan in iets dat buiten bestaat (`ontvangen.append(...)`);
+- doordat een binnenste functie hem vasthoudt en die functie zelf naar buiten gaat. Vakterm: **closure**.
+
+Doe je niets daarvan, dan ruimt Python het object op zodra de functie klaar is. Het blijft niet "ergens bewaard", ook niet voor een andere geneste functie ernaast.
+
+```python
+def diep():
+    metingen = [10.0003, 9.9998]       # geen return: weg zodra diep() klaar is
+
+def diep_met_return():
+    metingen = [10.0003, 9.9998]
+    return metingen                    # de verwijzing gaat mee naar buiten
+
+bewaard = diep_met_return()            # leeft door zolang 'bewaard' ernaar wijst
+```
+
+| Vraag | Antwoord |
+|---|---|
+| Waar werkt een naam die in een functie is gemaakt? | alleen in die functie (lokaal). Een binnenste laag mag hem lezen: Python zoekt een naam van binnen naar buiten (eigen laag → laag erboven → het bestand). Een buitenste laag ziet de namen van een binnenste nooit |
+| `=` op een naam in een binnenste laag? | maakt daar een nieuwe, eigen naam; die van buiten blijft. Schrijven op het ding zelf (`.append`, `m.waarde = ...`) ziet iedereen met een verwijzing (zie hierboven) |
+| Wanneer ontstaat een functie-object? | als de `def` draait. Een `def` binnen een functie draait bij elke aanroep van die functie opnieuw: elke keer een nieuw object |
+| Wat is echt overal te lezen? | alleen een naam bovenin het bestand, buiten alle functies (zoals `ANTWOORD_OK` in de tests). Voor gegevens die veranderen doen we dat niet: die geven we door |
+
+*Zie: `../code/voorbeelden/lijst_diep_genest.py` (wanneer Python de lijst opruimt) · `../code/voorbeelden/functie_in_functie.py` (closure: de spion houdt zijn lijst vast) · les [02e](../02e-de-nep-server.md), stap 4.*
+
 ## Overerving: een class bouwen op een andere class
 
 ```python
@@ -296,7 +329,7 @@ meet_reeks(nep_multimeter, 3)             # [10.0003, 10.0003, 10.0003]
 Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimeter at 0x7fb8b451dc60>`.
 Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
 De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
-*Zie: `tests/test_llm_client.py`, regels 27–31 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 5 · `../code/voorbeelden/functie_als_argument.py`.*
+*Zie: `tests/test_llm_client.py`, regels 27–31 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · `../code/voorbeelden/functie_als_argument.py`.*
 
 ## Kleine bekenden
 

@@ -1,11 +1,17 @@
 # Lessen
 
+**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na les 02c komt de rondleiding door `src/llm_client.py` (deel A–D). Na les 02f komt de uitleg van bouwstap 2a. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt.
+
 - [00 — Het grote plaatje](00-het-grote-plaatje.md): wat we in Project 1 bouwen, wat RAG is, waarom we meten, en waar Sprint 0 past. Zonder code.
 - [01a — Van vraag naar antwoord: tokens en token voor token](01a-tokens-en-genereren.md): wat een token is, de kansverdeling over het volgende token, waarom uitvoer trager is dan invoer.
 - [01b — Wat het model ziet en wat het weet](01b-wat-het-model-ziet.md): chat template, geen geheugen tussen aanroepen, context window, knowledge cutoff.
 - [02a — Je vraag naar Ollama en het antwoord terug](02a-vraag-en-antwoord-over-http.md): server en client, HTTP-verzoek en -antwoord met statuscode, JSON.
 - [02b — Streaming, wachten en de koude start](02b-streaming-en-timeouts.md): waarom `stream: false`, wat een timeout is, en waarom de eerste vraag na een pauze traag is.
 - [02c — Wat er mis kan gaan, en hoe `chat()` het meldt](02c-wat-er-mis-kan-gaan.md): de foutketen van vijf schakels, het eigen fouttype `LLMError`, de oorzaak bewaren en een foutmelding van onderen lezen.
+- [02d — Tests: vastleggen dat het werkt](02d-tests-en-pytest.md): wat een test is, `assert` en wat het precies vergelijkt (`pytest.approx`), hoe pytest tests vindt, de uitslag `.` `F` `E` lezen, en waarom je een test eerst rood wilt zien.
+- [02e — Testen zonder dat Ollama draait](02e-de-nep-server.md): de nep-server, de koppelplaats waar je hem aansluit, stub tegenover spion, en wat zo'n test níet bewijst.
+- [02f — httpx van dichtbij: één verzoek, heen en terug](02f-httpx-van-dichtbij.md): overzichtsles; de vijf stations van één verzoek, `httpx.Request` en `httpx.Response`, de Client en het transport, wat er in een verzoek zit, en bij welk station elke fout ontstaat.
+- [02g — Zijpad: `httpx.post` of een eigen Client](02g-httpx-post-of-eigen-client.md): bij 02f; wat er vóór de punt staat, de verbinding hergebruiken, waarom een nep-server alleen aan een eigen Client past, en hoeveel tijd het scheelt.
 
 # Code-rondleidingen en bouwuitleg
 
@@ -13,7 +19,7 @@
 - [`src/llm_client.py` — deel B](code/llm_client-b.md): fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat als niemand hem opvangt.
 - [`src/llm_client.py` — deel C](code/llm_client-c.md): fouten gooien en vertalen (`raise`, het eigen fouttype `LLMError`, `raise ... from e`), en één gat in de foutafhandeling.
 - [`src/llm_client.py` — deel D](code/llm_client-d.md): de stopwatch, de inhoud controleren, `ChatResult` met `@dataclass`, en `chat()` zelf draaien.
-- [Bouwstap 2a — de eerste test, met een nep-server](code/tests-llm_client-a.md): waarom niet tegen de echte Ollama, pytest en `assert`, `httpx.MockTransport`, een functie als argument, en `pythonpath`.
+- [Bouwstap 2a — onze eerste test, regel voor regel](code/tests-llm_client-a.md): een functie als argument, de nep-server vóór httpx met `httpx.MockTransport`, de zeven `assert`-regels, en `pythonpath`. Lees eerst les 02d, 02e en 02f. Sectie 6: zelf een spion schrijven.
 
 - [Zijpad: `sys.argv`](code/sys-argv.md): woorden meegeven op de opdrachtregel, waarom `[0]` het bestand zelf is, en wanneer je `argparse` wilt. Geen projectcode; komt uit de voorbeeldbestanden.
 
@@ -24,7 +30,9 @@ De voorbeelden uit de rondleidingen staan als losse bestanden in [`code/voorbeel
 Spiekbriefjes om snel iets op te zoeken, één onderwerp per bestand.
 
 - [Markdown](naslag/markdown-spiekbriefje.md): opmaak, code, lijsten, links, tabellen, en waarom iets er niet uitziet zoals bedoeld.
+- [Werkplek: lettertypen](naslag/werkplek-lettertypen.md): Inter en JetBrains Mono, installeren, de VSCodium-instellingen, en de controle op het studieboek.
 - [README](naslag/readme-checklist.md): wat een sterke README bevat.
 - [Python](naslag/python-spiekbriefje.md): de Python-constructies uit dit project, met waar je ze tegenkomt. Groeit mee.
 - [Python fouten](naslag/python-fouten-spiekbriefje.md): fouten opvangen, gooien en vertalen; de stamboom van fouten.
+- [httpx](naslag/httpx-spiekbriefje.md): de vijf stations, Client, `httpx.post` of een eigen Client, `Request` en `Response`, fouten per station, valkuilen.
 - [pytest](naslag/pytest-spiekbriefje.md): namen, draaien, `assert`, een nep-server voor httpx, en `pythonpath`.
