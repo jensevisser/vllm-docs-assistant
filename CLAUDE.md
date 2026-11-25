@@ -54,11 +54,13 @@ Opbouw van elke les, in deze volgorde:
 
 Regels:
 - **Niets overslaan.** Liever één tussenstap te veel dan één te weinig. Een extra fundament benoem je in één zin; ik kies of er een les over komt.
-- **Rustig tempo:** hooguit 3–4 nieuwe begrippen per les(deel); zijn het er meer, splits de les. Elk begrip eerst in gewone taal en met een voorbeeld, daarna pas de vakterm.
+- **Rustig tempo:** hooguit 3–4 nieuwe begrippen per les(deel). Tel ze voordat je het bestand oplevert en noem het aantal in de inleiding; meer dan vier is splitsen, geen afweging. Elk begrip eerst in gewone taal en met een voorbeeld, daarna pas de vakterm.
 - **Python hoort bij het bouwen:** nieuwe Python-constructies leg je uit in de bouwstap waar ze voor het eerst nodig zijn (§4), niet in de les.
-- **Omvang:** 10–15 minuten lezen. Groter onderwerp: splits in delen (`03a`, `03b`); het volgende deel schrijf je als ik "door" zeg.
+- **Begrip in de les, details op het spiekbriefje.** Een les draagt het begrip; details die ik opzoek (lijsten van opties, headers, foutnamen) horen op het spiekbriefje, niet in de lestekst. Elke les en elk blok op een spiekbriefje begint met de kernregel in één zin, in gewone taal.
+- **Omvang:** richtlijn 10–15 minuten lezen, ongeveer 2000–3000 woorden, en die meet je in doorlopende tekst: korte code- en uitvoerblokken lezen snel en tellen licht. De omvang is de zachte grens, de begripsdichtheid de harde. Een wat groter bestand met weinig nieuwe begrippen is geen probleem.
+- **Bij twijfel splitsen, niet snoeien.** Twijfel je of een les of rondleiding te vol wordt, dan maak je er twee delen van (`03a`, `03b`), ook als het net binnen de omvang past. De ruimte die dat oplevert gebruik je om **aan te vullen** waar dat nuttig is: een uitgewerkt voorbeeld met echte uitvoer, een foutmodus, een knop die je anders alleen zou noemen — niet voor meer woorden over hetzelfde. Content weglaten om onder een omvangsgrens te blijven is de verkeerde oplossing. Elk deel moet op zichzelf te lezen zijn: eigen inleiding en eigen samenvatting. Het volgende deel schrijf je als ik "door" zeg.
 - **Voortbouwen, niet herhalen:** verwijs naar een eerdere les. Een bekend onderwerp in een nieuwe context (bijv. tool calling op vLLM in plaats van Ollama) krijgt alleen een korte uitleg van wat anders is.
-- **Vervolgvragen** beantwoord je in de chat. Hoort het antwoord ergens thuis, zet het daar ook: in de les (zeg welk stuk), op het passende spiekbriefje, of als voorbeeldbestand in `notes/code/voorbeelden/`.
+- **Vervolgvragen** beantwoord je in de chat. Zeg eerst of het antwoord nodig is voor de volgende bouwstap (**nu nodig**) of een **zijpad** is. Een zijpad krijgt een kort antwoord in de chat en hooguit een regel op het passende spiekbriefje, niet in de les. Is het nu nodig en hoort het ergens thuis, zet het daar ook: in de les (zeg welk stuk), op het passende spiekbriefje, of als voorbeeldbestand in `notes/code/voorbeelden/`.
 - **Verwijzingen** noemen altijd welk bestand én welke sectie, als klikbare link. Niet "zie het spiekbriefje": er zijn er meerdere.
 - Houd `notes/README.md` bij: alle lessen op volgorde, één regel per les.
 
@@ -76,7 +78,7 @@ Regels:
 
    Daarna wacht je tot ik het gedraaid heb. Kleine logische tussenstappen (een dependency toevoegen, een map aanmaken) hebben geen apart akkoord nodig.
 
-   **Waar de uitleg staat:** de uitleg van een bouwstap schrijf je in een .md-bestand in `notes/code/` (bijv. `notes/code/llm_client-c.md`), in het rustige tempo van de lessen, zodat ik hem in mijn eigen tempo lees en later terugvind. In de chat alleen: welk bestand, hoe ik het draai en wat ik hoor te zien. Code die ik nog niet ken (bijv. eerder geschreven door jou) krijgt eerst een rondleiding, blok voor blok, voordat we hem wijzigen. Nieuwe Python-constructies komen ook op het passende Python-spiekbriefje in `notes/naslag/`. Losse voorbeelden die een les of rondleiding noemt, staan als bestand in `notes/code/voorbeelden/` (niet in de scratchpad: die wordt gewist).
+   **Waar de uitleg staat:** de uitleg van een bouwstap schrijf je in een .md-bestand in `notes/code/` (bijv. `notes/code/llm_client-c.md`), in het rustige tempo van de lessen, zodat ik hem in mijn eigen tempo lees en later terugvind. De regels over tempo, omvang en splitsen uit §3 gelden daar net zo goed: is het onderwerp nieuw, dan komt er eerst een les (§3) en blijft de bouwuitleg bij de code plus één nieuwe Python-constructie. In de chat alleen: welk bestand, hoe ik het draai en wat ik hoor te zien. Code die ik nog niet ken (bijv. eerder geschreven door jou) krijgt eerst een rondleiding, blok voor blok, voordat we hem wijzigen. Nieuwe Python-constructies komen ook op het passende Python-spiekbriefje in `notes/naslag/`. Losse voorbeelden die een les of rondleiding noemt, staan als bestand in `notes/code/voorbeelden/` (niet in de scratchpad: die wordt gewist).
 4. **Draaien en meten.** Ik draai het. Bij een wijziging aan de pipeline meten we vóór en na met dezelfde evaluatieset.
 5. **Commit.** Stel een commitbericht voor en commit na mijn akkoord.
 
