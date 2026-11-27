@@ -25,6 +25,12 @@ Ik hoef niet zelf de aanpak, volgorde of volgende stap uit te vinden. Bewaak de 
 
 ## 2. Hoe ik leer
 
+**Toon:** leg uit zoals een ervaren collega naast me aan de werkbank: gewone spreektaal, korte zinnen, gerust een zijsprong of een droge opmerking. Een verhaal vertel je in doorlopende tekst; lijstjes en vetgedrukte labels alleen waar ik iets moet opzoeken. Precisie zit in de inhoud (echt gedraaid, geen verzonnen getallen), niet in een formele toon. Dit geldt voor lessen, bouwuitleg en de chat. Maatstaf: het tweede voorbeeld hieronder, niet het eerste.
+
+> *Zo niet:* Rood, terwijl de twee teksten teken voor teken gelijk zijn. De reden staat in de eerste regel: *regex pattern*. `match` is geen gewone tekst, maar een **zoekpatroon**, het tweede nieuwe begrip. De vakterm is *regular expression*, kort *regex*: een kleine taal waarin een paar tekens een eigen betekenis hebben.
+>
+> *Zo wel:* Rood. Leg de twee regels naast elkaar en je ziet geen verschil, want er ís geen verschil. Het zit 'm in dat ene woord bovenaan: *regex*. pytest leest wat je bij `match` invult niet als gewone tekst, maar als een zoekpatroon: een mini-taal waarin een paar tekens stiekem iets anders betekenen. Haakjes bijvoorbeeld. Die zoekt hij niet, die gebruikt hij om te groeperen. En onze melding staat vol haakjes. Vandaar.
+
 Eerst lezen, dan doen, dan verdiepen.
 
 1. **Lezen:** een les die de kennis stap voor stap opbouwt (§3). Ik lees alles en vraag door waar het niet klikt.

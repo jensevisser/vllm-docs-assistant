@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** de goede kant van `chat()` ligt vast. Nu de vijf manieren waarop het mis kan gaan.
+Tot nu toe was een test geslaagd als er niets misging. In bouwstap 2b draaien we dat om: daar is een fout juist het goede antwoord. Geen verbinding met Ollama? Dan hoort `chat()` een `LLMError` te geven, en een test moet dat kunnen vastleggen.
 
 ```
   02c  wat er mis kan gaan (vijf schakels)
@@ -16,13 +16,7 @@
         └──▶ bouwstap 2b: de vijf faalschakels, en de reparaties
 ```
 
-**Wat je al weet:**
-- uit les [02d](02d-tests-en-pytest.md): wat een test is, dat een fout in de test een `F` geeft, en dat een test die nooit rood kan worden niets bewijst (stap 6);
-- uit les [02e](02e-de-nep-server.md), stap 5: het testplan, één nep-antwoord per schakel. Voor schakel 1 en 2 gooit de nep-server zelf een fout;
-- uit de rondleiding [deel B](code/llm_client-b.md): `try / except`, en dat een fout die niemand opvangt naar boven gaat;
-- uit [deel C](code/llm_client-c.md): `raise`, een eigen fouttype als `MeetFout`, en `raise ... from e`, dat de oorzaak bewaart.
-
-**Waarom deze les nu:** in bouwstap 2a was het goede resultaat een `ChatResult`. In bouwstap 2b is het goede resultaat een **fout**: geen verbinding moet een `LLMError` geven. Alles uit les 02d gaat ervan uit dat een test slaagt als er niets misgaat. Hier moet het andersom.
+Je hebt al bijna alles wat je nodig hebt. Uit les [02d](02d-tests-en-pytest.md) weet je hoe een test werkt, en dat een test die nooit rood kan worden niets bewijst (stap 6). Les [02e](02e-de-nep-server.md) gaf in stap 5 het testplan: per schakel een eigen nep-antwoord, en bij schakel 1 en 2 gooit de nep-server zelf een fout. Uit de rondleiding ken je `try / except` en het idee dat een fout naar boven gaat ([deel B](code/llm_client-b.md)), en `raise`, een eigen fouttype en `from e` ([deel C](code/llm_client-c.md)). Wat nog ontbreekt, is een manier om tegen pytest te zeggen: hier verwacht ik een fout.
 
 **Na deze les kun je:**
 - een test schrijven die slaagt als er een bepaalde fout komt, en zeggen wanneer hij rood wordt;
@@ -32,9 +26,9 @@
 
 **Nieuwe begrippen (3):** een verwachte fout (`pytest.raises`) · de melding als zoekpatroon (`match`) · de gevangen fout en zijn oorzaak (`excinfo`).
 
-Er komt één nieuwe Python-vorm in voor: `with`. Die leg ik uit in de bouwuitleg van 2b. Hier lees je hem als vaste zinsbouw (stap 1).
+Er zit ook een nieuw stukje Python in, `with`. Dat bewaar ik voor de bouwuitleg van 2b; hier lees je het gewoon als vaste zinsbouw (stap 1).
 
-Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is de multimeter uit deel C: `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
+Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is de multimeter uit deel C weer: `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
 
 ```python
 def lees(antwoord: str) -> float:
@@ -47,9 +41,9 @@ def lees(antwoord: str) -> float:
 
 ## 2. Het probleem
 
-We willen vastleggen dat `lees("OVLD")` een `MeetFout` geeft. Met wat je nu weet, zijn er twee pogingen.
+Stel, je wilt vastleggen dat `lees("OVLD")` een `MeetFout` geeft. Met wat je nu kent, kom je op twee ideeën. Ze werken allebei niet.
 
-**Poging 1: aanroepen en controleren.**
+Het eerste: gewoon aanroepen en kijken wat eruit komt.
 
 ```python
 def controleer_naief() -> None:
@@ -57,7 +51,7 @@ def controleer_naief() -> None:
     assert waarde is None
 ```
 
-Hernoemd naar `test_naief` en gedraaid (echt gedraaid, ingekort):
+Hernoem hem naar `test_naief`, draai hem, en dit krijg je (echt gedraaid, ingekort):
 
 ```
 >           raise MeetFout(f"Geen getal: '{antwoord}' (bereik overschreden?)") from e
@@ -67,9 +61,9 @@ FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_naief - t...
 1 failed in 0.03s
 ```
 
-Rood, terwijl `lees()` precies doet wat hij moet. De test komt nooit bij de `assert`: de fout gaat naar boven (deel B), de test stopt, en pytest noteert een `F` (les 02d, stap 5).
+Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`: de fout gaat naar boven (deel B), de test stopt, en pytest schrijft een `F` op (les 02d, stap 5).
 
-**Poging 2: de fout zelf opvangen.**
+Tweede idee: dan vang ik de fout zelf op.
 
 ```python
 def test_met_try() -> None:
@@ -79,7 +73,7 @@ def test_met_try() -> None:
         pass
 ```
 
-Groen. Maar kijk wat er gebeurt met een gewone meetwaarde, die géén fout geeft:
+Groen. Dat ziet er beter uit. Maar probeer hetzelfde eens met een gewone meetwaarde, eentje die géén fout geeft:
 
 ```python
 def test_met_try_zonder_fout() -> None:
@@ -89,13 +83,13 @@ def test_met_try_zonder_fout() -> None:
         pass
 ```
 
-Ook groen. Er wordt niets gecontroleerd: komt er een fout, dan vang je hem op; komt er geen, dan gebeurt er niets. Stel dat iemand `lees()` "repareert" door bij een fout `0.0` terug te geven. Dan blijft deze test groen. Dit is de test uit les 02d, stap 6 die nooit rood kan worden.
+Ook groen. En daar zit het probleem: deze test controleert helemaal niets. Komt er een fout, dan vang je hem. Komt er geen, dan gebeurt er ook niets. Als iemand `lees()` morgen "repareert" door bij een fout gewoon `0.0` terug te geven, blijft deze test vrolijk groen. Dat is precies de test uit les 02d die nooit rood kan worden.
 
-Je hebt dus iets anders nodig: een test die **groen** is als de fout komt, en **rood** als hij niet komt.
+Wat je wilt, is het omgekeerde: groen als de fout komt, rood als hij uitblijft.
 
 ## 3. Het idee in het kort
 
-pytest heeft daar gereedschap voor: **`pytest.raises`**. Je zet het om de regel die de fout moet geven, en zegt vooraf welke soort fout je verwacht. Komt die, dan is de test groen en vangt pytest de fout op. Komt er geen fout, of een andere, dan is de test rood. Daarna kun je de gevangen fout zelf bekijken: zijn melding (welke schakel?) en zijn oorzaak (is hij goed vertaald?).
+pytest heeft daar een kant-en-klaar stuk gereedschap voor: `pytest.raises`. Je zet het om de regel die de fout moet geven, en zegt erbij welke soort je verwacht. Komt die fout, dan vangt pytest hem op en is de test groen. Komt er geen fout, of een andere, dan is hij rood. En achteraf kun je de gevangen fout nog bekijken: wat staat er in de melding (welke schakel was het?), en wat was de oorzaak (is hij goed vertaald?).
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -107,9 +101,9 @@ def test_ovld_geeft_meetfout() -> None:
         lees("OVLD")
 ```
 
-Lees het als: *"in het ingesprongen blok hieronder moet een `MeetFout` komen."* De regel met `with` zet een vangnet klaar. Het ingesprongen blok is waar de fout moet vallen. Na het blok kijkt pytest of hij gevallen is. Hoe `with` werkt, komt in de bouwuitleg.
+Lees het zo: *"in het blok hieronder moet een `MeetFout` vallen."* De regel met `with` zet een vangnet klaar, het ingesprongen stuk eronder is waar de fout moet vallen, en na dat blok kijkt pytest of er iets in het net ligt. Hoe `with` precies werkt, komt in de bouwuitleg.
 
-Deze **verwachte fout**, het eerste nieuwe begrip, kent drie uitkomsten:
+Dat is het eerste nieuwe begrip, de **verwachte fout**. Er kunnen drie dingen gebeuren:
 
 | Wat er in het blok gebeurt | Uitslag |
 |---|---|
@@ -117,7 +111,7 @@ Deze **verwachte fout**, het eerste nieuwe begrip, kent drie uitkomsten:
 | geen fout | rood: `Failed: DID NOT RAISE MeetFout` |
 | een andere soort fout | rood: die fout gaat gewoon naar boven |
 
-De tweede rij, met een gewone meetwaarde in het blok (echt gedraaid):
+De tweede rij ziet er zo uit, met een gewone meetwaarde in het blok (echt gedraaid):
 
 ```
     def test_geen_fout() -> None:
@@ -127,15 +121,15 @@ De tweede rij, met een gewone meetwaarde in het blok (echt gedraaid):
 E       Failed: DID NOT RAISE MeetFout
 ```
 
-*DID NOT RAISE* betekent: de fout bleef uit. Dit is de rode test die poging 2 nooit kon geven.
+*DID NOT RAISE*: de fout bleef uit. Dat is precies de rode test die het tweede idee uit sectie 2 nooit kon geven.
 
-De derde rij, met `pytest.raises(ZeroDivisionError)` om `lees("OVLD")` heen: onderaan de melding staat gewoon de `MeetFout`, net als bij poging 1. `pytest.raises` vangt dus alleen de soort die je noemt, precies zoals `except` (deel B). Ook de regel uit deel C geldt: noem je een ouder, dan vang je ook de kinderen. `pytest.raises(LLMError)` vangt dus straks ook een `LLMTimeoutError`, mochten we die ooit maken.
+En de derde rij? Zet `pytest.raises(ZeroDivisionError)` om `lees("OVLD")` heen, en onderaan de melding staat gewoon de `MeetFout`, net als bij het eerste idee. `pytest.raises` vangt alleen de soort die je noemt, net als `except` (deel B). De regel uit deel C geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
 
-Eigenlijk is `pytest.raises` een `except` met een controle erbij: "en als er níets te vangen viel, is dat een fout".
+Eigenlijk is `pytest.raises` dus een `except` met één controle extra: als er níets te vangen viel, is dát de fout.
 
 ### Stap 2 — Welke melding: `match`
 
-In ons project geven alle vijf schakels dezelfde soort fout, `LLMError` (les [02c](02c-wat-er-mis-kan-gaan.md), stap 3). Dat was een bewuste keuze, maar het betekent dat `pytest.raises(LLMError)` bij elke schakel groen is. Een test voor schakel 1 blijft ook groen als `chat()` per ongeluk de timeout-melding geeft. Wat de schakels onderscheidt, is de **melding**.
+Nu wordt het interessant voor ons project. Alle vijf schakels geven dezelfde soort fout, `LLMError`; dat was een bewuste keuze in les [02c](02c-wat-er-mis-kan-gaan.md), stap 3. Maar het betekent ook dat `pytest.raises(LLMError)` bij elke schakel groen is. Je test voor schakel 1 merkt niets als `chat()` per ongeluk de timeout-melding geeft. Wat de schakels uit elkaar houdt, is de **melding**.
 
 Daarvoor heeft `pytest.raises` een tweede argument, `match`:
 
@@ -145,9 +139,9 @@ def test_melding_met_stukje() -> None:
         lees("OVLD")
 ```
 
-pytest zoekt `"Geen getal"` ergens in de melding. Een stuk is genoeg; de hele melding hoeft niet.
+pytest zoekt dan `"Geen getal"` ergens in de melding. Een stukje is genoeg, de hele zin hoeft niet.
 
-Nu de val. Je zou denken: dan zet ik voor de zekerheid de hele melding erin.
+En nu de val. Je denkt misschien: voor de zekerheid zet ik de hele melding erin.
 
 ```python
     with pytest.raises(MeetFout, match="Geen getal: 'OVLD' (bereik overschreden?)"):
@@ -163,7 +157,9 @@ E         Actual message: "Geen getal: 'OVLD' (bereik overschreden?)"
 E        Did you mean to `re.escape()` the regex?
 ```
 
-Rood, terwijl de twee teksten teken voor teken gelijk zijn. De reden staat in de eerste regel: *regex pattern*. `match` is geen gewone tekst, maar een **zoekpatroon**, het tweede nieuwe begrip. De vakterm is *regular expression*, kort *regex*: een kleine taal waarin een paar tekens een eigen betekenis hebben. Drie daarvan staan in onze meldingen:
+Rood. Leg de twee regels naast elkaar en je ziet geen verschil, want er ís geen verschil. Het zit 'm in dat ene woord bovenaan: *regex*. pytest leest wat je bij `match` invult niet als gewone tekst, maar als een **zoekpatroon**, het tweede nieuwe begrip. Zo'n patroon (vakterm: *regular expression*, kort *regex*) is een mini-taal waarin een paar tekens stiekem iets anders betekenen. Haakjes bijvoorbeeld. Die zoekt hij niet, die gebruikt hij om te groeperen. En onze meldingen staan vol haakjes. Vandaar.
+
+Drie van die tekens kom je in onze meldingen tegen:
 
 | Teken | Betekenis in een zoekpatroon | Waar het in onze meldingen staat |
 |---|---|---|
@@ -171,23 +167,21 @@ Rood, terwijl de twee teksten teken voor teken gelijk zijn. De reden staat in de
 | `?` | het teken ervoor mag ontbreken | `draait de server?` |
 | `.` | elk willekeurig teken | `Timeout na 120.0 s`, `message.content` |
 
-Het patroon hierboven zoekt dus `... 'OVLD' bereik overschreden` (met of zonder de laatste `n`), zónder haakjes eromheen. De echte melding heeft wel haakjes, dus er is geen match.
+Het patroon van hierboven zoekt dus naar `... 'OVLD' bereik overschreden` (met of zonder die laatste `n`), zonder haakjes eromheen. De echte melding heeft wel haakjes. Geen match.
 
-De punt is verraderlijk op een andere manier: hij past op elk teken, dus ook op een echte punt. `match="120.0"` is groen, maar zou ook groen zijn bij `120x0`. Dat breekt niets, het is alleen ruimer dan je denkt.
+De punt is op een andere manier verraderlijk. Die past op elk teken, dus ook op een echte punt. `match="120.0"` is groen, maar was ook groen geweest bij `120x0`. Kapot gaat er niets van; het patroon is alleen ruimer dan je denkt.
 
-Er zijn twee nette oplossingen:
-1. **Een stuk zonder speciale tekens**, zoals `match="Geen getal"`. Meestal is dat genoeg, en de test breekt niet als je de rest van de melding later herschrijft.
-2. **`re.escape(melding)`**, als je de hele melding wilt vastleggen. `re` is de module van Python voor zoekpatronen (`import re`), en `escape` zet voor elk speciaal teken een `\`, zodat het weer gewoon een teken is. Echt gedraaid:
+Je hebt twee nette uitwegen. De eerste, en meestal de beste: neem een stukje zonder speciale tekens, zoals `match="Geen getal"`. Dat is genoeg om de schakel vast te leggen, en als je later de rest van de melding herschrijft, breekt je test niet. De tweede, als je echt de hele melding wilt vastleggen: `re.escape(melding)`. `re` is de module van Python voor zoekpatronen (`import re`), en `escape` zet een `\` voor elk speciaal teken, zodat het weer een gewoon teken wordt. Echt gedraaid:
 
-   ```
-   Geen\ getal:\ 'OVLD'\ \(bereik\ overschreden\?\)
-   ```
+```
+Geen\ getal:\ 'OVLD'\ \(bereik\ overschreden\?\)
+```
 
-   De haakjes en het vraagteken hebben nu een `\` ervoor. Meer hoef je van regex voor onze tests niet te weten.
+Zie je de `\` voor de haakjes en het vraagteken? Meer regex heb je voor onze tests niet nodig.
 
 ### Stap 3 — De gevangen fout zelf: `excinfo`
 
-Soms wil je meer weten dan "de juiste soort, met deze tekst". Dan geef je het vangnet een naam:
+Soms wil je meer weten dan "juiste soort, juiste tekst". Dan geef je het vangnet een naam:
 
 ```python
 def test_bekijk_de_fout() -> None:
@@ -199,7 +193,7 @@ def test_bekijk_de_fout() -> None:
     print("excinfo.value.__cause__ :", repr(excinfo.value.__cause__))
 ```
 
-`as excinfo` geeft het vangnet de naam `excinfo` (*exception info*). Na het blok zit de gevangen fout erin. Dit is het derde nieuwe begrip. pytest laat `print` normaal niet zien; met `-s` wel (echt gedraaid):
+Met `as excinfo` (*exception info*) krijgt het vangnet een naam, en na het blok zit de gevangen fout daarin. Dat is het derde nieuwe begrip. pytest slikt `print` normaal in; met `-s` laat hij het wel zien (echt gedraaid):
 
 ```bash
 uv run pytest notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py -k bekijk -s -q
@@ -213,11 +207,9 @@ excinfo.value.__cause__ : ValueError("could not convert string to float: 'OVLD'"
 1 passed, 8 deselected in 0.01s
 ```
 
-- **`excinfo.type`**: de soort fout die gevangen werd.
-- **`excinfo.value`**: de fout zelf, het object dat `raise` gooide. `str(...)` geeft de melding.
-- **`excinfo.value.__cause__`**: de oorzaak die `from e` eraan hing (deel C, sectie 4). Hier de oorspronkelijke `ValueError` van `float()`. Namen met twee lage streepjes aan beide kanten zijn van Python zelf, net als `__name__` uit deel A.
+`excinfo.type` is de soort fout die gevangen werd. `excinfo.value` is de fout zelf, het object dat `raise` gooide; `str(...)` daarvan geeft de melding. En `excinfo.value.__cause__` is de oorzaak die `from e` eraan hing (deel C, sectie 4), hier de originele `ValueError` van `float()`. Die twee lage streepjes aan beide kanten betekenen: dit is een naam van Python zelf, net als `__name__` uit [deel A](code/llm_client-a.md).
 
-**Waarom de oorzaak controleren?** De melding zegt wat `chat()` dácht dat er misging; de oorzaak zegt wat er écht gebeurde. Meestal is dat hetzelfde, maar niet altijd. In les [02f](02f-httpx-van-dichtbij.md), sectie 6 zag je een geval waar ze uit elkaar lopen: de melding zei "geen geldige JSON", terwijl de oorzaak een ontbrekend adres was. Een test die alleen naar de melding kijkt, was daar groen geweest.
+Waarom zou je die oorzaak willen controleren? De melding vertelt wat `chat()` dácht dat er misging. De oorzaak vertelt wat er écht gebeurde. Meestal is dat hetzelfde, maar niet altijd. In les [02f](02f-httpx-van-dichtbij.md), sectie 6 zag je een geval waar ze uit elkaar liepen: de melding zei "geen geldige JSON", terwijl er gewoon een adres ontbrak. Een test die alleen naar de melding kijkt, was daar vrolijk groen geweest.
 
 Zo leg je de oorzaak vast:
 
@@ -228,7 +220,7 @@ def test_oorzaak_is_bewaard() -> None:
     assert isinstance(excinfo.value.__cause__, ValueError)
 ```
 
-De `assert` staat **ná** het blok, niet erin; waarom, staat in sectie 6. In het voorbeeldbestand staat ook `lees_zonder_oorzaak()`, die de oorzaak weggooit met `from None` (deel C). Dezelfde test daarop (echt gedraaid):
+Let op: de `assert` staat ná het blok, niet erin. Waarom dat uitmaakt, zie je in sectie 6. In het voorbeeldbestand staat ook een `lees_zonder_oorzaak()`, die de oorzaak weggooit met `from None` (deel C). Dezelfde test daarop (echt gedraaid):
 
 ```
 >       assert isinstance(excinfo.value.__cause__, ValueError)
@@ -237,13 +229,13 @@ E        +  where False = isinstance(None, ValueError)
 E        +    where None = MeetFout("Geen getal: 'OVLD'").__cause__
 ```
 
-Lees de `where`-regels van boven naar beneden (les 02d, stap 2): `__cause__` is `None`, dus er hangt geen oorzaak aan. Dat is de foutmodus "oorzaak weggegooid" uit les 02c, nu door een test betrapt.
+Lees de `where`-regels van boven naar beneden, zoals in les 02d, stap 2: `__cause__` is `None`, er hangt dus geen oorzaak aan. Dat is de foutmodus "oorzaak weggegooid" uit les 02c, en nu betrapt door een test.
 
 ### Stap 4 — Terug naar `chat()`: de nep-server laat het transport falen
 
-Hier komt geen nieuw begrip bij, alleen een toepassing. Les 02e (stap 5) en 02f (stap 5) zeiden het al: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien. Dat is de `raise` uit deel C, in de functie die je aan `MockTransport` geeft. `MockTransport` geeft die fout door alsof het netwerk faalde, op station ③.
+Hier komt niets nieuws bij, alleen een toepassing van wat je al hebt. Les 02e en 02f zeiden het allebei al in stap 5: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien. Dat is gewoon de `raise` uit deel C, in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten, op station ③.
 
-Zelf proberen (Ollama hoeft niet te draaien):
+Probeer maar (Ollama hoeft niet te draaien):
 
 ```bash
 uv run python -c "
@@ -258,7 +250,7 @@ chat('qwen3.5:9b', [{'role': 'user', 'content': 'hallo'}], client=client)
 "
 ```
 
-Echt gedraaid, alleen de regels met `File` en code weggelaten:
+Echt gedraaid, met de regels met `File` en code weggelaten:
 
 ```
 Traceback (most recent call last):
@@ -270,16 +262,19 @@ Traceback (most recent call last):
 src.llm_client.LLMError: Geen verbinding met Ollama op http://localhost:11434; draait de server?
 ```
 
-Dezelfde twee lagen als in les 02c, stap 4, maar nu zonder een poort waar niets luistert. In een test vang je de onderste laag met `pytest.raises(LLMError, ...)`, en is de bovenste laag `excinfo.value.__cause__`.
+Dezelfde twee lagen als in les 02c, stap 4, maar nu zonder dat je een poort hoeft te zoeken waar niets luistert. In een test vang je de onderste laag met `pytest.raises(LLMError, ...)`, en de bovenste laag is dan `excinfo.value.__cause__`.
 
-**Let op het adres in de melding:** `localhost:11434`, terwijl onze nep-client `http://nep-ollama` heeft. `chat()` zet zijn eigen parameter `base_url` in de melding, en die houdt zijn standaardwaarde als je een eigen client meegeeft. In een test maakt dat niet uit, want we zoeken op `"Geen verbinding"`. Maar geeft de meetlat in bouwstap 4 een client mee met een ander adres, dan noemt de melding het verkeerde adres. Dat nemen we mee in 2b.
+Zie je trouwens het adres in de melding? `localhost:11434`, terwijl onze nep-client `http://nep-ollama` heeft. `chat()` zet zijn eigen parameter `base_url` in de melding, en die houdt zijn standaardwaarde als je een eigen client meegeeft. In een test maakt dat niets uit, want we zoeken op `"Geen verbinding"`. Maar als de meetlat in bouwstap 4 een client met een ander adres meegeeft, noemt de melding het verkeerde adres. Die nemen we mee in 2b.
 
 ## 5. Knoppen en keuzes
 
-- **Welke soort verwacht je?** Zo nauw als kan. Bij ons `LLMError`, nooit `Exception` (sectie 6 laat zien waarom).
-- **Hoeveel van de melding?** Een stuk dat de schakel noemt, zonder `( )` of `?`: `"Geen verbinding"`, `"Timeout na"`, `"HTTP 404"`, `"geen geldige JSON"`. Dat legt de schakel vast en laat de rest van de tekst vrij. Wil je de hele melding vastleggen, omdat de exacte tekst ertoe doet, gebruik dan `re.escape`.
-- **De oorzaak controleren of niet?** Wel als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan legt de test vast dat de vertaling bij de juiste schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`; daar is geen oorzaak om te controleren.
-- **Wat staat er in het blok?** Alleen de aanroep die de fout moet geven. Het maken van de nep-client staat ervóór, de controles staan erna. Een fout uit een voorbereidende regel zou anders voor de verwachte fout kunnen doorgaan, en regels na de fout worden nooit uitgevoerd.
+**Welke soort verwacht je?** Zo nauw als kan. Bij ons is dat `LLMError`, nooit `Exception`; in sectie 6 zie je waarom.
+
+**Hoeveel van de melding leg je vast?** Een stukje dat de schakel noemt, zonder `( )` of `?`: `"Geen verbinding"`, `"Timeout na"`, `"HTTP 404"`, `"geen geldige JSON"`. Dan ligt de schakel vast en is de rest van de tekst vrij. Doet de exacte tekst er wél toe, gebruik dan `re.escape`.
+
+**Controleer je de oorzaak?** Ja, als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan ligt vast dat de vertaling bij de goede schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`, dus daar valt geen oorzaak te controleren.
+
+**Wat zet je in het blok?** Alleen de aanroep die de fout moet geven. Het maken van de nep-client komt ervóór, de controles komen erna. Anders kan een fout uit een voorbereidende regel voor de verwachte fout doorgaan, en regels ná de fout draaien sowieso nooit.
 
 ## 6. Waar het misgaat
 
@@ -300,7 +295,7 @@ def test_te_breed() -> None:
         lees(None)
 ```
 
-Maar `lees(None)` geeft geen `MeetFout`. `float(None)` geeft een `TypeError`, en die vangt `lees()` niet op, want daar staat alleen `except ValueError`. Omdat `TypeError`, net als bijna elke fout, van `Exception` erft (deel C, de stamboom), vangt `pytest.raises(Exception)` hem toch op. Groen, om een reden die niets met de bedoeling te maken heeft. Met `MeetFout` in plaats van `Exception` (echt gedraaid):
+Klinkt goed, maar `lees(None)` geeft helemaal geen `MeetFout`. `float(None)` geeft een `TypeError`, en die vangt `lees()` niet op, want daar staat alleen `except ValueError`. Omdat `TypeError`, net als bijna elke fout, van `Exception` afstamt (deel C, de stamboom), vangt `pytest.raises(Exception)` hem toch. Groen dus, om een reden die niets met de bedoeling te maken heeft. Zet er `MeetFout` neer in plaats van `Exception`, en je ziet wat er echt aan de hand is (echt gedraaid):
 
 ```
 >           return float(antwoord)
@@ -309,15 +304,15 @@ E           TypeError: float() argument must be a string or a real number, not '
 FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_te_breed
 ```
 
-Nu zie je wat er echt gebeurt. In ons project ligt dezelfde val klaar. Een van de bevindingen van 1 november: geeft Ollama een lijst terug in plaats van een dict, dan struikelt `chat()` op `data.get(...)`. Vandaag nagemeten met een nep-server die `[1, 2]` terugstuurt:
+In ons project ligt precies dezelfde val klaar. Een van de bevindingen van 1 november: als Ollama een lijst terugstuurt in plaats van een dict, struikelt `chat()` over `data.get(...)`. Vandaag nagemeten met een nep-server die `[1, 2]` terugstuurt:
 
 ```
 AttributeError: 'list' object has no attribute 'get'
 ```
 
-Een test met `pytest.raises(Exception)` voor "vreemd antwoord" zou daar groen zijn, en de bevinding verstoppen. Met `pytest.raises(LLMError)` is hij rood, met precies deze `AttributeError` onderaan. Dat is het "eerst rood" waarmee we de reparatie in 2b beginnen.
+Met `pytest.raises(Exception)` voor "vreemd antwoord" was die test groen geweest, en had hij de bevinding netjes verstopt. Met `pytest.raises(LLMError)` is hij rood, met precies deze `AttributeError` onderaan. En dat is het "eerst rood" waarmee we de reparatie in 2b beginnen.
 
-**Ook groen om de verkeerde reden:** een controle ín het blok, na de regel die de fout geeft.
+Nog een manier om groen te zijn om de verkeerde reden: een controle ín het blok, na de regel die de fout geeft.
 
 ```python
 def test_assert_na_de_fout() -> None:
@@ -326,7 +321,7 @@ def test_assert_na_de_fout() -> None:
         assert False, "deze regel wordt nooit bereikt"
 ```
 
-`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` verlaat het blok meteen (deel C: een `raise` verlaat het blok), dus de regel eronder draait nooit. Controles horen ná het blok, zoals in stap 3.
+`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit (deel C: een `raise` verlaat het blok), dus de regel eronder komt nooit aan de beurt. Controles horen ná het blok, zoals in stap 3.
 
 ## 7. Zelf proberen
 
@@ -334,9 +329,9 @@ def test_assert_na_de_fout() -> None:
 uv run pytest notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py -v
 ```
 
-Verwacht (echt gedraaid): 9 keer `PASSED`, van `test_met_try` tot en met `test_assert_na_de_fout`, en onderaan `9 passed`. De functies die met `controleer_` beginnen, staan er niet bij. Twee van de groene tests zijn groen om de verkeerde reden (sectie 6).
+Je hoort 9 keer `PASSED` te zien, van `test_met_try` tot en met `test_assert_na_de_fout`, en onderaan `9 passed` (echt gedraaid). De functies die met `controleer_` beginnen, staan er niet tussen. En onthoud: twee van die groene tests zijn groen om de verkeerde reden (sectie 6).
 
-Bij stap 3 staat de proef met `-s`, en bij stap 4 het commando met `chat()` en een nep-server die het transport laat falen.
+De proef met `-s` staat bij stap 3, en het commando met `chat()` en een falend transport bij stap 4.
 
 **Speelopdrachten** (optioneel):
 1. Hernoem `controleer_geen_fout` naar `test_geen_fout` en draai opnieuw. Let op de regel die met `Failed:` begint.
@@ -345,14 +340,11 @@ Bij stap 3 staat de proef met `-s`, en bij stap 4 het commando met `chat()` en e
 
 ## 8. Analogie
 
-**Een verwachte fout is een overbereiktest.** Bij sommige keuringen zet je bewust een waarde boven het bereik op een instrument, en controleer je dat het display `OL` toont en geen getal. De test slaagt juist als de foutindicatie komt. Toont het display toch een getal, dan keur je af: dat is *DID NOT RAISE*.
+Een verwachte fout is eigenlijk een overbereiktest. Bij sommige keuringen zet je bewust een waarde boven het bereik op een instrument en kijk je of het display `OL` toont, en geen getal. De test slaagt juist áls de foutindicatie komt. Staat er toch een getal, dan keur je af. Dat is *DID NOT RAISE*.
 
-De rest past er ook in:
-- `match` is controleren **welke** indicatie er staat: `OL` is goed, `Err 21: reference unstable` is ook een foutmelding, maar niet die van deze test.
-- `pytest.raises(Exception)` is elke foutmelding goedkeuren. Dan keur je een instrument met een kapotte referentie goed op een overbereiktest.
-- `__cause__` is het logboek van het instrument: niet alleen *dat* het afschakelde, maar ook waardoor.
+De rest past er ook in. `match` is kijken wélke indicatie er staat: `OL` is goed, `Err 21: reference unstable` is ook een foutmelding, maar niet die van deze test. `pytest.raises(Exception)` is elke foutmelding goedkeuren, en dan keur je een instrument met een kapotte referentie goed op een overbereiktest. En `__cause__` is het logboek: niet alleen dát het afschakelde, maar ook waardoor.
 
-**Waar de vergelijking ophoudt:** een overbereiktest belast het instrument, en de reactie heeft een tijd en een niveau, met een tolerantie. `pytest.raises` kost niets en is binair: de fout kwam of hij kwam niet. En een instrument toont alleen de bovenste laag; een Python-fout met bewaarde oorzaak bevat de hele keten.
+Waar de vergelijking ophoudt: een overbereiktest belast het instrument, en de reactie heeft een tijd en een niveau, met een tolerantie. `pytest.raises` kost niets en kent maar twee uitkomsten: de fout kwam, of hij kwam niet. En een instrument laat alleen de bovenste laag zien, terwijl een Python-fout met bewaarde oorzaak de hele keten bij zich draagt.
 
 ## 9. Samenvatting
 
@@ -369,4 +361,4 @@ De rest past er ook in:
 
 ## 10. Wat we hiermee gaan bouwen
 
-In bouwstap 2b krijgt elke schakel uit les 02e, stap 5 een eigen test in `tests/test_llm_client.py`, met hetzelfde patroon: een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5); daaromheen `pytest.raises(LLMError, match=...)` met een stuk dat de schakel noemt; en na het blok de oorzaak. Ik doe schakel 1 voor, en leg daarbij `with` uit; de andere vier kun je zelf schrijven. Daarna de reparaties, elk met een test die eerst rood is: een lijst-antwoord (nu een `AttributeError`, sectie 6), een `ReadError` die nu als kale httpx-fout naar boven komt (deel C, sectie 6), en de te ruime `except ValueError` (les 02f, sectie 6). De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Die vraagt ander gereedschap en krijgt een eigen stap.
+In bouwstap 2b krijgt elke schakel uit les 02e, stap 5 een eigen test in `tests/test_llm_client.py`, en ze volgen allemaal hetzelfde patroon. Een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5). Daaromheen `pytest.raises(LLMError, match=...)` met een stukje dat de schakel noemt. En na het blok de oorzaak. Schakel 1 doe ik voor, en daarbij leg ik `with` uit; de andere vier kun je zelf schrijven. Daarna komen de reparaties, elk met een test die eerst rood is: het lijst-antwoord (nu een `AttributeError`, zie sectie 6), de `ReadError` die nu nog als kale httpx-fout naar boven komt (deel C, sectie 6), en de te ruime `except ValueError` (les 02f, sectie 6). De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Daar heb je ander gereedschap voor nodig, dus die krijgt een eigen stap.

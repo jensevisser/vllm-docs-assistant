@@ -36,7 +36,7 @@ Besluiten:      domein = officiële vLLM-documentatie, vastgezet op één releas
                 bij elke bouwstap biedt Claude een stuk aan dat ik zelf kan schrijven, nadat hij het mechanisme één keer heeft voorgedaan; ik beslis per keer (CLAUDE.md §4) ·
                 Azure (Project 3) en LangGraph (Project 2) blijven open; besluit na de vacaturecheck eind Project 2 ·
                 geen `Co-Authored-By` in commits
-Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
+Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. 02h is de eerste les in de nieuwe toon (CLAUDE.md §2, "collega aan de werkbank"); zeggen of die beter werkt. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)
