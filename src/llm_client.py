@@ -56,7 +56,9 @@ def chat(
     except httpx.TimeoutException as e:
         raise LLMError(f"Timeout na {timeout} s (koude start? model te groot?)") from e
     except httpx.ConnectError as e:
-        raise LLMError(f"Geen verbinding met Ollama op {base_url}; draait de server?") from e
+        raise LLMError(
+            f"Geen verbinding met Ollama op {base_url}; draait de server?"
+        ) from e
     except httpx.HTTPStatusError as e:
         raise LLMError(f"HTTP {e.response.status_code}: {e.response.text}") from e
     except ValueError as e:
@@ -80,7 +82,11 @@ def chat(
     )
     logger.info(
         "model=%s tokens_in=%s tokens_uit=%s duur=%.2fs done_reason=%s",
-        model, result.tokens_in, result.tokens_out, result.seconds, result.done_reason,
+        model,
+        result.tokens_in,
+        result.tokens_out,
+        result.seconds,
+        result.done_reason,
     )
     if result.done_reason == "length":
         logger.warning("Antwoord afgekapt door num_predict (done_reason=length)")

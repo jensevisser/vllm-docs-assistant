@@ -40,7 +40,16 @@ from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
 WORTEL = Path(__file__).resolve().parent.parent
-NEGEER = {".git", ".venv", ".pytest_cache", "__pycache__", ".ruff_cache", ".mypy_cache", "node_modules", "pdf"}
+NEGEER = {
+    ".git",
+    ".venv",
+    ".pytest_cache",
+    "__pycache__",
+    ".ruff_cache",
+    ".mypy_cache",
+    "node_modules",
+    "pdf",
+}
 CHROMES = ("google-chrome-stable", "chromium", "google-chrome", "brave")
 
 SJABLOON = """<!doctype html>
@@ -80,7 +89,9 @@ def maak_parser(ankers: dict[Path, str] | None = None) -> MarkdownIt:
                 if ankers is not None and (bron := env.get("bron")):
                     kandidaat = (Path(bron).parent / pad).resolve()
                     doel = ankers.get(kandidaat)
-                tokens[idx].attrSet("href", f"#{doel}" if doel else f"{pad[:-3]}.pdf{hekje}{anker}")
+                tokens[idx].attrSet(
+                    "href", f"#{doel}" if doel else f"{pad[:-3]}.pdf{hekje}{anker}"
+                )
         return self.renderToken(tokens, idx, options, env)
 
     md = MarkdownIt("commonmark", {"highlight": markeer_code})
@@ -90,23 +101,29 @@ def maak_parser(ankers: dict[Path, str] | None = None) -> MarkdownIt:
 
 
 def bouw_css() -> str:
-    return "\n".join([
-        HtmlFormatter(style="friendly").get_style_defs("pre.highlight"),
-        (Path(__file__).parent / "pdf-stijl.css").read_text(encoding="utf-8"),
-    ])
+    return "\n".join(
+        [
+            HtmlFormatter(style="friendly").get_style_defs("pre.highlight"),
+            (Path(__file__).parent / "pdf-stijl.css").read_text(encoding="utf-8"),
+        ]
+    )
 
 
 def vind_chrome() -> str | None:
     return next((c for c in CHROMES if shutil.which(c)), None)
 
 
-def html_naar_pdf(html: str, pdf_pad: Path, chrome: str, tmp: Path, naam: str, outline: bool = False) -> None:
+def html_naar_pdf(
+    html: str, pdf_pad: Path, chrome: str, tmp: Path, naam: str, outline: bool = False
+) -> None:
     """Print een HTML-string naar PDF met headless Chrome."""
     tijdelijk = tmp / f"{naam}.html"
     tijdelijk.write_text(html, encoding="utf-8")
     pdf_pad.parent.mkdir(parents=True, exist_ok=True)
     vlaggen = [
-        chrome, "--headless", "--disable-gpu",
+        chrome,
+        "--headless",
+        "--disable-gpu",
         f"--user-data-dir={tmp / 'chrome-profiel'}",
         "--no-pdf-header-footer",
         "--virtual-time-budget=5000",
@@ -129,8 +146,15 @@ def verklein(pdf_pad: Path) -> int:
     voor = pdf_pad.stat().st_size
     tijdelijk = pdf_pad.with_suffix(".qpdf-tmp.pdf")
     klaar = subprocess.run(
-        ["qpdf", "--object-streams=generate", "--compress-streams=y",
-         "--recompress-flate", "--compression-level=9", str(pdf_pad), str(tijdelijk)],
+        [
+            "qpdf",
+            "--object-streams=generate",
+            "--compress-streams=y",
+            "--recompress-flate",
+            "--compression-level=9",
+            str(pdf_pad),
+            str(tijdelijk),
+        ],
         capture_output=True,
     )
     # 0 = goed, 3 = goed met waarschuwingen; de rest laat het origineel staan.
@@ -153,8 +177,7 @@ def zoek_markdown(paden: list[str]) -> list[Path]:
                 print(f"  OVERGESLAGEN  {pad}: ligt buiten {WORTEL}", file=sys.stderr)
         return binnen
     return sorted(
-        p for p in WORTEL.rglob("*.md")
-        if not NEGEER & set(p.relative_to(WORTEL).parts)
+        p for p in WORTEL.rglob("*.md") if not NEGEER & set(p.relative_to(WORTEL).parts)
     )
 
 
@@ -175,7 +198,9 @@ def ruim_op(uit: Path, bestanden: list[Path]) -> list[Path]:
     return weg
 
 
-def naar_pdf(md_pad: Path, pdf_pad: Path, md: MarkdownIt, css: str, chrome: str, tmp: Path) -> None:
+def naar_pdf(
+    md_pad: Path, pdf_pad: Path, md: MarkdownIt, css: str, chrome: str, tmp: Path
+) -> None:
     bron = md_pad.relative_to(WORTEL).as_posix()
     kop = f'<div class="bronregel"><span>{bron}</span><span>omgezet {date.today().isoformat()}</span></div>'
     html = SJABLOON.format(
@@ -189,20 +214,35 @@ def naar_pdf(md_pad: Path, pdf_pad: Path, md: MarkdownIt, css: str, chrome: str,
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Markdown naar losse PDF's, originelen blijven staan.")
-    p.add_argument("paden", nargs="*", help="losse .md-bestanden (leeg = alles in de repo)")
-    p.add_argument("--uit", default="pdf", help="uitvoermap, relatief aan de repo (standaard: pdf)")
-    p.add_argument("--schoon", action="store_true",
-                   help="verwijder PDF's zonder .md-bestand (alleen bij een volledige run)")
+    p = argparse.ArgumentParser(
+        description="Markdown naar losse PDF's, originelen blijven staan."
+    )
+    p.add_argument(
+        "paden", nargs="*", help="losse .md-bestanden (leeg = alles in de repo)"
+    )
+    p.add_argument(
+        "--uit", default="pdf", help="uitvoermap, relatief aan de repo (standaard: pdf)"
+    )
+    p.add_argument(
+        "--schoon",
+        action="store_true",
+        help="verwijder PDF's zonder .md-bestand (alleen bij een volledige run)",
+    )
     args = p.parse_args()
 
     if args.schoon and args.paden:
-        print("--schoon werkt alleen bij een volledige run, dus zonder losse bestanden.", file=sys.stderr)
+        print(
+            "--schoon werkt alleen bij een volledige run, dus zonder losse bestanden.",
+            file=sys.stderr,
+        )
         return 1
 
     chrome = vind_chrome()
     if chrome is None:
-        print(f"Geen browser gevonden om mee te printen; gezocht naar: {', '.join(CHROMES)}", file=sys.stderr)
+        print(
+            f"Geen browser gevonden om mee te printen; gezocht naar: {', '.join(CHROMES)}",
+            file=sys.stderr,
+        )
         return 1
 
     bestanden = zoek_markdown(args.paden)
@@ -224,13 +264,17 @@ def main() -> int:
                 mislukt.append(f"{relatief}: {fout}")
                 print(f"  MISLUKT  {relatief}", file=sys.stderr)
             else:
-                print(f"  {relatief}  ->  {pdf_pad.relative_to(WORTEL)}  ({pdf_pad.stat().st_size // 1024} kB)")
+                print(
+                    f"  {relatief}  ->  {pdf_pad.relative_to(WORTEL)}  ({pdf_pad.stat().st_size // 1024} kB)"
+                )
 
     if args.schoon:
         for pdf in ruim_op(uit, bestanden):
             print(f"  VERWIJDERD  {pdf.relative_to(WORTEL)}")
 
-    print(f"\n{len(bestanden) - len(mislukt)} van {len(bestanden)} omgezet naar {uit.relative_to(WORTEL)}/")
+    print(
+        f"\n{len(bestanden) - len(mislukt)} van {len(bestanden)} omgezet naar {uit.relative_to(WORTEL)}/"
+    )
     for regel in mislukt:
         print(f"mislukt: {regel}", file=sys.stderr)
     return 1 if mislukt else 0

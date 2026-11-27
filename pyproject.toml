@@ -10,6 +10,10 @@ dependencies = [
 pythonpath = ["."]   # zodat `from src.llm_client import chat` werkt in tests
 testpaths = ["tests"]  # `uv run pytest` zonder argumenten kijkt alleen hier, niet in notes/
 
+[tool.ruff]
+extend-exclude = ["notes"]  # lesmateriaal: uitlijning en codefragmenten zijn daar bewust zo
+force-exclude = true        # ook overslaan als de editor of een commando het bestand zelf noemt
+
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",

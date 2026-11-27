@@ -19,7 +19,14 @@ from datetime import date
 from pathlib import Path
 
 from md_naar_pdf import (
-    SJABLOON, WORTEL, bouw_css, html_naar_pdf, maak_parser, markeer_code, verklein, vind_chrome,
+    SJABLOON,
+    WORTEL,
+    bouw_css,
+    html_naar_pdf,
+    maak_parser,
+    markeer_code,
+    verklein,
+    vind_chrome,
 )
 
 TITEL = "vllm-docs-assistant — studieboek"
@@ -31,18 +38,30 @@ def delen() -> list[tuple[str, list[Path]]]:
         # Voorop, zodat je buiten de deur ziet waar je staat en wat de volgende stap is.
         ("Deel 0 — Waar we staan", [WORTEL / "VOORTGANG.md"]),
         ("Deel 1 — Lessen", sorted((WORTEL / "notes").glob("[0-9]*.md"))),
-        ("Deel 2 — Rondleidingen door de code", sorted((WORTEL / "notes/code").glob("*.md"))),
+        (
+            "Deel 2 — Rondleidingen door de code",
+            sorted((WORTEL / "notes/code").glob("*.md")),
+        ),
         ("Deel 3 — Spiekbriefjes", sorted((WORTEL / "notes/naslag").glob("*.md"))),
         ("Deel 4 — Foutmodi", [WORTEL / "FAILURE_MODES.md"]),
-        ("Deel 5 — De code zelf", [
-            *sorted((WORTEL / "src").glob("*.py")),
-            *sorted((WORTEL / "tests").glob("*.py")),
-            *sorted((WORTEL / "notes/code/voorbeelden").glob("*.py")),
-        ]),
+        (
+            "Deel 5 — De code zelf",
+            [
+                *sorted((WORTEL / "src").glob("*.py")),
+                *sorted((WORTEL / "tests").glob("*.py")),
+                *sorted((WORTEL / "notes/code/voorbeelden").glob("*.py")),
+            ],
+        ),
         # Achteraan: naslag over de werkwijze, niet om te studeren.
-        ("Deel 6 — Afspraken en overzicht", [WORTEL / "CLAUDE.md", WORTEL / "README.md"]),
+        (
+            "Deel 6 — Afspraken en overzicht",
+            [WORTEL / "CLAUDE.md", WORTEL / "README.md"],
+        ),
     ]
-    return [(naam, [p for p in paden if p.is_file() and p.stat().st_size > 0]) for naam, paden in rauw]
+    return [
+        (naam, [p for p in paden if p.is_file() and p.stat().st_size > 0])
+        for naam, paden in rauw
+    ]
 
 
 def anker(pad: Path) -> str:
@@ -84,15 +103,23 @@ def omslag_en_inhoud(alles: list[tuple[str, list[Path]]], commit: str) -> str:
     for naam, paden in alles:
         regels.append(f"<h2>{html_mod.escape(naam)}</h2><ol>")
         for pad in paden:
-            regels.append(f'<li><a href="#{anker(pad)}">{html_mod.escape(kop_uit(pad))}</a></li>')
+            regels.append(
+                f'<li><a href="#{anker(pad)}">{html_mod.escape(kop_uit(pad))}</a></li>'
+            )
         regels.append("</ol>")
     regels.append("</section>")
     return "".join(regels)
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Alle studiestof in één PDF met bladwijzers.")
-    p.add_argument("--uit", default="pdf/studieboek.pdf", help="pad van de PDF, relatief aan de repo")
+    p = argparse.ArgumentParser(
+        description="Alle studiestof in één PDF met bladwijzers."
+    )
+    p.add_argument(
+        "--uit",
+        default="pdf/studieboek.pdf",
+        help="pad van de PDF, relatief aan de repo",
+    )
     args = p.parse_args()
 
     chrome = vind_chrome()
@@ -106,17 +133,23 @@ def main() -> int:
         print("Geen studiestof gevonden.", file=sys.stderr)
         return 1
 
-    commit = subprocess.run(
-        ["git", "-C", str(WORTEL), "rev-parse", "--short", "HEAD"],
-        capture_output=True, text=True,
-    ).stdout.strip() or "onbekend"
+    commit = (
+        subprocess.run(
+            ["git", "-C", str(WORTEL), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        or "onbekend"
+    )
 
     # Ankers vooraf, zodat links tussen lessen binnen de PDF blijven springen.
     md = maak_parser(ankers={pad.resolve(): anker(pad) for pad in bestanden})
 
     stukken = [omslag_en_inhoud(alles, commit)]
     for naam, paden in alles:
-        stukken.append(f'<section class="deel"><h1>{html_mod.escape(naam)}</h1></section>')
+        stukken.append(
+            f'<section class="deel"><h1>{html_mod.escape(naam)}</h1></section>'
+        )
         stukken += [hoofdstuk(pad, md) for pad in paden]
 
     html = SJABLOON.format(
@@ -132,8 +165,10 @@ def main() -> int:
 
     bespaard = verklein(pdf_pad)
     erbij = f", {bespaard // 1024} kB kleiner door qpdf" if bespaard > 0 else ""
-    print(f"{len(bestanden)} hoofdstukken in {len(alles)} delen  ->  {args.uit}  "
-          f"({pdf_pad.stat().st_size // 1024} kB{erbij})")
+    print(
+        f"{len(bestanden)} hoofdstukken in {len(alles)} delen  ->  {args.uit}  "
+        f"({pdf_pad.stat().st_size // 1024} kB{erbij})"
+    )
     return 0
 
 
