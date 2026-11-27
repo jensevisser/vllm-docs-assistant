@@ -68,6 +68,7 @@ Regels:
 - **Voortbouwen, niet herhalen:** verwijs naar een eerdere les. Een bekend onderwerp in een nieuwe context (bijv. tool calling op vLLM in plaats van Ollama) krijgt alleen een korte uitleg van wat anders is.
 - **Vervolgvragen** beantwoord je in de chat. Zeg eerst of het antwoord nodig is voor de volgende bouwstap (**nu nodig**) of een **zijpad** is. Een zijpad krijgt een kort antwoord in de chat en hooguit een regel op het passende spiekbriefje, niet in de les. Is het nu nodig en hoort het ergens thuis, zet het daar ook: in de les (zeg welk stuk), op het passende spiekbriefje, of als voorbeeldbestand in `notes/code/voorbeelden/`.
 - **Verwijzingen** noemen altijd welk bestand én welke sectie, als klikbare link. Niet "zie het spiekbriefje": er zijn er meerdere.
+- **Wijzigingen in gelezen stof meld je in de chat**, één regel per stuk: welk bestand en welke sectie, en wat er veranderde. Een nieuw bestand in de repo krijgt ook één regel: waarvoor het dient. Ik lees een les één keer; een commitmelding is geen mededeling aan mij.
 - Houd `notes/README.md` bij: alle lessen op volgorde, één regel per les.
 
 ## 4. Werkwijze per onderwerp
@@ -114,7 +115,7 @@ Regels:
 
 - EndeavourOS (Arch: pacman/yay) · Ryzen 9 5900X · RTX 3080 12GB VRAM · 64GB RAM · VSCodium.
 - **Lokaal-first:** de modellen in mijn pipeline draaien lokaal. Ollama tot en met Sprint 1; vLLM als standaard-backend voor generatie vanaf Sprint 2 (§9); transformers/Unsloth voor fine-tuning. Een cloud-API alleen als vergelijking of als iets aantoonbaar niet lokaal kan, altijd met waarschuwing vooraf en een kostenplafond.
-- **Eén aanroep-interface:** vanaf het eind van Sprint 0 praat alle code met het model via de OpenAI-compatibele API, met `base_url` en modelnaam in config. Wisselen tussen Ollama en vLLM is dan een configwijziging, geen codewijziging. *Open: Ollama's `/v1` negeert `truncate`, `num_ctx` en `think: false`; besluit bij les 05, vóór bouwstap 6.*
+- **Eén aanroep-interface:** vanaf het eind van Sprint 0 praat alle code met het model via de OpenAI-compatibele API, met `base_url` en modelnaam in config. Wisselen tussen Ollama en vLLM is dan een configwijziging, geen codewijziging.
 - **vLLM** draait als losse server in een eigen omgeving (Docker-image of aparte uv-omgeving), los van de project-omgeving. Ollama en vLLM delen dezelfde 12GB: vLLM reserveert bij het starten een vast deel van het VRAM (`gpu_memory_utilization`). Stop Ollama-modellen of reken het samen uit voordat vLLM start.
 - Python 3.12 met moderne syntax (`str | None`). Pakketten met `uv`, nooit `pip`. GPU-first waar het zinvol is.
 - **Code:** modulair, type hints, invoervalidatie waar nuttig (bijv. Pydantic), logging in plaats van `print` in `src/`, duidelijke foutmeldingen.

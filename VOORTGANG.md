@@ -20,22 +20,14 @@ Open / wankel:  vier bevindingen van 1 november zitten nog **niet** in de code; 
                 of format-on-save in VSCodium de uitsluiting van `notes/` volgt, is nog niet gecontroleerd: `formatteren.py` openen, Ctrl+S, `git status` ·
                 `/v1` negeert bij Ollama `truncate`, `num_ctx` en `think: false`; dat raakt het besluit "één aanroep-interface" (§6). Besluit bij les 05, vóór bouwstap 6 ·
                 zijpad, mag blijven liggen: FM-002, het aangrijpingspunt van de eerdere meting (86%) is niet teruggevonden · de inhoudsopgave van het studieboek toont backticks letterlijk (`kop_uit()`)
-Besluiten:      domein = officiële vLLM-documentatie, vastgezet op één release-tag ·
+Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de leesvolgorde in `notes/README.md` ·
                 model `qwen3.5:9b` (`4b` voor snel testen); `think: false` meesturen, want thinking staat bij dit model standaard aan ·
-                `httpx` raw-first; in Sprint 0 Ollama's eigen API, aan het eind ook `/v1/chat/completions`, beide via `ChatResult` ·
+                beide routes naar Ollama (`/api/chat` nu, `/v1/chat/completions` in bouwstap 6) vullen hetzelfde `ChatResult` ·
                 `"truncate": false` meesturen naar `/api/chat`, zodat stil inkorten een luide 400 wordt (FM-001) ·
                 tests tegen een nep-server (`httpx.MockTransport`), niet tegen de echte Ollama: schakel 4 en 5 zijn anders niet te maken, en het antwoord moet vastliggen ·
-                lessen: begrip in de les, opzoekdetails op het spiekbriefje, kernregel in één zin bovenaan; vervolgvragen eerst labelen als "nu nodig" of "zijpad"; een les die door vragen groeit, splitst Claude zelf (CLAUDE.md §3) ·
-                leesvolgorde 02d → 02e → 02f → uitleg bouwstap 2a → 02h → bouwstap 2b; 02g is een zijpad ·
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
-                in tests op een fout: `pytest.raises(LLMError, match=<stuk zonder ( ) of ?>)`, en de oorzaak ná het blok controleren (les 02h) ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood ·
-                `scripts/` staat in CLAUDE.md §6: gereedschap om de repo heen, afhankelijkheden buiten de projectomgeving ·
-                Claude meldt wijzigingen in al gelezen lessen in de chat, niet alleen in de commitmelding ·
-                vLLM vanaf Sprint 2, na de dunne RAG ·
-                bij elke bouwstap biedt Claude een stuk aan dat ik zelf kan schrijven, nadat hij het mechanisme één keer heeft voorgedaan; ik beslis per keer (CLAUDE.md §4) ·
-                Azure (Project 3) en LangGraph (Project 2) blijven open; besluit na de vacaturecheck eind Project 2 ·
-                geen `Co-Authored-By` in commits
+                uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
 Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. 02h is de eerste les in de nieuwe toon (CLAUDE.md §2, "collega aan de werkbank"); zeggen of die beter werkt. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
