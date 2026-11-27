@@ -40,9 +40,9 @@ De functie `chat()` doet op hoofdlijnen vier dingen na elkaar:
 ```
   1. verzoek opbouwen          (regels 43–49)   ← deel A
   2. verzoek versturen         (regels 50–55)   ← deel A
-  3. fouten opvangen           (regels 52–66)   ← deel B
-     fouten vertalen           (regels 56–63)   ← deel C
-  4. resultaat teruggeven      (regels 67–89)   ← deel D
+  3. fouten opvangen           (regels 52–68)   ← deel B
+     fouten vertalen           (regels 56–65)   ← deel C
+  4. resultaat teruggeven      (regels 69–95)   ← deel D
 ```
 
 ## 3. Blok voor blok
@@ -81,8 +81,8 @@ De niveaus die wij gebruiken, van minst tot meest belangrijk:
 
 | Niveau | Wanneer | In `chat()` |
 |---|---|---|
-| `info` | gewone voortgang | "model=... tokens_in=... duur=..." (regel 81) |
-| `warning` | iets is niet zoals verwacht, maar het programma gaat door | "Antwoord afgekapt" (regel 86) |
+| `info` | gewone voortgang | "model=... tokens_in=... duur=..." (regel 83) |
+| `warning` | iets is niet zoals verwacht, maar het programma gaat door | "Antwoord afgekapt" (regel 92) |
 
 **Klein los voorbeeld** (echt gedraaid):
 
@@ -265,7 +265,7 @@ Een **`httpx.Client`** is een verbinding met vaste instellingen. In les 02a gebr
 - met `base_url` hoef je daarna alleen nog het endpoint op te geven, `"/api/chat"`, en plakt httpx het adres ervoor;
 - de `timeout` geldt voor elk verzoek via deze client.
 
-Een client moet je na gebruik sluiten. Dat gebeurt op regel 66 (deel B).
+Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 (deel B).
 
 ### Regels 53 en 55 — Versturen en uitpakken
 

@@ -6,9 +6,9 @@
 
 ```
   chat():
-  3. fouten opvangen           (regels 52–66)   ← deel B
-     fouten vertalen           (regels 56–63, en LLMError op regel 14)   ← dit deel (C)
-  4. resultaat teruggeven      (regels 67–89)   ← deel D
+  3. fouten opvangen           (regels 52–68)   ← deel B
+     fouten vertalen           (regels 56–65, en LLMError op regel 14)   ← dit deel (C)
+  4. resultaat teruggeven      (regels 69–95)   ← deel D
 ```
 
 **Wat je al weet:** hoe je met `try / except / finally` een fout opvangt, en dat een fout die niemand opvangt "naar boven" gaat, naar de aanroeper (`llm_client-b.md`). Waarom `chat()` elke fout vertaalt naar één eigen soort fout met een leesbare melding, en hoe je een gelaagde foutmelding leest (`../02c-wat-er-mis-kan-gaan.md`).
@@ -200,13 +200,15 @@ Precies zoals `MeetFout` in sectie 3: een eigen soort fout, die erft van `Except
 
 **Waarom een eigen soort, en niet gewoon `Exception`?** Les 02c, stap 3: de meetlat hoeft straks maar één soort te kennen. Met `except LLMError` vangt hij precies de fouten uit `chat()`, en niet per ongeluk een tikfout ergens anders in zijn eigen code.
 
-### Regels 56–63 — De vertalingen
+### Regels 56–65 — De vertalingen
 
 ```python
     except httpx.TimeoutException as e:
         raise LLMError(f"Timeout na {timeout} s (koude start? model te groot?)") from e
     except httpx.ConnectError as e:
-        raise LLMError(f"Geen verbinding met Ollama op {base_url}; draait de server?") from e
+        raise LLMError(
+            f"Geen verbinding met Ollama op {base_url}; draait de server?"
+        ) from e
     except httpx.HTTPStatusError as e:
         raise LLMError(f"HTTP {e.response.status_code}: {e.response.text}") from e
     except ValueError as e:

@@ -36,7 +36,7 @@ logger.info("duur=%.2fs", 0.123)          # %s / %.2f: de logger vult zelf in (g
 
 `info` ook zien? Bovenaan je script: `logging.basicConfig(level=logging.INFO)`.
 In `src/` altijd logging, geen `print` (CLAUDE.md §6). De `%s`-plekken staan hieronder.
-*Zie: `src/llm_client.py` regels 9, 81, 86 · rondleiding deel A en D.*
+*Zie: `src/llm_client.py` regels 9, 83, 92 · rondleiding deel A en D.*
 
 ## Plaatshouders in tekst: %s en %.2f
 
@@ -62,7 +62,7 @@ logger.info("duur=%.2fs tokens=%s", 1.23456, None)   # duur=1.23s tokens=None
 
 `%s` overleeft `None`; `%d` en `%.2f` geven dan een `TypeError`. Daarom staat er in `chat()` `tokens_in=%s` en niet `%d`: dat veld kan ontbreken.
 Een fout in de plaatshouders stopt het programma níet: logging schrijft `--- Logging error ---` met een traceback naar stderr en draait door.
-*Zie: `src/llm_client.py` regels 81–84 · `../code/voorbeelden/formatteren.py`.*
+*Zie: `src/llm_client.py` regels 83–90 · `../code/voorbeelden/formatteren.py`.*
 
 ## Modules en packages: code uit een ander bestand gebruiken
 
@@ -151,7 +151,7 @@ m = None
 "content" not in m          # TypeError: argument of type 'NoneType' is not iterable
 ```
 
-*Zie: `chat()`, regel 70 · rondleiding deel D, sectie 3.*
+*Zie: `chat()`, regel 72 · rondleiding deel D, sectie 3.*
 
 ## Een lijst of dict als standaardwaarde (valkuil)
 
@@ -304,7 +304,7 @@ duur = time.perf_counter() - start      # seconden, als float
 | gebruik voor | **hoe lang** iets duurde | **wanneer** iets gebeurde |
 
 Het losse getal van `perf_counter` zegt niets; alleen het verschil van twee aflezingen. Meet je een duur met `time.time()`, dan kan een klokcorrectie je een negatieve of te lange duur geven. Omgekeerd kun je met `perf_counter` geen datum opschrijven.
-*Zie: `chat()`, regels 51 en 67 · rondleiding deel D, sectie 2.*
+*Zie: `chat()`, regels 51 en 69 · rondleiding deel D, sectie 2.*
 
 ## Een functie als argument (callback)
 
@@ -329,7 +329,7 @@ meet_reeks(nep_multimeter, 3)             # [10.0003, 10.0003, 10.0003]
 Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimeter at 0x7fb8b451dc60>`.
 Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
 De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
-*Zie: `tests/test_llm_client.py`, regels 27–31 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · `../code/voorbeelden/functie_als_argument.py`.*
+*Zie: `tests/test_llm_client.py`, regels 29–33 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · `../code/voorbeelden/functie_als_argument.py`.*
 
 ## Kleine bekenden
 

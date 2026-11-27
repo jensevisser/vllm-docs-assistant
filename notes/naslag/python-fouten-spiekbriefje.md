@@ -22,7 +22,7 @@ finally:
 ```
 
 Meerdere `except`-regels: Python kijkt ze van boven naar beneden langs; de eerste die past, wint.
-*Zie: `chat()`, regels 52–66 · rondleiding deel B.*
+*Zie: `chat()`, regels 52–68 · rondleiding deel B.*
 
 ## Waar een fout naartoe gaat (naar boven)
 
@@ -94,4 +94,4 @@ Een `raise` ín een `except` verlaat het hele `try/except`-blok: de andere `exce
 | `raise X(...)` | "During handling ... another exception occurred" | vermijden: lijkt op een tweede, los probleem |
 | `raise X(...) from None` | alleen de nieuwe fout | zelden: als de oorzaak niets toevoegt |
 
-*Zie: `chat()`, regels 56–63 · rondleiding deel C · `../code/voorbeelden/raise_demo.py` en `raise_in_except.py`.*
+*Zie: `chat()`, regels 56–65 · rondleiding deel C · `../code/voorbeelden/raise_demo.py` en `raise_in_except.py`.*

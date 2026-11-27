@@ -6,8 +6,8 @@
 
 ```
   chat():
-  3. fouten opvangen en vertalen   (regels 52–66)                        ← deel B en C
-  4. resultaat teruggeven          (regels 67–89, en ChatResult op 18)   ← dit deel (D)
+  3. fouten opvangen en vertalen   (regels 52–68)                        ← deel B en C
+  4. resultaat teruggeven          (regels 69–95, en ChatResult op 18)   ← dit deel (D)
 ```
 
 **Wat je al weet:** hoe `chat()` het verzoek verstuurt (`llm_client-a.md`) en fouten opvangt en vertaalt (`llm_client-b.md`, `llm_client-c.md`). Uit les 02a weet je dat `response.json()` het antwoord van Ollama omzet naar een dict, `data`.
@@ -24,21 +24,21 @@
 
 Open [`src/llm_client.py`](../../src/llm_client.py) er weer naast.
 
-## 2. De stopwatch: regels 51 en 67
+## 2. De stopwatch: regels 51 en 69
 
 ```python
     start = time.perf_counter()          # regel 51, vóór het versturen
     ...
-    seconds = time.perf_counter() - start   # regel 67, ná het try-blok
+    seconds = time.perf_counter() - start   # regel 69, ná het try-blok
 ```
 
 `time.perf_counter()` is een nauwkeurige stopwatch: hij geeft een tijd in seconden. Je leest hem af vóór het verzoek en erna, en het verschil is de verstreken tijd. Daar zit dus alles in: het versturen, eventueel een koude start (les 02b), het genereren en het terugsturen.
 
-Regel 67 staat ná het hele `try / except / finally`-blok. Je komt er alleen als er geen fout was: bij een fout is `chat()` al gestopt met een `LLMError` (deel C). Een mislukte aanroep krijgt dus geen tijd.
+Regel 69 staat ná het hele `try / except / finally`-blok. Je komt er alleen als er geen fout was: bij een fout is `chat()` al gestopt met een `LLMError` (deel C). Een mislukte aanroep krijgt dus geen tijd.
 
 **Waarom zelf meten, als Ollama zelf `total_duration` meestuurt?** Aan het eind van Sprint 0 (les 05) praten we ook via de OpenAI-compatibele route, en die stuurt geen duur mee. Met een eigen stopwatch meten we op beide routes op dezelfde manier. Ollama's eigen tijden, zoals `load_duration`, gooien we niet weg; zie sectie 4.
 
-## 3. Schakel 5: de inhoud controleren (regels 69–71)
+## 3. Schakel 5: de inhoud controleren (regels 71–73)
 
 ```python
     message = data.get("message")
@@ -154,7 +154,7 @@ class ChatResult:
 
 **Waarom een eigen resultaat, en niet gewoon de dict van Ollama?** Op de OpenAI-compatibele route (les 05) heten dezelfde dingen anders: `usage.completion_tokens` in plaats van `eval_count`, `choices[0].message.content` in plaats van `message.content`. Als de meetlat Ollama's namen gebruikt, moet hij bij die overstap op elke plek worden aangepast. Met `ChatResult` kent de meetlat alleen ónze namen, en maakt het niet uit welke backend erachter zit.
 
-### Regels 73–80: op één plek vertalen
+### Regels 75–82: op één plek vertalen
 
 ```python
     result = ChatResult(
@@ -169,12 +169,16 @@ class ChatResult:
 
 Links staan onze namen, rechts die van Ollama. Dit is de **enige plek** in het project die Ollama's veldnamen kent. Hier mag `message["content"]` met vierkante haken, omdat schakel 5 (sectie 3) net heeft gecontroleerd dat `content` er is.
 
-## 5. Loggen en teruggeven (regels 81–89)
+## 5. Loggen en teruggeven (regels 83–95)
 
 ```python
     logger.info(
         "model=%s tokens_in=%s tokens_uit=%s duur=%.2fs done_reason=%s",
-        model, result.tokens_in, result.tokens_out, result.seconds, result.done_reason,
+        model,
+        result.tokens_in,
+        result.tokens_out,
+        result.seconds,
+        result.done_reason,
     )
     if result.done_reason == "length":
         logger.warning("Antwoord afgekapt door num_predict (done_reason=length)")

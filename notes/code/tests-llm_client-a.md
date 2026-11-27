@@ -76,12 +76,12 @@ Vergeet je de haakjes bij een aanroep, dan krijg je geen foutmelding, maar de fu
 Een `httpx.Client` gaat niet zelf het netwerk op: hij geeft dat door aan een **transport**, de onderste laag (les 02f, stap 3). Dat onderdeel is verwisselbaar, en httpx levert er zelf een nep-versie bij: `httpx.MockTransport`. Die gaat niet het netwerk op, maar roept jouw functie aan en gebruikt wat die teruggeeft als antwoord.
 
 ```python
-def nep_ollama(request: httpx.Request) -> httpx.Response:   # regel 27
-    return httpx.Response(200, json=ANTWOORD_OK)            # regel 28
+def nep_ollama(request: httpx.Request) -> httpx.Response:   # regel 29
+    return httpx.Response(200, json=ANTWOORD_OK)            # regel 30
 
 client = httpx.Client(
-    transport=httpx.MockTransport(nep_ollama),              # regel 31
-    base_url="http://nep-ollama",                            # regel 32
+    transport=httpx.MockTransport(nep_ollama),              # regel 33
+    base_url="http://nep-ollama",                            # regel 34
 )
 ```
 
@@ -95,7 +95,7 @@ Dat `chat()` een `client` als parameter heeft, is precies hiervoor gemaakt (rond
 ## 3. De test, regel voor regel
 
 ```python
-ANTWOORD_OK = {                                              # regel 8
+ANTWOORD_OK = {                                             # regel 10
     "model": "qwen3.5:9b",
     "message": {"role": "assistant", "content": "hallo"},
     "done_reason": "stop",
@@ -108,30 +108,32 @@ ANTWOORD_OK = {                                              # regel 8
 Dit is het antwoord dat we in les [02a](../02a-vraag-en-antwoord-over-http.md), sectie 4 van de echte Ollama kregen, letterlijk overgenomen — de regel uit les [02e](../02e-de-nep-server.md), stap 3: een nep-antwoord moet een *gemeten* antwoord zijn.
 
 ```python
-    result = chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)   # regel 34
-    client.close()                                                                            # regel 35
+    result = chat(                                                              # regel 36
+        "qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client
+    )
+    client.close()                                                              # regel 39
 ```
 
-Regel 34 is de hele aanroep: dezelfde `chat()` als altijd, maar met onze nep-client erbij. De modelnaam en de vraag doen hier niets — ze gaan naar de nep-server, die ze negeert. Ze staan er alleen omdat `chat()` ze nodig heeft.
+Regels 36–38 zijn de hele aanroep (ruff heeft hem over drie regels verdeeld, omdat hij op één regel langer werd dan 88 tekens): dezelfde `chat()` als altijd, maar met onze nep-client erbij. De modelnaam en de vraag doen hier niets — ze gaan naar de nep-server, die ze negeert. Ze staan er alleen omdat `chat()` ze nodig heeft.
 
-Regel 35 ruimt de client op. `chat()` doet dat zelf niet bij een meegegeven client (rondleiding [deel B](llm_client-b.md), het `finally`-blok: `if client is None`), en dat is juist: wie de client maakt, ruimt hem op. Bij een nep-transport is er geen verbinding om te sluiten, dus het is netheid, geen noodzaak.
+Regel 39 ruimt de client op. `chat()` doet dat zelf niet bij een meegegeven client (rondleiding [deel B](llm_client-b.md), het `finally`-blok: `if client is None`), en dat is juist: wie de client maakt, ruimt hem op. Bij een nep-transport is er geen verbinding om te sluiten, dus het is netheid, geen noodzaak.
 
 ```python
-    assert isinstance(result, ChatResult)      # regel 37
-    assert result.content == "hallo"           # regel 38
-    assert result.done_reason == "stop"        # regel 39
-    assert result.tokens_in == 18              # regel 40
-    assert result.tokens_out == 3              # regel 41
-    assert result.seconds >= 0.0               # regel 42
-    assert result.raw == ANTWOORD_OK           # regel 43
+    assert isinstance(result, ChatResult)      # regel 41
+    assert result.content == "hallo"           # regel 42
+    assert result.done_reason == "stop"        # regel 43
+    assert result.tokens_in == 18              # regel 44
+    assert result.tokens_out == 3              # regel 45
+    assert result.seconds >= 0.0               # regel 46
+    assert result.raw == ANTWOORD_OK           # regel 47
 ```
 
 Dit is schakel 5 uit les 02c van de goede kant bekeken: het antwoord is geldig, en nu moet elk veld op de juiste plek in `ChatResult` staan. De vertaalslag die `chat()` maakt, ligt hiermee regel voor regel vast: `prompt_eval_count` → `tokens_in` (18), `eval_count` → `tokens_out` (3). Draait iemand die twee ooit per ongeluk om, dan valt de test om.
 
 Twee regels verdienen aandacht:
 
-- **Regel 42** eist geen vaste waarde, want de duur van een aanroep ligt niet vast — ook niet tegen een nep-server (les 02d, sectie 5). We controleren alleen dat het veld met iets zinnigs gevuld is.
-- **Regel 43** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd (deel D, sectie 4) en daarmee ligt het nu vast.
+- **Regel 46** eist geen vaste waarde, want de duur van een aanroep ligt niet vast — ook niet tegen een nep-server (les 02d, sectie 5). We controleren alleen dat het veld met iets zinnigs gevuld is.
+- **Regel 47** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd (deel D, sectie 4) en daarmee ligt het nu vast.
 
 ### Wat de nep-server binnenkrijgt
 
@@ -192,8 +194,8 @@ uv run python notes/code/voorbeelden/functie_als_argument.py
 ```
 
 **Speelopdrachten** (optioneel):
-1. Verander in regel 38 `"hallo"` in iets anders en draai `uv run pytest`. Let op de laatste tien regels van de uitvoer.
-2. Haal in regel 32 de regel met `base_url` weg en draai opnieuw. Let op *welke* fout je krijgt, en of die je in de richting van de oorzaak wijst.
+1. Verander in regel 42 `"hallo"` in iets anders en draai `uv run pytest`. Let op de laatste tien regels van de uitvoer.
+2. Haal in regel 34 de regel met `base_url` weg en draai opnieuw. Let op *welke* fout je krijgt, en of die je in de richting van de oorzaak wijst.
 3. Laat `nep_ollama` een antwoord zonder `message` teruggeven: `httpx.Response(200, json={"done": True})`. Let op welke van de zeven `assert`-regels als eerste klaagt — of dat de test al eerder stopt.
 
 ## 6. Zelf schrijven (optioneel)

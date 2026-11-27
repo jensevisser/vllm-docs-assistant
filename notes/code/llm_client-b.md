@@ -8,9 +8,9 @@
   chat():
   1. verzoek opbouwen          (regels 43–49)   ← deel A
   2. verzoek versturen         (regels 50–55)   ← deel A
-  3. fouten opvangen           (regels 52–66)   ← dit deel (B)
-     fouten vertalen           (regels 56–63, en LLMError op regel 14)   ← deel C
-  4. resultaat teruggeven      (regels 67–89, en ChatResult op regel 18)  ← deel D
+  3. fouten opvangen           (regels 52–68)   ← dit deel (B)
+     fouten vertalen           (regels 56–65, en LLMError op regel 14)   ← deel C
+  4. resultaat teruggeven      (regels 69–95, en ChatResult op regel 18)  ← deel D
 ```
 
 **Wat je al weet:** hoe `chat()` het verzoek opbouwt en verstuurt (`llm_client-a.md`). De foutketen van vijf schakels uit les 02c (`../02c-wat-er-mis-kan-gaan.md`): verbinding, wachten, statuscode, JSON lezen en inhoud.
@@ -107,7 +107,7 @@ In ons project ziet de keten er straks zo uit:
 
 **Vergelijking:** een storingsmelding gaat omhoog, van monteur naar teamleider naar afdelingshoofd, tot iemand hem kan afhandelen. Kan niemand dat, dan gaat de lijn stil. Waar de vergelijking ophoudt: in een bedrijf kan iedereen de melding even bekijken. In Python slaat een laag zonder passende `except` de fout gewoon over; die laag stopt alleen zelf ook.
 
-## 4. In onze code: regels 52–66
+## 4. In onze code: regels 52–68
 
 ```python
     try:
