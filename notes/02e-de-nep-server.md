@@ -11,7 +11,7 @@
   02f  httpx van dichtbij: waar de nep-server inhaakt
         │
         └──▶ bouwstap 2a: onze eerste test (staat er al), en zelf een spion schrijven
-             daarna bouwstap 2b
+             daarna les 02h (testen dát er een fout komt) en bouwstap 2b
 
   zijpad:  02g  httpx.post of een eigen Client
 ```
@@ -289,4 +289,4 @@ De koppelplaats is in die vergelijking de **ingang van het instrument**: er zit 
 
 ## 10. Wat we hiermee gaan bouwen
 
-In bouwstap 2a staat de eerste test al: het gemeten antwoord uit les 02a gaat door een nep-server heen, en zeven `assert`-regels leggen vast dat elk veld goed in `ChatResult` terechtkomt. Eerst zie je in les [02f](02f-httpx-van-dichtbij.md) waar zo'n nep-server in httpx precies inhaakt. Daarna lees je de uitleg van bouwstap 2a — [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md) — met de ene nieuwe constructie die daarvoor nodig is, en schrijf je zelf een spion (sectie 6). Dan doen we bouwstap 2b: de tabel uit stap 5, met één nieuw stuk gereedschap (testen dát er een fout komt), en dan de vijf reparaties aan `chat()` — elk met een test die eerst rood is.
+In bouwstap 2a staat de eerste test al: het gemeten antwoord uit les 02a gaat door een nep-server heen, en zeven `assert`-regels leggen vast dat elk veld goed in `ChatResult` terechtkomt. Eerst zie je in les [02f](02f-httpx-van-dichtbij.md) waar zo'n nep-server in httpx precies inhaakt. Daarna lees je de uitleg van bouwstap 2a — [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md) — met de ene nieuwe constructie die daarvoor nodig is, en schrijf je zelf een spion (sectie 6). Dan doen we bouwstap 2b: de tabel uit stap 5, met één nieuw stuk gereedschap (testen dát er een fout komt, les [02h](02h-testen-dat-er-een-fout-komt.md)), en dan de vijf reparaties aan `chat()` — elk met een test die eerst rood is.

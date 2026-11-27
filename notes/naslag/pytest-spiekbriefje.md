@@ -9,6 +9,7 @@ Tests schrijven en draaien. De theorie staat in les [02d](../02d-tests-en-pytest
 - [Floats vergelijken: pytest.approx](#floats-vergelijken-pytestapprox)
 - [De uitslag: punt, F en E](#de-uitslag-punt-f-en-e)
 - [Een nep-server voor httpx](#een-nep-server-voor-httpx)
+- [Testen dat er een fout komt: pytest.raises](#testen-dat-er-een-fout-komt-pytestraises)
 - [src niet gevonden](#src-niet-gevonden)
 
 ## Namen: wat pytest vindt
@@ -30,6 +31,7 @@ uv run pytest -x              # stop bij de eerste fout
 uv run pytest -k chatresult   # alleen tests met dit stuk in de naam
 uv run pytest tests/test_llm_client.py::test_geldig_antwoord_wordt_chatresult   # precies één
 uv run pytest -q              # korte uitvoer
+uv run pytest -s              # laat print-regels uit de tests zien
 ```
 
 Uitslag per test: `.` = passed, `F` = failed, `E` = fout buiten de test zelf (bijv. bij het inlezen).
@@ -108,6 +110,39 @@ assert ontvangen == ["MEAS:VOLT:DC? 10"]
 
 Met alleen een stub blijft een test groen als je code het verkeerde verzoek stuurt.
 *Zie: les [02e](../02e-de-nep-server.md), stap 4 · `../code/voorbeelden/test_spion_voorbeeld.py`.*
+
+## Testen dat er een fout komt: pytest.raises
+
+Een test voor een foutpad slaagt als de juiste fout komt, en faalt als er geen fout komt of een andere.
+
+```python
+with pytest.raises(LLMError):                             # groen als LLMError (of een kind ervan) komt
+    chat(...)
+
+with pytest.raises(LLMError, match="Geen verbinding"):    # én de melding bevat dit patroon
+    chat(...)
+
+with pytest.raises(LLMError) as excinfo:                  # de fout bewaren voor na het blok
+    chat(...)
+assert isinstance(excinfo.value.__cause__, httpx.ConnectError)   # controles ná het blok
+```
+
+| In het blok gebeurt | Uitslag |
+|---|---|
+| de genoemde soort, of een kind ervan | groen |
+| geen fout | rood: `Failed: DID NOT RAISE LLMError` |
+| een andere soort | rood: die fout gaat gewoon naar boven |
+
+**`match` is een zoekpatroon (regex)**, en pytest zoekt het ergens in de melding: een stuk is genoeg. Tekens met een eigen betekenis: `( )` groepeert (de haakjes zelf worden niet gezocht), `?` maakt het teken ervoor optioneel, `.` is elk teken. De hele melding letterlijk: `match=re.escape(melding)`, met `import re`. Bij een mislukte match zegt pytest `Regex pattern did not match` en stelt zelf `re.escape()` voor.
+
+| In `excinfo` | Wat |
+|---|---|
+| `excinfo.type` | de soort fout |
+| `excinfo.value` | de fout zelf; `str(excinfo.value)` is de melding |
+| `excinfo.value.__cause__` | de oorzaak uit `from e`; `None` als die er niet is |
+
+Valkuilen: `pytest.raises(Exception)` is groen bij elke fout, ook bij een `TypeError` door een tikfout · een `assert` in het blok, na de regel die de fout geeft, draait nooit · zet alleen de aanroep in het blok, de voorbereiding ervoor.
+*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) · `../code/voorbeelden/test_fout_verwacht_voorbeeld.py`.*
 
 ## src niet gevonden
 

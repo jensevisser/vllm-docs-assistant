@@ -225,4 +225,4 @@ Zeg het maar als je wilt dat ik hem voordoe, of "review" als je hem geschreven h
 
 ## 8. Wat nu
 
-Bouwstap 2b doet de andere kant: de faalschakels uit les 02c, met één nieuw stuk gereedschap — testen *dát* er een fout komt. Daarna repareren we `chat()` op de vier punten die jij op 1 november zelf hebt gereproduceerd (ze staan in `VOORTGANG.md` onder *Open / wankel*), plus `"truncate": false` uit [FM-001](../../FAILURE_MODES.md).
+Bouwstap 2b doet de andere kant: de faalschakels uit les 02c, met één nieuw stuk gereedschap — testen *dát* er een fout komt (les [02h](../02h-testen-dat-er-een-fout-komt.md)). Daarna repareren we `chat()` op de vier punten die jij op 1 november zelf hebt gereproduceerd (ze staan in `VOORTGANG.md` onder *Open / wankel*), plus `"truncate": false` uit [FM-001](../../FAILURE_MODES.md).

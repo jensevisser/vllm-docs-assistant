@@ -13,7 +13,7 @@
   02f  httpx van dichtbij: waar de nep-server inhaakt
         │
         └──▶ bouwstap 2a: onze eerste test, en zelf een spion schrijven
-             daarna bouwstap 2b
+             daarna les 02h (testen dát er een fout komt) en bouwstap 2b
 
   zijpad:  02g  httpx.post of een eigen Client
 ```
