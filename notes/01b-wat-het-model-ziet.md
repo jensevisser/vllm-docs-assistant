@@ -1,5 +1,7 @@
 # Les 01b — Wat het model ziet en wat het weet
 
+**Kernregel: het model ziet per aanroep alleen de ene rij tokens die jij meestuurt; wat daar niet in staat of niet in past, bestaat voor het model niet.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** nog steeds bij het model zelf, rechts op de kaart.

@@ -1,5 +1,7 @@
 # Les 01a — Van vraag naar antwoord: tokens en token voor token
 
+**Kernregel: een model bouwt zijn antwoord token voor token op, elk token in een eigen rondje; daarom kost een lang antwoord veel meer tijd dan een lange vraag.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** op de kaart van les 00 (`00-het-grote-plaatje.md`) zitten we helemaal rechts, bij het model zelf.

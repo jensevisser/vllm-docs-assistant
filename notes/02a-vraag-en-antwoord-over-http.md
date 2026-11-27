@@ -1,5 +1,7 @@
 # Les 02a — Je vraag naar Ollama en het antwoord terug
 
+**Kernregel: een vraag aan Ollama is een HTTP-verzoek met JSON erin, en het antwoord lees je in twee stappen: eerst de statuscode, dan pas de inhoud.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** één plek naar links op de kaart. In les 01a en 01b keken we ín het model. Nu kijken we naar de pijlen tussen jouw Python-code en Ollama.

@@ -1,5 +1,7 @@
 # Les 02f — httpx van dichtbij: één verzoek, heen en terug
 
+**Kernregel: httpx maakt van je dict een verzoek, laat het transport dat wegbrengen en geeft het antwoord terug als object; in een test vervang je alleen dat transport.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** dit is een overzichtsles. Er komt weinig nieuws in; hij legt de stukjes httpx die je al kent op één kaart.

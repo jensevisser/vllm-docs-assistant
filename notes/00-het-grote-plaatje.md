@@ -1,5 +1,7 @@
 # Les 00 — Het grote plaatje
 
+**Kernregel: een taalmodel schrijft plausibele tekst, geen gecontroleerde feiten; daarom geven we het de juiste passages uit de documentatie mee (RAG), en meten we met een vaste vragenlijst of dat echt beter is.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** aan het begin. Deze les heeft geen code. Het is de kaart waarop je straks bij elke volgende les kunt zien waar je bent.

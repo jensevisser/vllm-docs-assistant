@@ -1,5 +1,7 @@
 # Les 02g — Zijpad: `httpx.post` of een eigen Client
 
+**Kernregel: `httpx.post()` is een Client voor één verzoek; wil je adres, wachttijd of transport instellen, of de verbinding hergebruiken, dan maak je de Client zelf.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** een zijpad bij les [02f](02f-httpx-van-dichtbij.md). Je hebt het niet nodig voor de volgende bouwstap; lees het wanneer je wilt. In 02f zag je de twee lagen van httpx: de Client boven, het transport onder. Deze les gaat over één keuze in de bovenste laag: maak je de Client zelf, of laat je httpx dat doen?

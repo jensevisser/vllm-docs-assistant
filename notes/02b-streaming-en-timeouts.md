@@ -1,5 +1,7 @@
 # Les 02b — Streaming, wachten en de koude start
 
+**Kernregel: zet `stream` uit, zodat het antwoord als één compleet JSON-object komt, en kies de timeout ruim genoeg voor een koude start.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** nog steeds bij de pijlen tussen `chat()` en Ollama.

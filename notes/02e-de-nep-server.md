@@ -1,5 +1,7 @@
 # Les 02e — Testen zonder dat Ollama draait
 
+**Kernregel: met een nep-server op de plaats van Ollama test je je eigen leidingwerk met een vaste invoer, maar niet hoe de echte server zich gedraagt.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** je weet nu wat een test is en hoe je hem draait. Eén ding ontbreekt nog: een invoer die vastligt.

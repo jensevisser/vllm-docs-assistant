@@ -1,5 +1,7 @@
 # Les 02d — Tests: vastleggen dat het werkt
 
+**Kernregel: een test is een herhaalbare keuring van je code, en een test die je nooit rood hebt zien worden, bewijst niets.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** `chat()` werkt. Voordat we hem verbouwen, maken we het meetinstrument waarmee we zien dat hij blijft werken.

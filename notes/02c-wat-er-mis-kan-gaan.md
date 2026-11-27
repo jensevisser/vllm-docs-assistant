@@ -1,5 +1,7 @@
 # Les 02c — Wat er mis kan gaan, en hoe `chat()` het meldt
 
+**Kernregel: elke fout tussen `chat()` en een bruikbaar antwoord komt luid naar boven als één eigen soort fout, met de leesbare melding onderaan en de oorspronkelijke oorzaak erboven.**
+
 ## 1. Inleiding
 
 **Waar we zijn:** het laatste deel over de pijlen tussen `chat()` en Ollama.
