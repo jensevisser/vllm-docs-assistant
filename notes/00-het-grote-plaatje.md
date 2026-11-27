@@ -118,6 +118,7 @@ Waarom eerst zonder RAG?
 De lessen van Sprint 0:
 - **01a / 01b:** wat een LLM doet bij één aanroep, en wat het wel en niet ziet;
 - **02a / 02b / 02c:** hoe je vraag via het netwerk bij Ollama komt, en wat daarbij mis kan gaan;
+- **02d / 02e / 02f:** tests: vastleggen dat `chat()` werkt, met een nep-server op de plaats van Ollama (02g is een zijpad);
 - **03:** de knoppen die bepalen hoe het model zijn woorden kiest;
 - **04:** hoe je reproduceerbaar meet met een vaste set vragen;
 - **05:** een tweede, algemene manier om modellen aan te spreken, zodat we later van motor kunnen wisselen.

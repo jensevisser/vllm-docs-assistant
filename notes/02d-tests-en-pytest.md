@@ -290,7 +290,7 @@ Verwacht: één test die slaagt, en daaronder `0.30000000000000004`.
 uv run pytest
 ```
 
-Verwacht: alleen onze projecttest, `1 passed` — de voorbeeldbestanden tellen niet mee, door `testpaths`.
+Verwacht: alleen onze twee projecttests, `2 passed` — de stub uit bouwstap 2a en je eigen spion-test. De voorbeeldbestanden tellen niet mee, door `testpaths`.
 
 **Speelopdrachten** (optioneel):
 1. Verander in `test_volt_blijft_volt` de verwachte waarde in `10.0` en draai opnieuw. Let op de laatste zes regels.

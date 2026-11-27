@@ -123,7 +123,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'waarde'
   ZonderTeken = dataclass(ZonderTeken)
   ```
 
-  De vakterm is **decorator**. Bij `@dataclass(frozen=True)` zijn de haakjes de instellingen: eerst wordt `dataclass(frozen=True)` uitgevoerd, en de decorator die daaruit komt wordt op je class toegepast. In bouwstap 2 kom je er twee van pytest tegen; zie *Het @-teken* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+  De vakterm is **decorator**. Bij `@dataclass(frozen=True)` zijn de haakjes de instellingen: eerst wordt `dataclass(frozen=True)` uitgevoerd, en de decorator die daaruit komt wordt op je class toegepast. Later kom je ook decorators van pytest tegen, bijvoorbeeld om één test met meerdere invoerwaarden te draaien; zie *Het @-teken* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
 - **`waarde: float`** en **`eenheid: str`** zijn de velden, met hun type.
 - **`frozen=True`** betekent: na het maken kun je de velden niet meer veranderen. Daarom faalt de laatste regel. Een meetresultaat pas je achteraf niet aan.
 
@@ -188,7 +188,7 @@ Links staan onze namen, rechts die van Ollama. Dit is de **enige plek** in het p
 ```
 
 - **`logger.info(...)`** (deel A) schrijft één regel per aanroep. Er staan `%s` en `%.2f` in plaats van een f-string met `{...}`. Dat is een afspraak bij logging: de logger vult de plekken zelf in, met de waarden die erachter staan, en alleen als het bericht ook echt getoond wordt. `%s` betekent "vul hier een waarde in", `%.2f` "een getal met 2 decimalen".
-- **Twee waarschuwingen:** bij een afgekapt antwoord (les 01a), en als het model toch heeft gedacht, wat niet zou mogen omdat we `think: false` sturen (les 01b).
+- **Twee waarschuwingen:** bij een afgekapt antwoord (les 01a), en als het model toch heeft gedacht, wat niet zou mogen omdat we `think: false` sturen (deel A; wat "denken" bij een model is, komt in les 03).
 - **`return result`** geeft het `ChatResult` terug aan wie `chat()` aanriep.
 
 ## 6. Zelf proberen: `chat()` draaien

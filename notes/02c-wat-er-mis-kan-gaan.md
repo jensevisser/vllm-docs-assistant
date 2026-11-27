@@ -147,7 +147,8 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, 
 |---|---|
 | Een `404` valt pas op als `KeyError: 'message'` | `raise_for_status()` vergeten; schakel 3 overgeslagen |
 | Script loopt door, maar antwoorden ontbreken in de resultaten | fouten ingeslikt in plaats van gemeld |
-| Melding zegt "geen geldige JSON", maar de echte oorzaak is een timeout | opvangen in de verkeerde volgorde, of één brede vangst voor alles |
+| Melding wijst naar de verkeerde schakel, bijv. "geen geldige JSON" terwijl de oorzaak elders lag | een te brede vangst: één `except` die ook fouten van andere schakels pakt (uitgewerkt in les [02f](02f-httpx-van-dichtbij.md), sectie 6) |
+| Een timeout krijgt een algemene melding in plaats van "Timeout na ..." | een algemene `except` staat bóven de specifieke; Python neemt de eerste die past (rondleiding [deel B](code/llm_client-b.md), sectie 4) |
 | Alleen "Errno 111" en je weet niet wat te doen | technische fout niet vertaald naar een leesbare melding |
 | Leesbare melding, maar de technische oorzaak is weg | eigen fout gemaakt zonder de originele als oorzaak te bewaren |
 
@@ -175,7 +176,7 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, 
 
 **Knoppen:** hoe specifiek de melding is · één eigen soort of één per schakel · vangen of doorlaten in de meetlat.
 
-**Foutmodi:** `raise_for_status()` vergeten · fouten inslikken · één brede vangst · onvertaalde technische fout · oorzaak weggegooid.
+**Foutmodi:** `raise_for_status()` vergeten · fouten inslikken · één brede vangst · een algemene `except` boven de specifieke · onvertaalde technische fout · oorzaak weggegooid.
 
 ## 9. Wat we hiermee gaan bouwen
 

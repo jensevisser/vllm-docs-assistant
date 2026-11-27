@@ -33,7 +33,7 @@ Van boven naar beneden staan er vijf onderdelen:
 | 3–11 | voorbereiding: imports, de logger en het standaardadres van Ollama | A |
 | 14–15 | `LLMError`: ons eigen fouttype (les 02c) | C |
 | 18–27 | `ChatResult`: het resultaat dat `chat()` teruggeeft | D |
-| 30–89 | de functie `chat()` zelf | A (begin), B, C en D (rest) |
+| 30–95 | de functie `chat()` zelf | A (begin), B, C en D (rest) |
 
 De functie `chat()` doet op hoofdlijnen vier dingen na elkaar:
 

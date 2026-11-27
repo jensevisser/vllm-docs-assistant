@@ -110,7 +110,7 @@ Wat er op de heenweg gaat, bepaalt `chat()`. Wat er op de terugweg komt, bepaal 
 
 **Een stub is blind voor de heenweg.** Kijk wat de test uit bouwstap 2a controleert: alleen `result`. En `result` is helemaal gemaakt uit het antwoord; niets van wat `chat()` verstuurde, komt in `ChatResult` terecht. Wat `chat()` ook verstuurt, de stub geeft hetzelfde antwoord terug en de test blijft groen.
 
-Dat is geen theorie, je kunt het zelf zien. Haal in [`src/llm_client.py`](../src/llm_client.py) regel 46 weg, `"stream": False,`, en draai de tests (echt gedraaid):
+Dat is geen theorie, je kunt het zelf zien. Haal in [`src/llm_client.py`](../src/llm_client.py) regel 46 weg, `"stream": False,`, en draai de tests (echt gedraaid, toen alleen de stub-test bestond):
 
 ```
 $ uv run pytest -q
@@ -121,6 +121,19 @@ $ uv run pytest -q
 Groen. Toch is `chat()` nu stuk. Zonder `"stream": false` stuurt de echte Ollama het antwoord in losse regels (les [02b](02b-streaming-en-timeouts.md), stap 2), `response.json()` loopt vast op `Extra data` (les 02b, stap 3), en elke aanroep eindigt bij schakel 4: *Antwoord is geen geldige JSON (stream per ongeluk aan?)*. Dat laatste heb ik nagebootst met het gestreamde antwoord uit les 02b als nep-antwoord. Zet de regel daarna terug (Ctrl+Z in VSCodium).
 
 **Een spion kijkt ook naar de heenweg.** Een spion doet alles wat een stub doet, een vast antwoord teruggeven, maar legt eerst opzij wat hij binnenkrijgt. Na de aanroep kijkt de test in dat opzijgelegde verzoek: stond `"stream": false` erin? Met een spion was de proef hierboven rood geworden.
+
+Sinds je eigen spion-test (24 november, bouwstap 2a) is dat geen "was" meer. Dezelfde proef geeft nu (echt gedraaid, ingekort):
+
+```
+$ uv run pytest -q
+.F                                                                       [100%]
+...
+E       KeyError: 'stream'
+...
+1 failed, 1 passed in 0.04s
+```
+
+De stub blijft groen (de `.`), de spion wordt rood (de `F`).
 
 **Hetzelfde in het klein, uit jouw vak.** Het voorbeeldbestand [`code/voorbeelden/test_spion_voorbeeld.py`](code/voorbeelden/test_spion_voorbeeld.py) heeft een functie die werkt zoals `chat()`: één opdracht heen, één antwoord terug. Hij stuurt een SCPI-opdracht naar een multimeter en maakt van het antwoord een getal. De multimeter geef je mee als argument; dat is de koppelplaats uit stap 2, en de techniek ken je uit [`functie_als_argument.py`](code/voorbeelden/functie_als_argument.py).
 
@@ -244,7 +257,7 @@ ollama stop qwen3.5:9b
 uv run pytest -v
 ```
 
-Verwacht: `1 passed`, in honderdsten van seconden. Draait er niets meer op de GPU en gaat de test toch door, dan weet je dat er geen verzoek het netwerk op is gegaan.
+Verwacht: `2 passed` (de stub en je spion-test), in honderdsten van seconden. Draait er niets meer op de GPU en gaat de test toch door, dan weet je dat er geen verzoek het netwerk op is gegaan.
 
 Bij stap 4 staan nog twee proeven: `"stream": False` weghalen (de stub-test blijft groen) en in het voorbeeld `DC` in `AC` veranderen (alleen de spion wordt rood).
 

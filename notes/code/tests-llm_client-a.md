@@ -177,14 +177,15 @@ Het staat in `pyproject.toml` zodat het voor iedereen geldt die de tests draait,
 uv run pytest -v
 ```
 
-Verwacht (echt gedraaid):
+Verwacht (echt gedraaid, met je spion-test uit sectie 6 erbij):
 
 ```
-collected 1 item
+collecting ... collected 2 items
 
-tests/test_llm_client.py::test_geldig_antwoord_wordt_chatresult PASSED   [100%]
+tests/test_llm_client.py::test_geldig_antwoord_wordt_chatresult PASSED   [ 50%]
+tests/test_llm_client.py::test_chat_verstuurt_juiste_verzoek PASSED      [100%]
 
-============================== 1 passed in 0.02s ===============================
+============================== 2 passed in 0.03s ===============================
 ```
 
 Let op de tijd: honderdsten van seconden, en Ollama hoeft niet te draaien. Probeer dat laatste maar: stop Ollama en draai de test nog een keer.
