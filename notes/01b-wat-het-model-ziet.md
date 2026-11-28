@@ -12,7 +12,9 @@
 
 **Wat je al weet:** het model knipt tekst in tokens, berekent een kansverdeling over het volgende token, en bouwt zo token voor token een antwoord op (`01a-tokens-en-genereren.md`).
 
-**Waarom dit nu:** in les 01a keken we naar *hoe* het model schrijft. Nu kijken we naar *waar het mee werkt*: wat ziet het precies op het moment dat je een vraag stelt, en wat niet? Dat is de kern van alles wat met RAG te maken heeft. RAG draait er straks om dat je de juiste tekst in beeld van het model brengt.
+**Waarom dit nu:** in les 01a keken we naar *hoe* het model schrijft. Nu kijken we naar *waar het mee werkt*: wat ziet het precies op het moment dat je een vraag stelt, en wat niet?
+
+Dat is de kern van alles wat met RAG te maken heeft. RAG draait er straks om dat je de juiste tekst in beeld van het model brengt.
 
 **Na deze les kun je:**
 - uitleggen hoe een gesprek met rollen (gebruiker, assistent) voor het model één doorlopende tekst wordt;
@@ -81,7 +83,9 @@ Nu raadsel 2:
 - **262.144** (`ollama show`) is wat het model maximaal *kán*. Daarvoor is het getraind.
 - **4096** (`ollama ps`) is wat Ollama bij onze aanroep werkelijk *gebruikte*.
 
-Waarom zo weinig? Tijdens het genereren houdt het model voor elk token in de rij tussenresultaten bij in het geheugen van je videokaart (VRAM). Hoe langer de rij mag worden, hoe meer VRAM Ollama vooraf moet reserveren. Ollama kiest daarom een zuinige standaard. Je kunt die per aanroep verhogen; die knop heet `num_ctx`. Hoe die tussenresultaten precies werken, komt in Sprint 2. Voor nu is genoeg: **een groter venster kost meer videogeheugen.**
+Waarom zo weinig? Tijdens het genereren houdt het model voor elk token in de rij tussenresultaten bij in het geheugen van je videokaart (VRAM). Hoe langer de rij mag worden, hoe meer VRAM Ollama vooraf moet reserveren. Ollama kiest daarom een zuinige standaard. Je kunt die per aanroep verhogen; die knop heet `num_ctx`.
+
+Hoe die tussenresultaten precies werken, komt in Sprint 2. Voor nu is genoeg: **een groter venster kost meer videogeheugen.**
 
 Wat gebeurt er als de rij te lang is? Dan kort Ollama hem in, **zonder foutmelding**. Een deel van je tekst valt gewoon weg. Welk deel precies, gaan we later bewust uitproberen en meten.
 
@@ -118,7 +122,9 @@ Dit is precies wat we in de nulmeting van Sprint 0 willen zien: bij welke vragen
 | Zelfverzekerd antwoord met een optie die niet bestaat | knowledge cutoff; het model schrijft plausibel, niet per se waar |
 | Meer tokens dan je zou verwachten uit het aantal woorden | markeringen uit het chat template tellen mee |
 
-**Uitgewerkt voorbeeld.** In Sprint 1 bouwen we een prompt met 10 passages uit de documentatie: ongeveer 4700 tokens. `num_ctx` staat nog op de standaard 4096. Bovenaan staat de instructie: *"Beantwoord de vraag alleen met de passages hieronder."* Ollama kort de rij in, en als juist die instructie of de beste passage wegvalt, antwoordt het model uit zijn eigen, mogelijk verouderde kennis. Het antwoord klinkt net zo overtuigend. Er komt geen foutmelding. Je herkent het aan het aantal tokens dat Ollama als invoer meldt: dat is **veel lager dan je verwachtte**.
+**Uitgewerkt voorbeeld.** In Sprint 1 bouwen we een prompt met 10 passages uit de documentatie: ongeveer 4700 tokens. `num_ctx` staat nog op de standaard 4096. Bovenaan staat de instructie: *"Beantwoord de vraag alleen met de passages hieronder."* Ollama kort de rij in, en als juist die instructie of de beste passage wegvalt, antwoordt het model uit zijn eigen, mogelijk verouderde kennis.
+
+Het antwoord klinkt net zo overtuigend. Er komt geen foutmelding. Je herkent het aan het aantal tokens dat Ollama als invoer meldt: dat is **veel lager dan je verwachtte**.
 
 Dat hebben we gemeten (1 november 2026, `qwen3.5:9b`). Dezelfde prompt, drie keer:
 
@@ -134,7 +140,9 @@ De derde regel is de les: **stuur `"truncate": false` mee**, dan wordt stil inko
 
 ## 7. Analogie
 
-**Het context window lijkt op de geheugendiepte (record length) van een digitale oscilloscoop.** De scope legt een vast aantal samples vast; wat buiten dat venster valt, bestaat niet voor de meting. Meer geheugendiepte kost geheugen. Ollama's 4096 tegenover de 262.144 van het model is als een scope die maar een deel van zijn maximale geheugendiepte gebruikt, omdat de rest geld kost, hier in videogeheugen.
+**Het context window lijkt op de geheugendiepte (record length) van een digitale oscilloscoop.** De scope legt een vast aantal samples vast; wat buiten dat venster valt, bestaat niet voor de meting. Meer geheugendiepte kost geheugen.
+
+Ollama's 4096 tegenover de 262.144 van het model is als een scope die maar een deel van zijn maximale geheugendiepte gebruikt, omdat de rest geld kost, hier in videogeheugen.
 
 **Waar de vergelijking ophoudt:**
 - Een scope behandelt elk sample gelijk. Een taalmodel let niet gelijkmatig op alles in het venster. Informatie midden in een heel lange tekst wordt vaker over het hoofd gezien dan informatie aan het begin of het eind.
@@ -157,4 +165,6 @@ De derde regel is de les: **stuur `"truncate": false` mee**, dan wordt stil inko
 
 ## 9. Wat we hiermee gaan bouwen
 
-De meetlat stelt elke vraag los, zonder geschiedenis, zodat de metingen onafhankelijk zijn. En hij slaat bij elke aanroep het aantal tokens erin op, zodat ingekorte invoer opvalt. Met les 01a en 01b weet je nu wat er bínnen het model gebeurt. In les 02a stappen we één plek naar links op de kaart: hoe komt je vraag eigenlijk bij Ollama, en hoe komt het antwoord terug?
+De meetlat stelt elke vraag los, zonder geschiedenis, zodat de metingen onafhankelijk zijn. En hij slaat bij elke aanroep het aantal tokens erin op, zodat ingekorte invoer opvalt.
+
+Met les 01a en 01b weet je nu wat er bínnen het model gebeurt. In les 02a stappen we één plek naar links op de kaart: hoe komt je vraag eigenlijk bij Ollama, en hoe komt het antwoord terug?

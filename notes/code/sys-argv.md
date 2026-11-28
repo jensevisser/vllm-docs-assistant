@@ -115,7 +115,9 @@ aantal:  3
 
 Twee losse woorden; dat `--model` bij `qwen3.5:4b` hoort, moet je zelf uitzoeken. `argparse` doet dat voor je.
 
-**Wat wij doen:** in `src/` komt `sys.argv` niet voor. Daar gaan waarden via parameters (`chat(model, messages, ...)`) en straks via config naar binnen. De opdrachtregel is iets voor scripts die je aanroept, niet voor code die door andere code wordt gebruikt. Bij bouwstap 4 (`src/run_baseline.py`) komt deze vraag terug: dat is wél een script, en dan kiezen we tussen `sys.argv`, `argparse` en alles in een configbestand.
+**Wat wij doen:** in `src/` komt `sys.argv` niet voor. Daar gaan waarden via parameters (`chat(model, messages, ...)`) en straks via config naar binnen. De opdrachtregel is iets voor scripts die je aanroept, niet voor code die door andere code wordt gebruikt.
+
+Bij bouwstap 4 (`src/run_baseline.py`) komt deze vraag terug: dat is wél een script, en dan kiezen we tussen `sys.argv`, `argparse` en alles in een configbestand.
 
 ## 6. Waar het misgaat
 

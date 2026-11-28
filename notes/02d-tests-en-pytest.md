@@ -20,7 +20,9 @@
   zijpad:  02g  httpx.post of een eigen Client
 ```
 
-**Wat je al weet:** de hele `chat()` uit de rondleiding — het verzoek opbouwen en versturen ([deel A](code/llm_client-a.md)), fouten opvangen ([deel B](code/llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/llm_client-c.md)) en het antwoord omzetten naar een `ChatResult` ([deel D](code/llm_client-d.md)). Aan alle vier komen we in bouwstap 2b. Verder de vijf schakels die kunnen falen (les [02c](02c-wat-er-mis-kan-gaan.md), sectie 4). Van het [Python-spiekbriefje](naslag/python-spiekbriefje.md) weet je dat een float niet precies is wat hij lijkt; dat komt hier terug.
+**Wat je al weet:** de hele `chat()` uit de rondleiding — het verzoek opbouwen en versturen ([deel A](code/llm_client-a.md)), fouten opvangen ([deel B](code/llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/llm_client-c.md)) en het antwoord omzetten naar een `ChatResult` ([deel D](code/llm_client-d.md)). Aan alle vier komen we in bouwstap 2b.
+
+Verder de vijf schakels die kunnen falen (les [02c](02c-wat-er-mis-kan-gaan.md), sectie 4). Van het [Python-spiekbriefje](naslag/python-spiekbriefje.md) weet je dat een float niet precies is wat hij lijkt; dat komt hier terug.
 
 **Waarom deze les nu:** in bouwstap 2b veranderen we `chat()` op vijf punten — een vangnet voor fouten die er nu langs glippen, een smallere `except`, een betere waarschuwing, een extra controle op het antwoord, en `"truncate": false` in het verzoek. Elke wijziging kan iets anders breken, en met de hand ga je dat niet elke keer controleren.
 
@@ -38,7 +40,9 @@ Eén opmerking over de volgorde: de eerste test staat al in de repo (bouwstap 2a
 
 Je hebt `chat()` gebouwd en hem één keer met de hand geprobeerd: er kwam een antwoord, de `404` gaf een nette melding, de timeout ook. Mooi. Maar dat was *toen*.
 
-Nu komen er vijf wijzigingen. Na elke wijziging zou je alles opnieuw moeten doornemen: Ollama starten, wachten tot het model geladen is, een goed verzoek, een `404`, een timeout, een verbinding die er niet is. Dat is elke keer een paar minuten werk, dus je doet het niet elke keer — en dan verandert er op een dag iets kleins waardoor de timeout-melding stuk is, en merk je het pas weken later als je een meting niet kunt verklaren.
+Nu komen er vijf wijzigingen. Na elke wijziging zou je alles opnieuw moeten doornemen: Ollama starten, wachten tot het model geladen is, een goed verzoek, een `404`, een timeout, een verbinding die er niet is.
+
+Dat is elke keer een paar minuten werk, dus je doet het niet elke keer — en dan verandert er op een dag iets kleins waardoor de timeout-melding stuk is, en merk je het pas weken later als je een meting niet kunt verklaren.
 
 Dat is het verschil tussen *ik heb het één keer gezien* en *het wordt elke keer opnieuw gecontroleerd*. In jouw vak is dat het verschil tussen een instrument waarvan iemand zegt dat het goed is, en een instrument met een keuringsrapport dat je kunt herhalen.
 
@@ -271,7 +275,11 @@ In bouwstap 2b doen we de eerste variant, voor alle vijf de reparaties: eerst de
 | Test faalt en je weet niet welke controle | alle controles in één `assert ... and ...` |
 | Test die soms faalt zonder dat er iets veranderde | een waarde vastgelegd die niet vastligt, zoals een duur |
 
-**Uitgewerkt voorbeeld.** Je schrijft een test voor de timeout en noemt hem `controleer_timeout`. Je draait `uv run pytest` en leest `1 passed`. Alles lijkt goed. Maar die 1 is je oude test; die van de timeout is nooit gedraaid, want zijn naam begint niet met `test_`. Een maand later verbouw je de foutafhandeling, de timeout-melding gaat stuk, en geen enkele test wordt rood. Dit is dezelfde soort fout als een foutmodus die stil faalt (FM-001): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest in plaats van alleen de kleur — en als je de test één keer rood hebt gezien (stap 6).
+**Uitgewerkt voorbeeld.** Je schrijft een test voor de timeout en noemt hem `controleer_timeout`. Je draait `uv run pytest` en leest `1 passed`. Alles lijkt goed. Maar die 1 is je oude test; die van de timeout is nooit gedraaid, want zijn naam begint niet met `test_`.
+
+Een maand later verbouw je de foutafhandeling, de timeout-melding gaat stuk, en geen enkele test wordt rood.
+
+Dit is dezelfde soort fout als een foutmodus die stil faalt (FM-001): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest in plaats van alleen de kleur — en als je de test één keer rood hebt gezien (stap 6).
 
 ## 7. Zelf proberen
 
@@ -301,7 +309,9 @@ Verwacht: alleen onze twee projecttests, `2 passed` — de stub uit bouwstap 2a 
 
 ## 8. Analogie
 
-**Een test is een keuringsrapport, geen meting.** Een meting geeft een waarde met een onzekerheid; een keuring zegt: binnen tolerantie, ja of nee. Een test doet hetzelfde met code: de procedure staat vast, de uitkomst is goed of niet goed, en iemand anders kan hem overdoen en hetzelfde krijgen. Daarom schrijf je hem op in een bestand in plaats van hem één keer met de hand te doen.
+**Een test is een keuringsrapport, geen meting.** Een meting geeft een waarde met een onzekerheid; een keuring zegt: binnen tolerantie, ja of nee.
+
+Een test doet hetzelfde met code: de procedure staat vast, de uitkomst is goed of niet goed, en iemand anders kan hem overdoen en hetzelfde krijgen. Daarom schrijf je hem op in een bestand in plaats van hem één keer met de hand te doen.
 
 **Waar de vergelijking ophoudt:**
 - Een keuringsrapport noemt de onzekerheid van de meting zelf. Een test is binair: groen of rood. De tolerantie moet je er zelf in zetten (`pytest.approx`), en als je dat vergeet, keurt hij op oneindige precisie.
@@ -323,4 +333,6 @@ Verwacht: alleen onze twee projecttests, `2 passed` — de stub uit bouwstap 2a 
 
 ## 10. Wat we hiermee gaan bouwen
 
-Een test heeft een invoer nodig die vastligt. Dat is precies wat de echte Ollama niet geeft: hetzelfde model gaf met dezelfde prompt en dezelfde seed op 25 oktober 53 tokens en op 1 november 43. En twee van de vijf schakels uit les 02c kun je met de echte server helemaal niet maken. Daarom zetten we in de volgende les iets neps op de plaats van Ollama: les [02e](02e-de-nep-server.md).
+Een test heeft een invoer nodig die vastligt. Dat is precies wat de echte Ollama niet geeft: hetzelfde model gaf met dezelfde prompt en dezelfde seed op 25 oktober 53 tokens en op 1 november 43.
+
+En twee van de vijf schakels uit les 02c kun je met de echte server helemaal niet maken. Daarom zetten we in de volgende les iets neps op de plaats van Ollama: les [02e](02e-de-nep-server.md).

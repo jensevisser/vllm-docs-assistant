@@ -135,11 +135,15 @@ Twee knoppen hangen direct aan deze les:
 | Lange wachttijd bij een korte vraag | het antwoord is lang: elk token is een rondje |
 | Dezelfde vraag geeft niet steeds hetzelfde antwoord | bij het kiezen zit toeval (les 03) |
 
-**Uitgewerkt voorbeeld.** Je zet de limiet op 30 tokens om de meetlat snel te maken, en vraagt: *"Welke opties heeft vLLM om het geheugengebruik te beperken? Noem ze allemaal."* Het antwoord begint keurig met twee opties en stopt dan halverwege een woord. Wie alleen naar de tekst kijkt, denkt misschien dat het model maar twee opties kent. Maar in de meetgegevens staat `done_reason: "length"`. Het model was nog niet klaar; de limiet greep in. In je evaluatie zou je dit antwoord onterecht als "onvolledig, model weet het niet" beoordelen. Daarom slaat de meetlat `done_reason` bij elk antwoord op.
+**Uitgewerkt voorbeeld.** Je zet de limiet op 30 tokens om de meetlat snel te maken, en vraagt: *"Welke opties heeft vLLM om het geheugengebruik te beperken? Noem ze allemaal."* Het antwoord begint keurig met twee opties en stopt dan halverwege een woord. Wie alleen naar de tekst kijkt, denkt misschien dat het model maar twee opties kent.
+
+Maar in de meetgegevens staat `done_reason: "length"`. Het model was nog niet klaar; de limiet greep in. In je evaluatie zou je dit antwoord onterecht als "onvolledig, model weet het niet" beoordelen. Daarom slaat de meetlat `done_reason` bij elk antwoord op.
 
 ## 7. Analogie
 
-**Token voor token genereren lijkt op een successieve-benaderings-ADC (SAR-ADC).** Zo'n ADC bepaalt de digitale waarde bit voor bit, en elke beslissing hangt af van de bits die al vastliggen. Je kunt bit 3 niet bepalen voordat bit 1 en 2 bekend zijn. Daarom kost een conversie met meer bits meer klokslagen. Net zo kost een antwoord met meer tokens meer rondjes.
+**Token voor token genereren lijkt op een successieve-benaderings-ADC (SAR-ADC).** Zo'n ADC bepaalt de digitale waarde bit voor bit, en elke beslissing hangt af van de bits die al vastliggen. Je kunt bit 3 niet bepalen voordat bit 1 en 2 bekend zijn. Daarom kost een conversie met meer bits meer klokslagen.
+
+Net zo kost een antwoord met meer tokens meer rondjes.
 
 **Waar de vergelijking ophoudt:**
 - Een SAR-ADC zoekt één juiste waarde, en elke stap brengt hem dichter bij die waarde. Een taalmodel heeft geen "juiste waarde" om naartoe te werken. Elke stap kiest een waarschijnlijk vervolg, en als een vroege keuze verkeerd was, bouwt het model daar vrolijk op verder.
@@ -161,4 +165,6 @@ Twee knoppen hangen direct aan deze les:
 
 ## 9. Wat we hiermee gaan bouwen
 
-Dit verklaart drie velden die de meetlat straks bij elk antwoord opslaat: het aantal tokens erin, het aantal tokens eruit, en `done_reason`. Daarmee zie je achteraf of een slecht antwoord echt slecht was of gewoon afgekapt. In les 01b kijken we naar wat het model ziet en wat niet: waar de rest van die 24 tokens vandaan komt, waarom het model niets onthoudt tussen twee vragen, en hoeveel tekst er maximaal in past.
+Dit verklaart drie velden die de meetlat straks bij elk antwoord opslaat: het aantal tokens erin, het aantal tokens eruit, en `done_reason`. Daarmee zie je achteraf of een slecht antwoord echt slecht was of gewoon afgekapt.
+
+In les 01b kijken we naar wat het model ziet en wat niet: waar de rest van die 24 tokens vandaan komt, waarom het model niets onthoudt tussen twee vragen, en hoeveel tekst er maximaal in past.

@@ -73,7 +73,9 @@ class MeetFout(Exception):
     """Fout bij het uitlezen van een instrument."""
 ```
 
-Je kent classes uit je intro OOP. Nieuw is waarschijnlijk **`(Exception)`** achter de naam. Dat is **overerving**: `MeetFout` is een *soort* `Exception`, en erft alles wat een fout in Python kan. Je kunt hem gooien met `raise`, opvangen met `except`, een melding meegeven en een oorzaak eraan hangen (sectie 4). Daar hoef je niets voor te schrijven. Daarom bestaat de class alleen uit een docstring.
+Je kent classes uit je intro OOP. Nieuw is waarschijnlijk **`(Exception)`** achter de naam. Dat is **overerving**: `MeetFout` is een *soort* `Exception`, en erft alles wat een fout in Python kan.
+
+Je kunt hem gooien met `raise`, opvangen met `except`, een melding meegeven en een oorzaak eraan hangen (sectie 4). Daar hoef je niets voor te schrijven. Daarom bestaat de class alleen uit een docstring.
 
 ### De ouder bepaalt wie hem opvangt
 
@@ -100,7 +102,9 @@ De ouder vangt het kind; het kind vangt de ouder niet, en broers vangen elkaar n
 'except LLMTimeoutError' vangt hem NIET; 'except LLMError' wel -> LLMConnectError
 ```
 
-Het praktische gevolg zit in de toekomst. Voegen we later `class LLMTimeoutError(LLMError)` toe, dan vangt elke `except LLMError` die al in het project staat die nieuwe fout automatisch op, zonder dat je één bestaande regel aanpast. Had je `class LLMTimeoutError(Exception)` geschreven, dan glipt hij langs al die regels heen en klapt de meetlat eruit. Eén woord tussen de haakjes, heel ander gedrag. **Vuistregel: kies als ouder de soort waarvan je wilt dat bestaande `except`-regels je nieuwe fout meepakken.**
+Het praktische gevolg zit in de toekomst. Voegen we later `class LLMTimeoutError(LLMError)` toe, dan vangt elke `except LLMError` die al in het project staat die nieuwe fout automatisch op, zonder dat je één bestaande regel aanpast. Had je `class LLMTimeoutError(Exception)` geschreven, dan glipt hij langs al die regels heen en klapt de meetlat eruit. Eén woord tussen de haakjes, heel ander gedrag.
+
+**Vuistregel: kies als ouder de soort waarvan je wilt dat bestaande `except`-regels je nieuwe fout meepakken.**
 
 Alle vier de gevallen op een rij. Echte uitkomsten (`voorbeelden/erven.py`):
 
@@ -233,9 +237,13 @@ Bij het schrijven van deze rondleiding heb ik nagekeken welke fouten van httpx p
 | `ReadError` | de verbinding valt weg terwijl het antwoord onderweg is | **nee** |
 | `RemoteProtocolError` | de server breekt het antwoord halverwege af | **nee** |
 
-Dat gebeurt bijvoorbeeld als Ollama herstart terwijl het een antwoord maakt. Geen van de vier `except`-regels past, dus de fout gaat langs `chat()` naar boven (deel B). Je krijgt dan geen `LLMError`, maar een kale httpx-fout. Erger: de meetlat vangt straks `LLMError` op, en deze fout gaat daar ook langs. De hele run stopt, in plaats van dat de fout bij die ene vraag wordt genoteerd.
+Dat gebeurt bijvoorbeeld als Ollama herstart terwijl het een antwoord maakt. Geen van de vier `except`-regels past, dus de fout gaat langs `chat()` naar boven (deel B). Je krijgt dan geen `LLMError`, maar een kale httpx-fout.
 
-Met sectie 3 is te zien hoe dat komt, en hoe het op te lossen is. Allebei erven ze van `httpx.TransportError`, de familie "er ging iets mis met de verbinding", waar ook `ConnectError` en de timeouts bij horen. De oplossing is een extra `except httpx.TransportError` ná de specifieke regels, als vangnet voor de rest van die familie. Omdat Python de `except`-regels van boven naar beneden langsloopt (deel B), krijgen timeouts en `ConnectError` dan nog steeds hun eigen, specifieke melding.
+Erger: de meetlat vangt straks `LLMError` op, en deze fout gaat daar ook langs. De hele run stopt, in plaats van dat de fout bij die ene vraag wordt genoteerd.
+
+Met sectie 3 is te zien hoe dat komt, en hoe het op te lossen is. Allebei erven ze van `httpx.TransportError`, de familie "er ging iets mis met de verbinding", waar ook `ConnectError` en de timeouts bij horen.
+
+De oplossing is een extra `except httpx.TransportError` ná de specifieke regels, als vangnet voor de rest van die familie. Omdat Python de `except`-regels van boven naar beneden langsloopt (deel B), krijgen timeouts en `ConnectError` dan nog steeds hun eigen, specifieke melding.
 
 Dat doen we in bouwstap 2, samen met een test die het gat eerst laat zien. Dit is precies waarom we testen: het gat zat er vanaf het begin in, en viel pas op toen we gericht gingen kijken.
 

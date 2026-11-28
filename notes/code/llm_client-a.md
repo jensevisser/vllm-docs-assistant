@@ -106,9 +106,13 @@ WARNING:demo:dit is een waarschuwing
 
 Daarom staat `logging.basicConfig(level=logging.INFO)` straks vooraan in het commando waarmee je `chat()` uitprobeert (deel D).
 
-**Wat een module is.** In Python is elk `.py`-bestand een **module**: code die je vanuit ander Python-code kunt importeren. Bij `from src.llm_client import chat` laadt Python het bestand `src/llm_client.py`, en geeft het de naam `src.llm_client`: de `/` wordt een punt en `.py` valt weg. Dat het pad met `src.` kan beginnen, komt door het lege bestand `src/__init__.py`. Dat maakt van de map een **package**: een map met modules die bij elkaar horen.
+**Wat een module is.** In Python is elk `.py`-bestand een **module**: code die je vanuit ander Python-code kunt importeren. Bij `from src.llm_client import chat` laadt Python het bestand `src/llm_client.py`, en geeft het de naam `src.llm_client`: de `/` wordt een punt en `.py` valt weg.
 
-**Wat `__name__` is.** Een speciale variabele die Python vult met de naam van de module. Voor dit bestand is dat `src.llm_client` (echt gecontroleerd). Daarom begint de logregel van `chat()` met `INFO:src.llm_client:...`, en weet je meteen uit welk bestand een bericht komt. (Uitzondering: start je een bestand rechtstreeks met `uv run python bestand.py`, dan is `__name__` gelijk aan `"__main__"`. Dat gebruiken we in bouwstap 4.)
+Dat het pad met `src.` kan beginnen, komt door het lege bestand `src/__init__.py`. Dat maakt van de map een **package**: een map met modules die bij elkaar horen.
+
+**Wat `__name__` is.** Een speciale variabele die Python vult met de naam van de module. Voor dit bestand is dat `src.llm_client` (echt gecontroleerd). Daarom begint de logregel van `chat()` met `INFO:src.llm_client:...`, en weet je meteen uit welk bestand een bericht komt.
+
+(Uitzondering: start je een bestand rechtstreeks met `uv run python bestand.py`, dan is `__name__` gelijk aan `"__main__"`. Dat gebruiken we in bouwstap 4.)
 
 ### Regel 11 — Het standaardadres
 
@@ -207,9 +211,13 @@ print(log_meting2(9.9))
 [9.9]
 ```
 
-Waarom werkt dit wel? De `def`-regel draait maar één keer, en bewaart `None` als standaard; daarop kun je niets schrijven. De regel `log = log or []` plakt de naam `log` bij elke aanroep op een **nieuw** lijstje, en de bewaarde `None` blijft `None`. Het verschil tussen een naam op een ander ding plakken (`log = ...`) en op het ding zelf schrijven (`log.append(...)`) staat uitgelegd bij *Naam versus ding* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+Waarom werkt dit wel? De `def`-regel draait maar één keer, en bewaart `None` als standaard; daarop kun je niets schrijven. De regel `log = log or []` plakt de naam `log` bij elke aanroep op een **nieuw** lijstje, en de bewaarde `None` blijft `None`.
 
-Dit geldt voor alles wat je achteraf kunt veranderen: lijstjes, dicts en sets. Getallen en teksten zijn veilig als standaardwaarde (`timeout=120.0`). In `chat()` zou `options: dict = {}` nu toevallig goed gaan, omdat `chat()` `options` alleen leest. Maar voegt iemand later een regel toe als "zet altijd een seed in `options`", dan blijft die seed hangen voor alle volgende aanroepen. `None` als standaard voorkomt dat. Het nieuwe dict wordt gemaakt op regel 48.
+Het verschil tussen een naam op een ander ding plakken (`log = ...`) en op het ding zelf schrijven (`log.append(...)`) staat uitgelegd bij *Naam versus ding* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+
+Dit geldt voor alles wat je achteraf kunt veranderen: lijstjes, dicts en sets. Getallen en teksten zijn veilig als standaardwaarde (`timeout=120.0`).
+
+In `chat()` zou `options: dict = {}` nu toevallig goed gaan, omdat `chat()` `options` alleen leest. Maar voegt iemand later een regel toe als "zet altijd een seed in `options`", dan blijft die seed hangen voor alle volgende aanroepen. `None` als standaard voorkomt dat. Het nieuwe dict wordt gemaakt op regel 48.
 
 ### Regels 43–49 — Het verzoek opbouwen *(nieuwe constructie: `x or y`)*
 

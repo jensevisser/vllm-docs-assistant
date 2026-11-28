@@ -9,7 +9,13 @@
   src/run_baseline.py      ──▶ chat() ══▶ Ollama       ← bouwstap 4
 ```
 
-**Wat je al weet:** uit les [02d](../02d-tests-en-pytest.md) wat een test is, wat `assert` doet en hoe pytest tests vindt en draait. Uit les [02e](../02e-de-nep-server.md) waarom we een nep-server gebruiken in plaats van de echte Ollama, en dat de parameter `client` van `chat()` de koppelplaats is. Uit les [02f](../02f-httpx-van-dichtbij.md) de vijf stations van httpx, en dat de nep-server op station ③ het transport vervangt. Uit de rondleiding [deel A](llm_client-a.md) en [deel D](llm_client-d.md) hoe `chat()` het verzoek opbouwt en het antwoord omzet naar een `ChatResult`.
+**Wat je al weet:** uit les [02d](../02d-tests-en-pytest.md) wat een test is, wat `assert` doet en hoe pytest tests vindt en draait.
+
+Uit les [02e](../02e-de-nep-server.md) waarom we een nep-server gebruiken in plaats van de echte Ollama, en dat de parameter `client` van `chat()` de koppelplaats is.
+
+Uit les [02f](../02f-httpx-van-dichtbij.md) de vijf stations van httpx, en dat de nep-server op station ③ het transport vervangt.
+
+Uit de rondleiding [deel A](llm_client-a.md) en [deel D](llm_client-d.md) hoe `chat()` het verzoek opbouwt en het antwoord omzet naar een `ChatResult`.
 
 **Wat dit bestand toevoegt:** de les gaf het idee, hier staat de uitvoering. Hoe je een nep-server vóór `httpx` zet, hoe onze test eruitziet, en waarom pytest `src` eerst niet kon vinden.
 
@@ -203,7 +209,11 @@ uv run python notes/code/voorbeelden/functie_als_argument.py
 
 Dit hoort bij deze bouwstap, niet bij de volgende. Het beste moment is nu, vóór bouwstap 2b: het patroon is nog vers, en in 2b komt er op dezelfde plek `"truncate": false` bij. Sla je het over, dan doe ik de spion in bouwstap 2b voor.
 
-**De opdracht:** een tweede test die controleert wat `chat()` *verstuurt*, niet wat hij teruggeeft: een spion, zoals de nep-multimeter in les [02e](../02e-de-nep-server.md), stap 4. Het mechanisme heb je in deze bouwstap gezien, en sectie 3 laat zien wat er binnenkomt. De bedoeling: `"stream": false` en `"think": false` zitten in de body, en het pad is `/api/chat`. Die twee knoppen ken je uit [deel A](llm_client-a.md), *Regels 43–49 — Het verzoek opbouwen*: zonder `stream: false` komt het antwoord in losse stukjes binnen (les [02b](../02b-streaming-en-timeouts.md)), en zonder `think: false` denkt dit model eerst na, wat de meting vervuilt.
+**De opdracht:** een tweede test die controleert wat `chat()` *verstuurt*, niet wat hij teruggeeft: een spion, zoals de nep-multimeter in les [02e](../02e-de-nep-server.md), stap 4. Het mechanisme heb je in deze bouwstap gezien, en sectie 3 laat zien wat er binnenkomt.
+
+De bedoeling: `"stream": false` en `"think": false` zitten in de body, en het pad is `/api/chat`.
+
+Die twee knoppen ken je uit [deel A](llm_client-a.md), *Regels 43–49 — Het verzoek opbouwen*: zonder `stream: false` komt het antwoord in losse stukjes binnen (les [02b](../02b-streaming-en-timeouts.md)), en zonder `think: false` denkt dit model eerst na, wat de meting vervuilt.
 
 **Twee aanwijzingen:** in `nep_ollama` kun je `request.content` lezen, en met `json.loads(...)` maak je van die tekst weer een dict.
 

@@ -102,9 +102,13 @@ Bij A zit er dus óók een Client tussen. Je ziet hem alleen niet, je kunt hem n
 
 ### Stap 3 — De verbinding hergebruiken
 
-Voordat er een verzoek over de lijn kan, maken jouw programma en Ollama eerst een verbinding. Vergelijk het met bellen: eerst het nummer kiezen en wachten tot er wordt opgenomen, dan pas je vraag stellen. `httpx.post` belt voor elke vraag opnieuw en hangt na het antwoord op. Een eigen Client blijft aan de lijn, zodat de volgende vraag meteen kan. Dat is het tweede nieuwe begrip: **de verbinding hergebruiken** (in HTTP: *keep-alive*). De header `connection: keep-alive` uit les 02f vraagt de server daarom.
+Voordat er een verzoek over de lijn kan, maken jouw programma en Ollama eerst een verbinding. Vergelijk het met bellen: eerst het nummer kiezen en wachten tot er wordt opgenomen, dan pas je vraag stellen. `httpx.post` belt voor elke vraag opnieuw en hangt na het antwoord op. Een eigen Client blijft aan de lijn, zodat de volgende vraag meteen kan.
 
-Je kunt het zien gebeuren. Het echte transport (`HTTPTransport`, station ③) laat het werk over aan een pakket dat met httpx mee wordt geïnstalleerd: **httpcore**. Dat hoort dus bij station ③, en is geen extra laag op de kaart. httpcore meldt elke verbinding die opengaat (`connect_tcp.started`) en dichtgaat (`close.complete`). Het voorbeeldbestand zet die meldingen aan en stuurt drie keer een verzoek naar Ollama (echt gedraaid):
+Dat is het tweede nieuwe begrip: **de verbinding hergebruiken** (in HTTP: *keep-alive*). De header `connection: keep-alive` uit les 02f vraagt de server daarom.
+
+Je kunt het zien gebeuren. Het echte transport (`HTTPTransport`, station ③) laat het werk over aan een pakket dat met httpx mee wordt geïnstalleerd: **httpcore**. Dat hoort dus bij station ③, en is geen extra laag op de kaart.
+
+httpcore meldt elke verbinding die opengaat (`connect_tcp.started`) en dichtgaat (`close.complete`). Het voorbeeldbestand zet die meldingen aan en stuurt drie keer een verzoek naar Ollama (echt gedraaid):
 
 ```
 == 1. httpx.post, drie keer ==
@@ -177,7 +181,9 @@ Over zeven runs kwam `httpx.post` uit op 4,3 tot 5,6 ms en de eigen Client op 0,
 1. **het transport:** zonder Client geen nep-server, en dus geen test zoals in bouwstap 2a;
 2. **adres en wachttijd op één plek:** `base_url` en `timeout` staan in de Client, niet in elke aanroep.
 
-Hergebruik wordt pas interessant als één programma veel verzoeken achter elkaar stuurt. De meetlat van bouwstap 4 doet dat, en kan dan één Client meegeven via `client=`. Voor de tijdmeting van `chat()` maakt het weinig uit: de stopwatch start pas ná het maken van de Client (regel 51), dus de dure stap telt niet mee. In Project 3, met veel verzoeken tegelijk, kijken we er opnieuw naar.
+Hergebruik wordt pas interessant als één programma veel verzoeken achter elkaar stuurt. De meetlat van bouwstap 4 doet dat, en kan dan één Client meegeven via `client=`.
+
+Voor de tijdmeting van `chat()` maakt het weinig uit: de stopwatch start pas ná het maken van de Client (regel 51), dus de dure stap telt niet mee. In Project 3, met veel verzoeken tegelijk, kijken we er opnieuw naar.
 
 ## 6. Waar het misgaat
 
@@ -194,7 +200,9 @@ Hergebruik wordt pas interessant als één programma veel verzoeken achter elkaa
 response = httpx.post(base_url + "/api/chat", json=payload, timeout=timeout)
 ```
 
-Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats (les 02e, stap 2): de Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid. Om te testen moet je de code eerst ombouwen tot wat er nu staat: een Client die je van buiten kunt meegeven. Er bestaan trucs om `httpx.post` toch van buitenaf te vervangen (pytest heeft daar `monkeypatch` voor), maar dan verander je stilletjes een functie in een andere module. Een koppelplaats is eenvoudiger, en je ziet hem staan.
+Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats (les 02e, stap 2): de Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid.
+
+Om te testen moet je de code eerst ombouwen tot wat er nu staat: een Client die je van buiten kunt meegeven. Er bestaan trucs om `httpx.post` toch van buitenaf te vervangen (pytest heeft daar `monkeypatch` voor), maar dan verander je stilletjes een functie in een andere module. Een koppelplaats is eenvoudiger, en je ziet hem staan.
 
 ## 7. Zelf proberen
 

@@ -76,7 +76,9 @@ Dit is les 01a letterlijk zichtbaar: elk rondje van het model wordt een eigen re
 
 Zo'n tekst met één JSON-object per regel heeft een eigen naam: **NDJSON** (*newline-delimited JSON*, JSON gescheiden door nieuwe regels).
 
-Hetzelfde formaat kom je ook tegen als **JSON Lines**, met de bestandsextensie **`.jsonl`**. NDJSON is de gangbare naam bij datastromen (Ollama stuurt de header `Content-Type: application/x-ndjson`), `.jsonl` bij bestanden. Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de rest te herschrijven, en bij een crash is hooguit de laatste regel half. Elke regel moet wel op zichzelf compleet zijn, dus een object mag niet over meerdere regels verdeeld staan. Onze evaluatiesets worden `.jsonl`-bestanden.
+Hetzelfde formaat kom je ook tegen als **JSON Lines**, met de bestandsextensie **`.jsonl`**. NDJSON is de gangbare naam bij datastromen (Ollama stuurt de header `Content-Type: application/x-ndjson`), `.jsonl` bij bestanden.
+
+Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de rest te herschrijven, en bij een crash is hooguit de laatste regel half. Elke regel moet wel op zichzelf compleet zijn, dus een object mag niet over meerdere regels verdeeld staan. Onze evaluatiesets worden `.jsonl`-bestanden.
 
 ### Stap 3 — Waarom `response.json()` erop vastloopt
 
@@ -124,7 +126,9 @@ Twee dingen vallen op:
 - **Het laden kost bijna alle tijd.** Het antwoord zelf is in een paar honderdsten van een seconde klaar.
 - **De laadtijd varieert:** 3,75 s tegenover 2,55 s. Een waarschijnlijke verklaring (niet gemeten): op 14 oktober kwam het model echt van de schijf, op 19 oktober stond het bestand nog in het werkgeheugen (RAM) van Linux, die recent gebruikte bestanden bewaart. Laden uit RAM is sneller dan van de schijf.
 
-**Wanneer is het model koud?** Ollama haalt een model zelf weer uit het videogeheugen als het een tijdje niet gebruikt wordt, standaard na 5 minuten. Dat was te zien bij onze eerste aanroep op 14 oktober: `ollama ps` meldde toen *UNTIL 4 minutes from now*, de resterende tijd tot het model weer wordt weggehaald. Na een koffiepauze is je eerste vraag dus weer een koude start.
+**Wanneer is het model koud?** Ollama haalt een model zelf weer uit het videogeheugen als het een tijdje niet gebruikt wordt, standaard na 5 minuten.
+
+Dat was te zien bij onze eerste aanroep op 14 oktober: `ollama ps` meldde toen *UNTIL 4 minutes from now*, de resterende tijd tot het model weer wordt weggehaald. Na een koffiepauze is je eerste vraag dus weer een koude start.
 
 ### Stap 6 — Een timeout kiezen
 
@@ -156,7 +160,11 @@ Nu kun je een redelijke timeout uitrekenen. Hij moet ruim genoeg zijn voor het s
 | Script hangt minutenlang zonder melding | geen timeout gezet in een library die standaard eeuwig wacht (zoals `requests`), of een veel te lange timeout |
 | Eerste meting van een reeks veel trager dan de rest | koude start; zichtbaar aan `load_duration` |
 
-**Uitgewerkt voorbeeld.** Je draait de meetlat 's ochtends, met de standaard-timeout van httpx (5 s) omdat je vergat er zelf een te zetten. De eerste vraag is een koude start van ongeveer 3 s, plus een antwoord van 300 tokens (bijna 3 s): totaal zo'n 6 s. `ReadTimeout`. Je denkt: "Ollama is kapot." Je draait het script meteen opnieuw, en nu werkt alles: het model was intussen geladen. Het probleem lijkt "vanzelf opgelost", maar komt morgenochtend terug. De echte oorzaak, een te korte timeout, zie je alleen als je weet dat de eerste aanroep koud was. Daarom: zelf een timeout zetten, en `load_duration` vastleggen.
+**Uitgewerkt voorbeeld.** Je draait de meetlat 's ochtends, met de standaard-timeout van httpx (5 s) omdat je vergat er zelf een te zetten. De eerste vraag is een koude start van ongeveer 3 s, plus een antwoord van 300 tokens (bijna 3 s): totaal zo'n 6 s. `ReadTimeout`.
+
+Je denkt: "Ollama is kapot." Je draait het script meteen opnieuw, en nu werkt alles: het model was intussen geladen. Het probleem lijkt "vanzelf opgelost", maar komt morgenochtend terug.
+
+De echte oorzaak, een te korte timeout, zie je alleen als je weet dat de eerste aanroep koud was. Daarom: zelf een timeout zetten, en `load_duration` vastleggen.
 
 ## 7. Analogie
 
@@ -187,4 +195,6 @@ Nu kun je een redelijke timeout uitrekenen. Hij moet ruim genoeg zijn voor het s
 
 ## 9. Wat we hiermee gaan bouwen
 
-`chat()` zet al `"stream": False` en een timeout van 120 s, en dat begrijp je nu. In les 02c kijken we naar alles wat er mis kan gaan tussen `chat()` en Ollama: geen verbinding, een timeout, een foutcode, een onleesbaar antwoord. We zien hoe `chat()` elk van die fouten vertaalt naar een melding die zegt wat er aan de hand is. Daarna gaan we bouwen: tests die al die fouten bewust nabootsen.
+`chat()` zet al `"stream": False` en een timeout van 120 s, en dat begrijp je nu.
+
+In les 02c kijken we naar alles wat er mis kan gaan tussen `chat()` en Ollama: geen verbinding, een timeout, een foutcode, een onleesbaar antwoord. We zien hoe `chat()` elk van die fouten vertaalt naar een melding die zegt wat er aan de hand is. Daarna gaan we bouwen: tests die al die fouten bewust nabootsen.

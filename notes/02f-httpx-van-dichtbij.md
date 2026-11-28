@@ -26,7 +26,9 @@
 
 Elk stukje klopte op zijn eigen plek, maar je hebt nooit gezien hoe ze aan elkaar vastzitten. Dat is wat deze les doet.
 
-**Waarom deze les nu:** les 02e liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet, en schrijf je zelf een spion. In bouwstap 2b gebruiken we de kaart opnieuw, om voor elke fout te weten waar hij ontstaat.
+**Waarom deze les nu:** les 02e liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet, en schrijf je zelf een spion.
+
+In bouwstap 2b gebruiken we de kaart opnieuw, om voor elke fout te weten waar hij ontstaat.
 
 **Na deze les kun je:**
 - de weg van één verzoek door httpx tekenen, en bij elk station zeggen welk Python-object er op dat moment bestaat;
@@ -237,7 +239,9 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 
 De eerste twee rijen zijn dezelfde vergissing, maar ze geven een andere fout op een ander station. Het echte transport controleert het adres; de nep-server doet dat niet en antwoordt op alles. Ook dit is een grens van de nep-server (les 02e, stap 6): hij gedraagt zich niet in alles als het echte werk.
 
-**Uitgewerkt voorbeeld: de eerste rij, en waarom `chat()` hem verkeerd meldt.** Bij een nep-client zonder `base_url` gooit httpx een `ValueError` (echt gedraaid). Dat heeft niets met JSON te maken: de oorzaak is een Client zonder adres, en de fout ontstaat op station ④. Maar in `chat()` staat `except ValueError` om het hele `try`-blok heen, dus ook om `http.post(...)`. Geef je `chat()` zo'n client mee, dan krijg je (echt gedraaid, alleen de regels met `File` en code weggelaten):
+**Uitgewerkt voorbeeld: de eerste rij, en waarom `chat()` hem verkeerd meldt.** Bij een nep-client zonder `base_url` gooit httpx een `ValueError` (echt gedraaid). Dat heeft niets met JSON te maken: de oorzaak is een Client zonder adres, en de fout ontstaat op station ④.
+
+Maar in `chat()` staat `except ValueError` om het hele `try`-blok heen, dus ook om `http.post(...)`. Geef je `chat()` zo'n client mee, dan krijg je (echt gedraaid, alleen de regels met `File` en code weggelaten):
 
 ```
 Traceback (most recent call last):
@@ -249,7 +253,9 @@ Traceback (most recent call last):
 src.llm_client.LLMError: Antwoord is geen geldige JSON (stream per ongeluk aan?)
 ```
 
-De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, deel C), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel (les 02c, stap 4). Dit is een van de vier bevindingen van 1 november ("`except ValueError` staat te ruim"). Met de kaart zie je waarom het ertoe doet: de melding stuurt je naar het verkeerde station. In bouwstap 2b zetten we die `except` alleen nog om `response.json()`.
+De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, deel C), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel (les 02c, stap 4).
+
+Dit is een van de vier bevindingen van 1 november ("`except ValueError` staat te ruim"). Met de kaart zie je waarom het ertoe doet: de melding stuurt je naar het verkeerde station. In bouwstap 2b zetten we die `except` alleen nog om `response.json()`.
 
 ## 7. Zelf proberen
 
@@ -296,4 +302,6 @@ Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het trans
 
 ## 10. Wat we hiermee gaan bouwen
 
-Nu lees je de uitleg van bouwstap 2a ([`code/tests-llm_client-a.md`](code/tests-llm_client-a.md)). Daar zie je stap 3 van deze les terug in onze eerste test: een Client met `MockTransport` als transport. Aan het eind schrijf je zelf een spion ([sectie 6](code/tests-llm_client-a.md#6-zelf-schrijven-optioneel)). Je weet dan wat `request` is: het `httpx.Request` van station ②, dat op station ③ bij `nep_ollama` aankomt. Daarna doet bouwstap 2b de tabel uit stap 5, met de nep-server op station ③: voor schakel 1 en 2 laat hij het transport falen, voor schakel 3 tot en met 5 geeft hij een slecht antwoord terug. En de reparaties krijgen een plek op de kaart: de `except ValueError` gaat terug naar station ⑤, en het vangnet `httpx.RequestError` vangt alles wat op station ③ misgaat.
+Nu lees je de uitleg van bouwstap 2a ([`code/tests-llm_client-a.md`](code/tests-llm_client-a.md)). Daar zie je stap 3 van deze les terug in onze eerste test: een Client met `MockTransport` als transport. Aan het eind schrijf je zelf een spion ([sectie 6](code/tests-llm_client-a.md#6-zelf-schrijven-optioneel)). Je weet dan wat `request` is: het `httpx.Request` van station ②, dat op station ③ bij `nep_ollama` aankomt.
+
+Daarna doet bouwstap 2b de tabel uit stap 5, met de nep-server op station ③: voor schakel 1 en 2 laat hij het transport falen, voor schakel 3 tot en met 5 geeft hij een slecht antwoord terug. En de reparaties krijgen een plek op de kaart: de `except ValueError` gaat terug naar station ⑤, en het vangnet `httpx.RequestError` vangt alles wat op station ③ misgaat.

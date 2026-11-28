@@ -145,7 +145,9 @@ Typische fouten bij het bouwen van zo'n systeem:
 | Je verbetert het model, maar de antwoorden blijven fout | het zoeken vond de verkeerde passages, dus het lag niet aan het model |
 | Na drie aanpassingen tegelijk weet je niet welke hielp | meer dan één ding per keer veranderd |
 
-**Uitgewerkt voorbeeld.** Je leest dat "reranking" (een extra sorteerstap na het zoeken) RAG beter maakt, en voegt het toe. De antwoorden voelen beter. Maar er is geen nulmeting en geen vaste vragenlijst. Je kunt niet laten zien dat het echt beter is, en je ziet ook niet dat het systeem nu misschien twee keer zo traag is voor een verschil dat er mogelijk niet is. Met een evaluatieset had je binnen een paar minuten geweten: helpt het, hoeveel, en wat kost het?
+**Uitgewerkt voorbeeld.** Je leest dat "reranking" (een extra sorteerstap na het zoeken) RAG beter maakt, en voegt het toe. De antwoorden voelen beter. Maar er is geen nulmeting en geen vaste vragenlijst. Je kunt niet laten zien dat het echt beter is, en je ziet ook niet dat het systeem nu misschien twee keer zo traag is voor een verschil dat er mogelijk niet is.
+
+Met een evaluatieset had je binnen een paar minuten geweten: helpt het, hoeveel, en wat kost het?
 
 ## 7. Analogie
 

@@ -74,7 +74,9 @@ Van het versturen van de vraag tot een bruikbaar antwoord gaat het door vijf sch
 
 Die volgorde is niet toevallig. Elke schakel kan pas als de vorige gelukt is: zonder verbinding geen antwoord, zonder antwoord geen statuscode, enzovoort. Faalt schakel 1, dan kom je nooit bij schakel 4.
 
-Let op schakel 3: httpx vindt een `404` uit zichzelf géén fout. Er kwam immers netjes een antwoord terug. Pas als je httpx expliciet vraagt de statuscode te controleren, maakt het er een fout van. `chat()` doet dat met `response.raise_for_status()`: "is de statuscode geen 2xx, maak er dan een fout van". Zonder die regel zou een `404` pas bij schakel 5 opvallen, als `message` ontbreekt, en dan wijst de melding naar de verkeerde schakel.
+Let op schakel 3: httpx vindt een `404` uit zichzelf géén fout. Er kwam immers netjes een antwoord terug. Pas als je httpx expliciet vraagt de statuscode te controleren, maakt het er een fout van. `chat()` doet dat met `response.raise_for_status()`: "is de statuscode geen 2xx, maak er dan een fout van".
+
+Zonder die regel zou een `404` pas bij schakel 5 opvallen, als `message` ontbreekt, en dan wijst de melding naar de verkeerde schakel.
 
 ### Stap 3 — Eén eigen soort fout: `LLMError`
 
@@ -154,7 +156,11 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, 
 | Alleen "Errno 111" en je weet niet wat te doen | technische fout niet vertaald naar een leesbare melding |
 | Leesbare melding, maar de technische oorzaak is weg | eigen fout gemaakt zonder de originele als oorzaak te bewaren |
 
-**Uitgewerkt voorbeeld.** Stel, iemand schrijft de foutafhandeling zo: "bij elke fout: geef een lege tekst terug". De meetlat draait vijf vragen. Bij vraag 3 is Ollama net aan het herstarten, en `chat()` geeft een lege tekst terug in plaats van een fout. In de resultaten staat bij vraag 3 een leeg antwoord. Bij het beoordelen schrijf je "fout: model gaf geen antwoord" en tel je het mee in de nulmeting. Die is nu te slecht, door een netwerkhapering die niets met het model te maken heeft. En niemand ziet het, want er was geen foutmelding. Met `LLMError` had in de resultaten gestaan: *"Geen verbinding met Ollama; draait de server?"*, en had je vraag 3 opnieuw gedraaid in plaats van hem fout te rekenen.
+**Uitgewerkt voorbeeld.** Stel, iemand schrijft de foutafhandeling zo: "bij elke fout: geef een lege tekst terug". De meetlat draait vijf vragen. Bij vraag 3 is Ollama net aan het herstarten, en `chat()` geeft een lege tekst terug in plaats van een fout. In de resultaten staat bij vraag 3 een leeg antwoord.
+
+Bij het beoordelen schrijf je "fout: model gaf geen antwoord" en tel je het mee in de nulmeting. Die is nu te slecht, door een netwerkhapering die niets met het model te maken heeft. En niemand ziet het, want er was geen foutmelding.
+
+Met `LLMError` had in de resultaten gestaan: *"Geen verbinding met Ollama; draait de server?"*, en had je vraag 3 opnieuw gedraaid in plaats van hem fout te rekenen.
 
 ## 7. Analogie
 
@@ -182,4 +188,8 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, 
 
 ## 9. Wat we hiermee gaan bouwen
 
-De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **nep-server**: een stukje code dat zich voordoet als Ollama, maar precies het antwoord geeft dat wij willen, ook een kapot antwoord. Zo bootsen we alle vijf schakels na, ook schakel 4 en 5 die de echte Ollama bijna nooit laat zien, en controleren we dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait. Eerst gaan we terug naar bouwstap 1: jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, deel A tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.
+De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **nep-server**: een stukje code dat zich voordoet als Ollama, maar precies het antwoord geeft dat wij willen, ook een kapot antwoord.
+
+Zo bootsen we alle vijf schakels na, ook schakel 4 en 5 die de echte Ollama bijna nooit laat zien, en controleren we dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait.
+
+Eerst gaan we terug naar bouwstap 1: jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, deel A tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.

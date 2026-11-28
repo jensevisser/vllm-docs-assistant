@@ -129,7 +129,9 @@ Zowel de body van het verzoek als die van het antwoord is **JSON**. JSON is een 
 
 Twee verschillen om op te letten: JSON schrijft `true`, `false` en `null` met kleine letters, en tekst staat altijd tussen dubbele aanhalingstekens.
 
-**Let op het woord "object".** Een *JSON-object* is alleen tekst in de vorm `{"naam": waarde}`, zonder gedrag of methodes. De naam komt van *JavaScript Object Notation*. In Python heet hetzelfde een dict. Een *Python-object* is iets anders: een waarde die in je programma leeft, met een type en vaak met methodes. Het `response` hieronder is zo'n Python-object, en `response.json()` vertaalt de JSON-tekst naar een Python-dict.
+**Let op het woord "object".** Een *JSON-object* is alleen tekst in de vorm `{"naam": waarde}`, zonder gedrag of methodes. De naam komt van *JavaScript Object Notation*. In Python heet hetzelfde een dict.
+
+Een *Python-object* is iets anders: een waarde die in je programma leeft, met een type en vaak met methodes. Het `response` hieronder is zo'n Python-object, en `response.json()` vertaalt de JSON-tekst naar een Python-dict.
 
 Waarom JSON? Omdat elke programmeertaal het kan lezen en schrijven. Ollama is in de taal Go geschreven, onze code in Python. JSON is de gemeenschappelijke taal ertussen.
 

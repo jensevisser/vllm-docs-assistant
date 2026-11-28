@@ -75,7 +75,9 @@ if isinstance(message, dict) and "content" in message:    # alles in orde
 
 Draai je een eis om, dan klapt `and` om naar `or`: *"niet (A en B)"* is hetzelfde als *"niet A of niet B"*. Net als bij een meetresultaat: afkeuren mag op één grond (buiten calibratie óf buiten tolerantie), goedkeuren vraagt beide.
 
-**De volgorde is niet vrij.** Bij `or` stopt Python zodra het linkerdeel `True` is; het rechterdeel wordt dan niet meer uitgevoerd. Dat is hier noodzaak, want met `message = None` geeft de rechterkant `TypeError: argument of type 'NoneType' is not iterable` (echt gedraaid). De `isinstance`-controle staat dus links, als deurwachter. Dit heet **kortsluiting**; zie *and / or in een voorwaarde* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+**De volgorde is niet vrij.** Bij `or` stopt Python zodra het linkerdeel `True` is; het rechterdeel wordt dan niet meer uitgevoerd. Dat is hier noodzaak, want met `message = None` geeft de rechterkant `TypeError: argument of type 'NoneType' is not iterable` (echt gedraaid).
+
+De `isinstance`-controle staat dus links, als deurwachter. Dit heet **kortsluiting**; zie *and / or in een voorwaarde* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
 
 Deze controle staat niet in het `try`-blok, omdat het hier geen fout van httpx is die vertaald moet worden. Het is onze eigen controle, en die gooit meteen zelf een `LLMError`.
 
@@ -152,7 +154,9 @@ class ChatResult:
 
 `str | None` betekent "een tekst, óf niets": niet elke backend stuurt elk veld mee, en dan wordt het `None` in plaats van dat het programma vastloopt.
 
-**Waarom een eigen resultaat, en niet gewoon de dict van Ollama?** Op de OpenAI-compatibele route (les 05) heten dezelfde dingen anders: `usage.completion_tokens` in plaats van `eval_count`, `choices[0].message.content` in plaats van `message.content`. Als de meetlat Ollama's namen gebruikt, moet hij bij die overstap op elke plek worden aangepast. Met `ChatResult` kent de meetlat alleen ónze namen, en maakt het niet uit welke backend erachter zit.
+**Waarom een eigen resultaat, en niet gewoon de dict van Ollama?** Op de OpenAI-compatibele route (les 05) heten dezelfde dingen anders: `usage.completion_tokens` in plaats van `eval_count`, `choices[0].message.content` in plaats van `message.content`.
+
+Als de meetlat Ollama's namen gebruikt, moet hij bij die overstap op elke plek worden aangepast. Met `ChatResult` kent de meetlat alleen ónze namen, en maakt het niet uit welke backend erachter zit.
 
 ### Regels 75–82: op één plek vertalen
 
