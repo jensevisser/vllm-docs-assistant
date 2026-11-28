@@ -28,7 +28,7 @@ Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de le
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood ·
                 uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
-Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. 02h is de eerste les in de nieuwe toon (CLAUDE.md §2, "collega aan de werkbank"); zeggen of die beter werkt. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
+Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. 02h is de eerste les in de nieuwe toon en met korte alinea's (CLAUDE.md §2); de opgeknipte versie leest "veel overzichtelijker" (28 november). Na het lezen zeggen of de toon zelf ook werkt. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)

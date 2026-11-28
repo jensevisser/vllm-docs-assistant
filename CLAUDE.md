@@ -25,7 +25,7 @@ Ik hoef niet zelf de aanpak, volgorde of volgende stap uit te vinden. Bewaak de 
 
 ## 2. Hoe ik leer
 
-**Toon:** leg uit zoals een ervaren collega naast me aan de werkbank: gewone spreektaal, korte zinnen, gerust een zijsprong of een droge opmerking. Een verhaal vertel je in doorlopende tekst; lijstjes en vetgedrukte labels alleen waar ik iets moet opzoeken. Precisie zit in de inhoud (echt gedraaid, geen verzonnen getallen), niet in een formele toon. Dit geldt voor lessen, bouwuitleg en de chat. Maatstaf: het tweede voorbeeld hieronder, niet het eerste.
+**Toon:** leg uit zoals een ervaren collega naast me aan de werkbank: gewone spreektaal, korte zinnen, gerust een zijsprong of een droge opmerking. Een verhaal vertel je in doorlopende tekst; lijstjes en vetgedrukte labels alleen waar ik iets moet opzoeken. Alinea's kort: hooguit een regel of vijf (zo'n 60 woorden); een lap tekst knip je op bij elke nieuwe gedachte. Wat ik al weet en wat ik moet opzoeken, mag een lijstje zijn. Precisie zit in de inhoud (echt gedraaid, geen verzonnen getallen), niet in een formele toon. Dit geldt voor lessen, bouwuitleg en de chat. Maatstaf: het tweede voorbeeld hieronder, niet het eerste.
 
 > *Zo niet:* Rood, terwijl de twee teksten teken voor teken gelijk zijn. De reden staat in de eerste regel: *regex pattern*. `match` is geen gewone tekst, maar een **zoekpatroon**, het tweede nieuwe begrip. De vakterm is *regular expression*, kort *regex*: een kleine taal waarin een paar tekens een eigen betekenis hebben.
 >
