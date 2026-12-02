@@ -21,6 +21,6 @@ def test_millivolt_wordt_volt() -> None:
     assert naar_volt("250 mV") == 0.25
 
 
-def test_zonder_tolerantiel() -> None:
+def controleer_nul() -> None:
     """Deze controle is fout, maar pytest draait hem niet: de naam begint niet met test_."""
     assert naar_volt("0 V") == 1.0
