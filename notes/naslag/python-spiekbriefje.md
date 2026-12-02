@@ -193,7 +193,8 @@ Een verwijzing komt alleen naar buiten als jij hem naar buiten brengt:
 - met `return`;
 - als argument aan een andere functie (`meet(s)`, `MockTransport(nep_ollama)`);
 - door hem op te slaan in iets dat buiten bestaat (`ontvangen.append(...)`);
-- doordat een binnenste functie hem vasthoudt en die functie zelf naar buiten gaat. Vakterm: **closure**.
+- doordat een binnenste functie hem vasthoudt en die functie zelf naar buiten gaat. Vakterm: **closure**;
+- met `raise`: het fout-object gaat naar boven, naar wie hem vangt (`except ... as e`, of `excinfo` bij pytest). Zie [`../code/voorbeelden/fout_is_een_object.py`](../code/voorbeelden/fout_is_een_object.py).
 
 Doe je niets daarvan, dan ruimt Python het object op zodra de functie klaar is. Het blijft niet "ergens bewaard", ook niet voor een andere geneste functie ernaast.
 

@@ -49,7 +49,9 @@ if waarde > 1000:
 | gaat naar | de aanroeper, als gewone waarde | naar boven, op zoek naar een `except` |
 
 De functie stopt direct op de regel met `raise`.
-*Zie: rondleiding deel C · `../code/voorbeelden/raise_demo.py bereik`.*
+
+Elke keer dat die regel draait, ontstaat een nieuw fout-object, ook bij precies dezelfde tekst. Op de regel zelf heeft het geen naam. Wie hem vangt, geeft hem er een: `except Fout as e` (alleen binnen dat blok) of `pytest.raises(Fout) as excinfo` (`excinfo.value`, ook na het blok).
+*Zie: rondleiding deel C · `../code/voorbeelden/raise_demo.py bereik` · [`../code/voorbeelden/fout_is_een_object.py`](../code/voorbeelden/fout_is_een_object.py).*
 
 ## Een eigen soort fout maken
 

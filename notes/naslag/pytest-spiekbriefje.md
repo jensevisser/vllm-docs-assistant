@@ -51,6 +51,16 @@ E         - hallo wereld        ← verwacht
 E         + hallo               ← werkelijk
 ```
 
+**De `where`-regels** (*where* = waarbij): bij een samengestelde controle zet pytest elke tussenwaarde op een eigen regel, steeds één stap dieper ingesprongen. Het plusje betekent: hoort bij de regel erboven.
+
+```
+E       assert False
+E        +  where False = isinstance(None, ValueError)
+E        +    where None = MeetFout("Geen getal: 'OVLD'").__cause__
+```
+
+Van boven naar beneden: de uitkomst, en dan waar elke waarde vandaan kwam. De schuldige is de waarde die je niet verwachtte (hier `None`). Twee tussenwaarden op hetzelfde niveau: de tweede begint met `and` in plaats van `where`. *Zie: les [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md), stap 2.*
+
 Eén controle per regel, niet alles in één `assert ... and ...`: dan zie je meteen welke faalt.
 Leg alleen vast wat vastligt. Een duur is niet vast: `assert result.seconds >= 0.0`, geen vaste waarde.
 
@@ -113,7 +123,7 @@ Met alleen een stub blijft een test groen als je code het verkeerde verzoek stuu
 
 ## Testen dat er een fout komt: pytest.raises
 
-Een test voor een foutpad slaagt als de juiste fout komt, en faalt als er geen fout komt of een andere.
+Een test voor een foutpad slaagt als de soort fout komt die je noemt, en faalt als er geen fout komt of een fout van een andere soort.
 
 ```python
 with pytest.raises(LLMError):                             # groen als LLMError (of een kind ervan) komt
@@ -131,7 +141,7 @@ assert isinstance(excinfo.value.__cause__, httpx.ConnectError)   # controles ná
 |---|---|
 | de genoemde soort, of een kind ervan | groen |
 | geen fout | rood: `Failed: DID NOT RAISE LLMError` |
-| een andere soort | rood: die fout gaat gewoon naar boven |
+| een andere soort | rood: die fout gaat gewoon naar boven; pytest noemt de soort die je verwachtte niet, dus lees de onderste `E`-regel |
 
 **`match` is een zoekpatroon (regex)**, en pytest zoekt het ergens in de melding: een stuk is genoeg. Tekens met een eigen betekenis: `( )` groepeert (de haakjes zelf worden niet gezocht), `?` maakt het teken ervoor optioneel, `.` is elk teken. De hele melding letterlijk: `match=re.escape(melding)`, met `import re`. Bij een mislukte match zegt pytest `Regex pattern did not match` en stelt zelf `re.escape()` voor.
 
@@ -142,7 +152,7 @@ assert isinstance(excinfo.value.__cause__, httpx.ConnectError)   # controles ná
 | `excinfo.value.__cause__` | de oorzaak uit `from e`; `None` als die er niet is |
 
 Valkuilen: `pytest.raises(Exception)` is groen bij elke fout, ook bij een `TypeError` door een tikfout · een `assert` in het blok, na de regel die de fout geeft, draait nooit · zet alleen de aanroep in het blok, de voorbereiding ervoor.
-*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) · `../code/voorbeelden/test_fout_verwacht_voorbeeld.py`.*
+*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) (`pytest.raises`, `match`) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md) (`excinfo`, de oorzaak) · `../code/voorbeelden/test_fout_verwacht_voorbeeld.py` en `test_oorzaak_voorbeeld.py`.*
 
 ## src niet gevonden
 

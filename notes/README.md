@@ -1,6 +1,6 @@
 # Lessen
 
-**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na les 02c komt de rondleiding door `src/llm_client.py` (deel A–D). Na les 02f komt de uitleg van bouwstap 2a. Les 02h komt vóór bouwstap 2b. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt.
+**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na les 02c komt de rondleiding door `src/llm_client.py` (deel A–D). Na les 02f komt de uitleg van bouwstap 2a. Les 02h en 02i komen vóór bouwstap 2b. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt.
 
 - [00 — Het grote plaatje](00-het-grote-plaatje.md): wat we in Project 1 bouwen, wat RAG is, waarom we meten, en waar Sprint 0 past. Zonder code.
 - [01a — Van vraag naar antwoord: tokens en token voor token](01a-tokens-en-genereren.md): wat een token is, de kansverdeling over het volgende token, waarom uitvoer trager is dan invoer.
@@ -12,7 +12,8 @@
 - [02e — Testen zonder dat Ollama draait](02e-de-nep-server.md): de nep-server, de koppelplaats waar je hem aansluit, stub tegenover spion, en wat zo'n test níet bewijst.
 - [02f — httpx van dichtbij: één verzoek, heen en terug](02f-httpx-van-dichtbij.md): overzichtsles; de vijf stations van één verzoek, `httpx.Request` en `httpx.Response`, de Client en het transport, wat er in een verzoek zit, en bij welk station elke fout ontstaat.
 - [02g — Zijpad: `httpx.post` of een eigen Client](02g-httpx-post-of-eigen-client.md): bij 02f; wat er vóór de punt staat, de verbinding hergebruiken, waarom een nep-server alleen aan een eigen Client past, en hoeveel tijd het scheelt.
-- [02h — Testen dát er een fout komt](02h-testen-dat-er-een-fout-komt.md): een verwachte fout met `pytest.raises`, de melding controleren met `match` (een zoekpatroon, met de val van `( )` en `?`), en de gevangen fout en zijn oorzaak bekijken met `excinfo`.
+- [02h — Testen dát er een fout komt](02h-testen-dat-er-een-fout-komt.md): een verwachte fout met `pytest.raises`, de melding controleren met `match` (een zoekpatroon, met de val van `( )` en `?`), en twee manieren om groen te zijn om de verkeerde reden.
+- [02i — De gevangen fout en zijn oorzaak](02i-de-gevangen-fout-en-zijn-oorzaak.md): de gevangen fout bekijken met `excinfo`, de oorzaak van `from e` controleren, de `where`-regels van pytest lezen, en een nep-server die het transport laat falen.
 
 # Code-rondleidingen en bouwuitleg
 

@@ -1,6 +1,6 @@
 # VOORTGANG
-Datum:          2026-11-27
-Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02f gelezen, zijpad 02g gelezen · rondleiding `src/llm_client.py` deel A–D gelezen · bouwstap 2a af, inclusief mijn eigen spion-test · **bouwstap 2b: voorbereiding af** (`ruff format` en regelverwijzingen) · **les 02h geschreven, nog te lezen**
+Datum:          2026-12-02
+Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02i gelezen (02g is een zijpad) · rondleiding `src/llm_client.py` deel A–D gelezen · bouwstap 2a af, inclusief mijn eigen spion-test · **bouwstap 2b: voorbereiding af** (`ruff format` en regelverwijzingen) · **de lessen voor 2b zijn gelezen; volgende: bouwplan 2b**
 Wat werkt:      repo op GitHub (`vllm-docs-assistant`, branch `sprint-0-ollama-api`, SSH) ·
                 `chat()` praat met Ollama via `/api/chat`, geeft een `ChatResult` terug en vertaalt fouten naar `LLMError` ·
                 `tests/test_llm_client.py`: twee tests met `httpx.MockTransport`, groen in 0,03 s, zonder dat Ollama draait. Een stub (het antwoord komt goed in `ChatResult`) en een spion die ik zelf schreef (`chat()` stuurt één POST naar `/api/chat` met `stream` en `think` uit). De spion wordt rood (`KeyError: 'stream'`) als `"stream": False` verdwijnt; de stub blijft dan groen ·
@@ -19,7 +19,8 @@ Open / wankel:  vier bevindingen van 1 november zitten nog **niet** in de code; 
                 "denken" (`think`) wordt in geen enkele les uitgelegd; komt in les 03 ·
                 of format-on-save in VSCodium de uitsluiting van `notes/` volgt, is nog niet gecontroleerd: `formatteren.py` openen, Ctrl+S, `git status` ·
                 `/v1` negeert bij Ollama `truncate`, `num_ctx` en `think: false`; dat raakt het besluit "één aanroep-interface" (§6). Besluit bij les 05, vóór bouwstap 6 ·
-                zijpad, mag blijven liggen: FM-002, het aangrijpingspunt van de eerdere meting (86%) is niet teruggevonden · de inhoudsopgave van het studieboek toont backticks letterlijk (`kop_uit()`)
+                linkronde voorgesteld (29 november): 255 verwijzingen in de stof zonder klikbare link, terwijl CLAUDE.md §3 "altijd" zegt; `.py`-links zijn in de PDF dood (moeten naar Deel 5); het zoekscript naar `scripts/`, want het kladblok wordt gewist ·
+                zijpad, mag blijven liggen: in de PDF springt een sectielink naar het begin van de les, niet naar de sectie · FM-002, het aangrijpingspunt van de eerdere meting (86%) is niet teruggevonden · de inhoudsopgave van het studieboek toont backticks letterlijk (`kop_uit()`) · een eigen spiekbriefje voor regex pas als we regex zelf gebruiken (waarschijnlijk bij chunken of documentverwerking); wat de tests nodig hebben, staat op het pytest-spiekbriefje
 Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de leesvolgorde in `notes/README.md` ·
                 model `qwen3.5:9b` (`4b` voor snel testen); `think: false` meesturen, want thinking staat bij dit model standaard aan ·
                 beide routes naar Ollama (`/api/chat` nu, `/v1/chat/completions` in bouwstap 6) vullen hetzelfde `ChatResult` ·
@@ -28,7 +29,7 @@ Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de le
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood ·
                 uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
-Volgende stap:  les 02h lezen (`notes/02h-testen-dat-er-een-fout-komt.md`) en het voorbeeld draaien. 02h is de eerste les in de nieuwe toon en met korte alinea's (CLAUDE.md §2); de opgeknipte versie leest "veel overzichtelijker" (28 november). Na het lezen zeggen of de toon zelf ook werkt. Bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
+Volgende stap:  eerst de linkronde (als die akkoord is, eigen commit). Daarna bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)

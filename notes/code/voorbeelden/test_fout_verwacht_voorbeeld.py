@@ -1,5 +1,7 @@
 """Voorbeeld bij les 02h: testen dát er een fout komt.
 
+Het vervolg, de gevangen fout en zijn oorzaak, staat in test_oorzaak_voorbeeld.py (les 02i).
+
 Draaien:  uv run pytest notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py -v
 
 De functies die met controleer_ beginnen, draait pytest niet (les 02d, stap 4).
@@ -21,14 +23,6 @@ def lees(antwoord: str) -> float:
         return float(antwoord)
     except ValueError as e:
         raise MeetFout(f"Geen getal: '{antwoord}' (bereik overschreden?)") from e
-
-
-def lees_zonder_oorzaak(antwoord: str) -> float:
-    """Zelfde als lees(), maar gooit de oorzaak weg (from None)."""
-    try:
-        return float(antwoord)
-    except ValueError:
-        raise MeetFout(f"Geen getal: '{antwoord}'") from None
 
 
 # --- Het probleem (sectie 2): zonder pytest.raises ----------------------------
@@ -94,32 +88,6 @@ def test_melding_letterlijk_met_escape() -> None:
     melding = "Geen getal: 'OVLD' (bereik overschreden?)"
     with pytest.raises(MeetFout, match=re.escape(melding)):
         lees("OVLD")
-
-
-# --- Stap 3: de gevangen fout en zijn oorzaak ----------------------------------
-
-
-def test_bekijk_de_fout() -> None:
-    """Draai met -s om de print-regels te zien."""
-    with pytest.raises(MeetFout) as excinfo:
-        lees("OVLD")
-    print()
-    print("excinfo.type            :", excinfo.type)
-    print("str(excinfo.value)      :", str(excinfo.value))
-    print("excinfo.value.__cause__ :", repr(excinfo.value.__cause__))
-
-
-def test_oorzaak_is_bewaard() -> None:
-    with pytest.raises(MeetFout) as excinfo:
-        lees("OVLD")
-    assert isinstance(excinfo.value.__cause__, ValueError)
-
-
-def controleer_oorzaak_kwijt() -> None:
-    """Rood: lees_zonder_oorzaak() gooit de oorzaak weg."""
-    with pytest.raises(MeetFout) as excinfo:
-        lees_zonder_oorzaak("OVLD")
-    assert isinstance(excinfo.value.__cause__, ValueError)
 
 
 # --- Sectie 6: groen om de verkeerde reden -------------------------------------
