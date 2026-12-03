@@ -12,7 +12,7 @@
                             deze les: de dubbele pijlen
 ```
 
-**Wat je al weet:** wat het model doet met een vraag ([`01a-tokens-en-genereren.md`](01a-tokens-en-genereren.md)) en wat het daarbij ziet ([`01b-wat-het-model-ziet.md`](01b-wat-het-model-ziet.md)). Je hebt Ollama via de CLI gebruikt, en de Python-library `requests` eerder gezien.
+**Wat je al weet:** wat het model doet met een vraag ([les 01a](01a-tokens-en-genereren.md)) en wat het daarbij ziet ([les 01b](01b-wat-het-model-ziet.md)). Je hebt Ollama via de CLI gebruikt, en de Python-library `requests` eerder gezien.
 
 **Waarom dit nu:** de meetlat moet vijf vragen automatisch kunnen stellen, met vaste instellingen, en alles kunnen vastleggen. Typen in de CLI kan dat niet. Daarvoor moet je programma zelf met Ollama praten. Hoe dat gesprek eruitziet, is deze les.
 
@@ -35,13 +35,15 @@ Daarvoor moet een programma de vraag stellen, niet jij. Maar hoe "praat" een Pyt
 
 ## 3. Het idee in het kort
 
-Ollama draait op de achtergrond als **server**: een programma dat wacht tot iemand iets vraagt. Jouw Python-programma is de **client**: het stelt de vraag. Ze praten met elkaar in een afgesproken taal, HTTP, dezelfde taal waarmee je browser met websites praat. De client stuurt een **verzoek**, de server stuurt een **antwoord**. De inhoud van beide, de vraag en het antwoord, is opgeschreven in **JSON**: een eenvoudig tekstformaat dat Python één-op-één kan omzetten naar een dict.
+Ollama draait op de achtergrond als **server**: een programma dat wacht tot iemand iets vraagt. Jouw Python-programma is de **client**: het stelt de vraag. Ze praten met elkaar in een afgesproken taal, HTTP. Dat is dezelfde taal waarmee je browser met websites praat.
+
+De client stuurt een **verzoek**, de server stuurt een **antwoord**. De inhoud van beide, de vraag en het antwoord, is opgeschreven in **JSON**: een eenvoudig tekstformaat dat Python één-op-één kan omzetten naar een dict.
 
 ## 4. Hoe het werkt, stap voor stap
 
 ### Stap 1 — Server en client
 
-Een **server** is een programma dat wacht op vragen en ze beantwoordt. Een **client** is een programma dat vragen stelt. Dat zegt niets over hoe groot of krachtig ze zijn; het gaat alleen om de rol.
+Een **server** is een programma dat wacht op vragen en ze beantwoordt. Een **client** is een programma dat vragen stelt. Dat zegt niets over hoe groot of krachtig ze zijn. Het gaat alleen om de rol.
 
 - Ollama is de server. Het start op de achtergrond en blijft draaien, ook als je geen vraag stelt.
 - Het `ollama`-commando in je terminal is een client. Als je `ollama run` typt, stuurt het commando zelf een vraag naar de server.
@@ -49,7 +51,7 @@ Een **server** is een programma dat wacht op vragen en ze beantwoordt. Een **cli
 
 Om de server te vinden, heeft de client een **adres** nodig. Voor Ollama is dat `http://localhost:11434`:
 - `localhost` betekent "deze computer". De server draait op je eigen machine.
-- `11434` is het **poortnummer**. Op één computer kunnen veel servers tegelijk draaien; elk luistert op zijn eigen nummer. Ollama luistert standaard op 11434.
+- `11434` is het **poortnummer**. Op één computer kunnen veel servers tegelijk draaien. Elk luistert op zijn eigen nummer. Ollama luistert standaard op 11434.
 
 Achter het adres komt nog een pad, dat zegt wát je wilt. Zo'n pad heet een **endpoint**:
 
@@ -135,7 +137,7 @@ Een *Python-object* is iets anders: een waarde die in je programma leeft, met ee
 
 Waarom JSON? Omdat elke programmeertaal het kan lezen en schrijven. Ollama is in de taal Go geschreven, onze code in Python. JSON is de gemeenschappelijke taal ertussen.
 
-In Python hoef je JSON niet zelf om te zetten; de library `httpx` doet dat. Het hele verzoek uit stap 2, maar nu in Python:
+In Python hoef je JSON niet zelf om te zetten. De library `httpx` doet dat. Het hele verzoek uit stap 2, maar nu in Python:
 
 ```python
 import httpx
@@ -155,7 +157,7 @@ hallo
 ```
 
 Wat hier gebeurt:
-1. `httpx.post(...)` verstuurt het verzoek. Met `json=` geef je de body mee als gewone Python-dict; httpx zet die om naar JSON-tekst en zet de header `Content-Type` goed.
+1. `httpx.post(...)` verstuurt het verzoek. Met `json=` geef je de body mee als gewone Python-dict. httpx zet die om naar JSON-tekst, en zet de header `Content-Type` goed.
 2. httpx geeft het antwoord terug als een Python-object, dat we `response` noemen. Dat object ís het HTTP-antwoord uit stap 3.
 3. `response.json()` is een methode van dat object, net zoals `"hallo".upper()` een methode van een tekst is. Hij zet de JSON-body om naar een dict.
 4. `data["message"]` geeft `{"role":"assistant","content":"hallo"}`, en daarvan pak je `["content"]`.
@@ -173,7 +175,7 @@ Het antwoord-object heeft voor elk deel uit stap 3 een eigen onderdeel:
 
 ## 5. Knoppen en keuzes
 
-- **Endpoint `/api/chat` of `/api/generate`.** Ollama heeft ook `/api/generate`, dat één losse tekst aanneemt zonder rollen. Wij kiezen `/api/chat`: met berichten en rollen kun je een system-bericht meegeven ([les 01b](01b-wat-het-model-ziet.md)), en straks passages uit de documentatie (Sprint 1) en tool calls (Project 2).
+- **Endpoint `/api/chat` of `/api/generate`.** Ollama heeft ook `/api/generate`, dat één losse tekst aanneemt zonder rollen. Wij kiezen `/api/chat`. Met berichten en rollen kun je een system-bericht meegeven ([les 01b](01b-wat-het-model-ziet.md)). Straks gaan er ook passages uit de documentatie mee (Sprint 1), en tool calls (Project 2).
 - **Het adres instelbaar houden.** `localhost:11434` is de standaard, maar Ollama kan ook op een andere computer of poort draaien. Daarom heeft `chat()` een parameter `base_url`, zodat je het adres kunt veranderen zonder de code aan te passen.
 - **`curl` naast Python.** Doet iets raars in Python, probeer dan hetzelfde verzoek met `curl`. Werkt het daar wel, dan zit het probleem in je Python-code. Werkt het daar ook niet, dan zit het in Ollama of in het verzoek zelf. Zo halveer je het zoekgebied.
 
@@ -194,13 +196,13 @@ HTTP/1.1 404 Not Found
 {"error":"model 'qwen3.5:8b' not found"}
 ```
 
-De statusregel is geen `200 OK` maar `404`, en de body bevat geen `message` maar een `error`. Zonder naar de statuscode te kijken, zou je in Python alleen een `KeyError` krijgen bij `data["message"]`, en dan zoek je op de verkeerde plek. Les: **kijk eerst naar de statuscode, dan pas naar de inhoud.**
+De statusregel is geen `200 OK` maar `404`, en de body bevat geen `message` maar een `error`. Kijk je niet naar de statuscode, dan krijg je in Python alleen een `KeyError` bij `data["message"]`. En dan zoek je op de verkeerde plek. Les: **kijk eerst naar de statuscode, dan pas naar de inhoud.**
 
-(Een hoofdletter, `qwen3.5:9B`, is trouwens géén probleem: dat leverde gewoon `200 OK` op. En een body met een vergeten `}` aan het eind gaf `400 Bad Request` met `{"error":"unexpected EOF"}`: de server zat nog op de rest van de tekst te wachten.)
+(Een hoofdletter, `qwen3.5:9B`, is trouwens géén probleem: dat leverde gewoon `200 OK` op. En een body met een vergeten `}` aan het eind gaf `400 Bad Request`, met `{"error":"unexpected EOF"}`. De server zat nog op de rest van de tekst te wachten.)
 
 ## 7. Analogie
 
-Als je ooit een meetinstrument via een netwerk- of GPIB-aansluiting hebt aangestuurd met **SCPI**-commando's, bijvoorbeeld vanuit een geautomatiseerde calibratieprocedure, dan ken je dit patroon al:
+Heb je weleens een meetinstrument aangestuurd met **SCPI**-commando's, via een netwerk- of GPIB-aansluiting? Bijvoorbeeld vanuit een geautomatiseerde calibratieprocedure. Dan ken je dit patroon al:
 
 | Instrument aansturen | Ollama aansturen |
 |---|---|
@@ -211,7 +213,7 @@ Als je ooit een meetinstrument via een netwerk- of GPIB-aansluiting hebt aangest
 
 **Waar de vergelijking ophoudt:**
 - Een instrument onthoudt instellingen tussen commando's: eerst `CONF:VOLT:DC 10`, daarna `READ?`. Ollama onthoudt niets tussen twee verzoeken ([les 01b](01b-wat-het-model-ziet.md)). Elk verzoek moet alles bevatten: model, berichten en instellingen.
-- SCPI-commando's verschillen per merk en type instrument. HTTP en JSON zijn één wereldwijde standaard; dezelfde kennis werkt voor Ollama, voor vLLM en voor vrijwel elke webdienst.
+- SCPI-commando's verschillen per merk en type instrument. HTTP en JSON zijn één wereldwijde standaard. Dezelfde kennis werkt voor Ollama, voor vLLM en voor vrijwel elke webdienst.
 
 ## 8. Samenvatting
 
@@ -232,4 +234,4 @@ Als je ooit een meetinstrument via een netwerk- of GPIB-aansluiting hebt aangest
 
 ## 9. Wat we hiermee gaan bouwen
 
-Dit is precies wat `chat()` in [`src/llm_client.py`](../src/llm_client.py) doet: een `POST` naar `/api/chat` met een JSON-body, en het JSON-antwoord terug als dict. In [les 02b](02b-streaming-en-timeouts.md) kijken we naar twee dingen die we in het `curl`-commando nog even negeerden: waarom we `"stream": false` meesturen, en hoe lang de client mag wachten op een antwoord.
+Dit is precies wat `chat()` in [`src/llm_client.py`](../src/llm_client.py) doet: een `POST` naar `/api/chat` met een JSON-body, en het JSON-antwoord terug als dict. In [les 02b](02b-streaming-en-timeouts.md) kijken we naar twee dingen die we in het `curl`-commando nog even negeerden. Waarom sturen we `"stream": false` mee? En hoe lang mag de client wachten op een antwoord?

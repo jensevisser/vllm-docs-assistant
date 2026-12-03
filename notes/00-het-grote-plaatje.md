@@ -29,7 +29,9 @@ Dus:
 
 ## 3. Het idee in het kort
 
-We combineren die twee. Een programma zoekt eerst de passages in de documentatie die bij de vraag horen, en geeft die passages samen met de vraag aan het model: "beantwoord de vraag met deze tekst". Het model doet waar het goed in is: een helder antwoord formuleren. De feiten komen uit de documentatie. Bij elk antwoord laten we zien uit welke passages het kwam, zodat jij kunt controleren.
+We combineren die twee. Een programma zoekt eerst de passages in de documentatie die bij de vraag horen. Die geeft het samen met de vraag aan het model: "beantwoord de vraag met deze tekst".
+
+Het model doet waar het goed in is: een helder antwoord formuleren. De feiten komen uit de documentatie. Bij elk antwoord laten we zien uit welke passages het kwam, zodat jij kunt controleren.
 
 En we **meten** of het werkt, met een vaste lijst vragen waarvan we het juiste antwoord kennen. Net als een calibratie: meten tegen bekende referentiewaarden, niet op gevoel.
 
@@ -53,7 +55,7 @@ Een echt voorbeeld uit onze eerste test. Op de vraag "Wat is vLLM?" antwoordde h
 
 > *"vLLM is een open-source systeem dat grote taalmodellen (LLMs) aanzienlijk sneller en efficiënter maakt door geavanceerde technieken zoals PagedAttention toe te passen voor het optimaliseren van geheugenbesturing."*
 
-Dat klopt grotendeels. Maar "geheugenbesturing" is een vreemd woord; het bedoelt waarschijnlijk "geheugenbeheer". Bij een algemene vraag is zo'n slordigheid onschuldig. Bij een specifieke vraag, zoals de naam van een optie, levert dezelfde slordigheid een commando op dat niet werkt.
+Dat klopt grotendeels. Maar "geheugenbesturing" is een vreemd woord. Het bedoelt waarschijnlijk "geheugenbeheer". Bij een algemene vraag is zo'n slordigheid onschuldig. Bij een specifieke vraag, zoals de naam van een optie, levert dezelfde slordigheid een commando op dat niet werkt.
 
 ### Stap 3 — RAG: eerst zoeken, dan antwoorden
 
@@ -145,7 +147,7 @@ Typische fouten bij het bouwen van zo'n systeem:
 | Je verbetert het model, maar de antwoorden blijven fout | het zoeken vond de verkeerde passages, dus het lag niet aan het model |
 | Na drie aanpassingen tegelijk weet je niet welke hielp | meer dan één ding per keer veranderd |
 
-**Uitgewerkt voorbeeld.** Je leest dat "reranking" (een extra sorteerstap na het zoeken) RAG beter maakt, en voegt het toe. De antwoorden voelen beter. Maar er is geen nulmeting en geen vaste vragenlijst. Je kunt niet laten zien dat het echt beter is, en je ziet ook niet dat het systeem nu misschien twee keer zo traag is voor een verschil dat er mogelijk niet is.
+**Uitgewerkt voorbeeld.** Je leest dat "reranking" (een extra sorteerstap na het zoeken) RAG beter maakt, en voegt het toe. De antwoorden voelen beter. Maar er is geen nulmeting en geen vaste vragenlijst. Je kunt niet laten zien dat het echt beter is. En je ziet ook niet dat het systeem nu misschien twee keer zo traag is, voor een verschil dat er mogelijk niet eens is.
 
 Met een evaluatieset had je binnen een paar minuten geweten: helpt het, hoeveel, en wat kost het?
 

@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** een zijpad bij les [02f](02f-httpx-van-dichtbij.md). Je hebt het niet nodig voor de volgende bouwstap; lees het wanneer je wilt. In 02f zag je de twee lagen van httpx: de Client boven, het transport onder. Deze les gaat over één keuze in de bovenste laag: maak je de Client zelf, of laat je httpx dat doen?
+**Waar we zijn:** een zijpad bij les [02f](02f-httpx-van-dichtbij.md). Je hebt het niet nodig voor de volgende bouwstap. Lees het wanneer je wilt. In 02f zag je de twee lagen van httpx: de Client boven, het transport onder. Deze les gaat over één keuze in de bovenste laag: maak je de Client zelf, of laat je httpx dat doen?
 
 ```
   ① jouw code
@@ -96,7 +96,7 @@ client.close()                            # en meteen weer weg
 return response
 ```
 
-In de echte broncode staat het met het woordje `with`. Dat zorgt dat het sluiten vanzelf gebeurt; dat komt later.
+In de echte broncode staat het met het woordje `with`. Dat zorgt dat het sluiten vanzelf gebeurt. Dat komt later.
 
 Bij A zit er dus óók een Client tussen. Je ziet hem alleen niet, je kunt hem niet instellen, en na één verzoek is hij weg.
 
@@ -147,7 +147,7 @@ Kijk ook naar `timeout=`. Bij `httpx.post` staat er 5.0, de standaard van httpx.
 
 ### Stap 5 — Hoeveel tijd het scheelt
 
-Elk verzoek is 50 keer gedaan; hieronder staat de **mediaan**, de middelste van de 50 tijden. Eén uitschieter telt dan niet mee.
+Elk verzoek is 50 keer gedaan. Hieronder staat de **mediaan**, de middelste van de 50 tijden. Eén uitschieter telt dan niet mee.
 
 ```
 == 4. tijd per verzoek, mediaan van 50 ==
@@ -159,7 +159,7 @@ Elk verzoek is 50 keer gedaan; hieronder staat de **mediaan**, de middelste van 
 
 Over zeven runs kwam `httpx.post` uit op 4,3 tot 5,6 ms en de eigen Client op 0,9 tot 1,1 ms. Twee dingen vallen op:
 - **Het verschil zit vooral in het maken van de Client, niet in de verbinding.** Bijna al die tijd gaat naar het inlezen van de lijst met vertrouwde certificaten voor https, ook al praten wij gewoon http. Dat zie je in de onderste twee regels: van de 3,38 ms voor een nieuwe Client gaat 3,32 ms naar de certificaten. Een verbinding openen naar je eigen computer kost bijna niets. Naar een server op een andere computer, zeker met https, kost een nieuwe verbinding meer. Dat heb ik niet gemeten.
-- **Tegenover een LLM is het weinig.** Het warme "hallo" uit les [02b](02b-streaming-en-timeouts.md), stap 5 duurde 0,04 s; daar is 4 ms een tiende van. Duurt een antwoord een seconde of langer, dan is 4 ms minder dan een half procent.
+- **Tegenover een LLM is het weinig.** Het warme "hallo" uit les [02b](02b-streaming-en-timeouts.md), stap 5 duurde 0,04 s. Daar is 4 ms een tiende van. Duurt een antwoord een seconde of langer, dan is 4 ms minder dan een half procent.
 
 ## 5. Knoppen en keuzes
 
@@ -177,13 +177,15 @@ Over zeven runs kwam `httpx.post` uit op 4,3 tot 5,6 ms en de eigen Client op 0,
 
 **Wanneer welke?** `httpx.post` voor één losse aanroep of een snelle proef in de terminal, zoals in [les 02a](02a-vraag-en-antwoord-over-http.md). Een eigen Client voor alles in `src/`: code die je wilt testen, en code die vaker met dezelfde server praat.
 
-**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50) en sluit hem aan het eind (het `finally`-blok, [deel B](code/llm_client-b.md)). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt; op dat punt doet `chat()` hetzelfde als `httpx.post`. Dat we toch een Client gebruiken, komt door twee andere rijen uit de tabel:
+**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50). Aan het eind sluit hij hem (het `finally`-blok, [deel B](code/llm_client-b.md)). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt. Op dat punt doet `chat()` hetzelfde als `httpx.post`.
+
+Dat we toch een Client gebruiken, komt door twee andere rijen uit de tabel:
 1. **het transport:** zonder Client geen nep-server, en dus geen test zoals in bouwstap 2a;
 2. **adres en wachttijd op één plek:** `base_url` en `timeout` staan in de Client, niet in elke aanroep.
 
 Hergebruik wordt pas interessant als één programma veel verzoeken achter elkaar stuurt. De meetlat van bouwstap 4 doet dat, en kan dan één Client meegeven via `client=`.
 
-Voor de tijdmeting van `chat()` maakt het weinig uit: de stopwatch start pas ná het maken van de Client (regel 51), dus de dure stap telt niet mee. In Project 3, met veel verzoeken tegelijk, kijken we er opnieuw naar.
+Voor de tijdmeting van `chat()` maakt het weinig uit. De stopwatch start pas ná het maken van de Client (regel 51), dus de dure stap telt niet mee. In Project 3, met veel verzoeken tegelijk, kijken we er opnieuw naar.
 
 ## 6. Waar het misgaat
 
@@ -200,9 +202,9 @@ Voor de tijdmeting van `chat()` maakt het weinig uit: de stopwatch start pas ná
 response = httpx.post(base_url + "/api/chat", json=payload, timeout=timeout)
 ```
 
-Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats ([les 02e, stap 2](02e-de-nep-server.md#stap-2--de-koppelplaats-waar-je-de-nep-ertussen-zet)): de Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid.
+Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats ([les 02e, stap 2](02e-de-nep-server.md#stap-2--de-koppelplaats-waar-je-de-nep-ertussen-zet)). De Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid.
 
-Om te testen moet je de code eerst ombouwen tot wat er nu staat: een Client die je van buiten kunt meegeven. Er bestaan trucs om `httpx.post` toch van buitenaf te vervangen (pytest heeft daar `monkeypatch` voor), maar dan verander je stilletjes een functie in een andere module. Een koppelplaats is eenvoudiger, en je ziet hem staan.
+Om te testen moet je de code eerst ombouwen tot wat er nu staat: een Client die je van buiten kunt meegeven. Er bestaan trucs om `httpx.post` toch van buitenaf te vervangen (pytest heeft daar `monkeypatch` voor). Maar dan verander je stilletjes een functie in een andere module. Een koppelplaats is eenvoudiger, en je ziet hem staan.
 
 ## 7. Zelf proberen
 
@@ -220,7 +222,7 @@ Verwacht: de vijf delen uit stap 1 tot en met 5, met dezelfde regels. De geheuge
 
 In [les 02f, sectie 8](02f-httpx-van-dichtbij.md#8-analogie) was de Client de VISA-sessie met het adres van het instrument. Die vergelijking werkt hier verder.
 
-In een meetprogramma open je een instrument één keer: je opent de VISA-sessie, en daarna stuur je zoveel `MEAS:VOLT:DC?` als je wilt over die ene sessie. Aan het eind sluit je hem. Je kunt ook voor elke meting een sessie openen en weer sluiten. Dat werkt, maar het kost elke keer tijd, en je moet elke keer het adres opnieuw opgeven.
+In een meetprogramma open je een instrument één keer. Je opent de VISA-sessie, en daarna stuur je zoveel `MEAS:VOLT:DC?` als je wilt over die ene sessie. Aan het eind sluit je hem. Je kunt ook voor elke meting een sessie openen en weer sluiten. Dat werkt, maar het kost elke keer tijd, en je moet elke keer het adres opnieuw opgeven.
 
 | Instrument via VISA | httpx |
 |---|---|
@@ -228,7 +230,7 @@ In een meetprogramma open je een instrument één keer: je opent de VISA-sessie,
 | sessie één keer openen, veel metingen, aan het eind sluiten | eigen Client, veel keer `http.post(...)`, dan `close()` |
 | een sessie die je vergeet te sluiten | een Client zonder `close()` |
 
-**Waar de vergelijking ophoudt:** een VISA-sessie kan toestand vasthouden. Het instrument blijft bijvoorbeeld in het bereik dat je instelde, of de sessie houdt een vergrendeling vast. Een HTTP-verbinding houdt geen toestand vast. Elk verzoek staat op zichzelf, en Ollama onthoudt niets tussen twee verzoeken (les [01b](01b-wat-het-model-ziet.md): geen geheugen tussen aanroepen), ook niet als de verbinding openblijft.
+**Waar de vergelijking ophoudt:** een VISA-sessie kan toestand vasthouden. Het instrument blijft bijvoorbeeld in het bereik dat je instelde, of de sessie houdt een vergrendeling vast. Een HTTP-verbinding houdt geen toestand vast. Elk verzoek staat op zichzelf. Ollama onthoudt niets tussen twee verzoeken (les [01b](01b-wat-het-model-ziet.md): geen geheugen tussen aanroepen), ook niet als de verbinding openblijft.
 
 ## 9. Samenvatting
 
@@ -244,4 +246,4 @@ In een meetprogramma open je een instrument één keer: je opent de VISA-sessie,
 
 ## 10. Wat we hiermee gaan bouwen
 
-Nu weet je waarom elke test in [bouwstap 2a](code/tests-llm_client-a.md) een eigen Client maakt: alleen een Client neemt een `MockTransport` aan. In bouwstap 2b krijgt elke test zo'n eigen Client met zijn eigen nep-server. In bouwstap 4 stuurt de meetlat vijf vragen achter elkaar; daar kun je één Client meegeven via `client=`, zodat de verbinding openblijft.
+Nu weet je waarom elke test in [bouwstap 2a](code/tests-llm_client-a.md) een eigen Client maakt: alleen een Client neemt een `MockTransport` aan. In bouwstap 2b krijgt elke test zo'n eigen Client met zijn eigen nep-server. In bouwstap 4 stuurt de meetlat vijf vragen achter elkaar. Daar kun je één Client meegeven via `client=`, zodat de verbinding openblijft.

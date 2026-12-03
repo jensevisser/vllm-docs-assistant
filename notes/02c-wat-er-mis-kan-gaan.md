@@ -12,9 +12,11 @@
                        deze les: wat er onderweg mis kan gaan
 ```
 
-**Wat je al weet:** hoe een verzoek en een antwoord eruitzien, met de statuscode ([`02a-vraag-en-antwoord-over-http.md`](02a-vraag-en-antwoord-over-http.md)), waarom we `"stream": false` sturen en wat een timeout en een koude start zijn ([`02b-streaming-en-timeouts.md`](02b-streaming-en-timeouts.md)).
+**Wat je al weet:**
+- hoe een verzoek en een antwoord eruitzien, met de statuscode: [les 02a](02a-vraag-en-antwoord-over-http.md);
+- waarom we `"stream": false` sturen, en wat een timeout en een koude start zijn: [les 02b](02b-streaming-en-timeouts.md).
 
-**Waarom dit nu:** de meetlat gaat straks tientallen vragen achter elkaar stellen. Gaat er bij vraag 17 iets mis, dan wil je in één oogopslag weten wát, en niet een halfuur in een foutmelding van zestig regels zoeken. Bovendien is deze les het testplan voor de eerstvolgende bouwstap.
+**Waarom dit nu:** de meetlat gaat straks tientallen vragen achter elkaar stellen. Gaat er bij vraag 17 iets mis, dan wil je in één oogopslag weten wát. Je wilt niet een halfuur zoeken in een foutmelding van zestig regels. Bovendien is deze les het testplan voor de eerstvolgende bouwstap.
 
 **Na deze les kun je:**
 - de vijf plekken noemen waar het mis kan gaan tussen `chat()` en Ollama;
@@ -48,7 +50,9 @@ Waarom is dat langer, en waarom is dat juist goed? En wat kan er nog meer misgaa
 
 ## 3. Het idee in het kort
 
-Tussen `chat()` en een bruikbaar antwoord zitten vijf schakels, en elke schakel kan op zijn eigen manier falen. `chat()` vangt elke fout op, en geeft in plaats daarvan één eigen soort fout, `LLMError`, met een melding die zegt wat er waarschijnlijk aan de hand is. De originele, technische fout gooit hij niet weg, maar bewaart hij als oorzaak. Je krijgt beide op je scherm, in deze volgorde: **bovenaan de technische oorzaak, onderaan de leesbare melding.** Een foutmelding lees je dus van onder naar boven; in stap 4 staat hoe.
+Tussen `chat()` en een bruikbaar antwoord zitten vijf schakels, en elke schakel kan op zijn eigen manier falen. `chat()` vangt elke fout op. In plaats daarvan geeft hij één eigen soort fout, `LLMError`, met een melding die zegt wat er waarschijnlijk aan de hand is.
+
+De originele, technische fout gooit hij niet weg, maar bewaart hij als oorzaak. Je krijgt beide op je scherm, in deze volgorde: **bovenaan de technische oorzaak, onderaan de leesbare melding.** Een foutmelding lees je dus van onder naar boven. In stap 4 staat hoe.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -76,7 +80,7 @@ Die volgorde is niet toevallig. Elke schakel kan pas als de vorige gelukt is: zo
 
 Let op schakel 3: httpx vindt een `404` uit zichzelf géén fout. Er kwam immers netjes een antwoord terug. Pas als je httpx expliciet vraagt de statuscode te controleren, maakt het er een fout van. `chat()` doet dat met `response.raise_for_status()`: "is de statuscode geen 2xx, maak er dan een fout van".
 
-Zonder die regel zou een `404` pas bij schakel 5 opvallen, als `message` ontbreekt, en dan wijst de melding naar de verkeerde schakel.
+Zonder die regel zou een `404` pas bij schakel 5 opvallen, als `message` ontbreekt. Dan wijst de melding naar de verkeerde schakel.
 
 ### Stap 3 — Eén eigen soort fout: `LLMError`
 
@@ -92,11 +96,11 @@ Echte meldingen van `chat()`:
 | 4 JSON | `Antwoord is geen geldige JSON (stream per ongeluk aan?)` |
 | 5 inhoud | `Onverwacht antwoord, geen message.content: {...}` |
 
-De meldingen voor schakel 1, 2 en 3 zijn echt gemeten. Die voor 4 en 5 zijn de teksten uit de code: met de echte Ollama krijg je die fouten bijna niet voor elkaar, omdat `chat()` zelf `"stream": false` meestuurt en Ollama altijd een `message` teruggeeft. Juist daarom gaan we ze straks nabootsen in tests.
+De meldingen voor schakel 1, 2 en 3 zijn echt gemeten. Die voor 4 en 5 zijn de teksten uit de code. Met de echte Ollama krijg je die fouten bijna niet voor elkaar: `chat()` stuurt zelf `"stream": false` mee, en Ollama geeft altijd een `message` terug. Juist daarom gaan we ze straks nabootsen in tests.
 
 **Waarom één eigen soort, en niet gewoon de fouten van httpx doorlaten?** Om twee redenen:
 1. **Leesbaarheid.** "Geen verbinding met Ollama; draait de server?" zegt wat je moet controleren. "Errno 111" niet.
-2. **Eén plek om op te vangen.** De meetlat hoeft straks maar één soort fout te kennen. Gaat er bij vraag 17 iets mis, dan vangt hij een `LLMError`, noteert hij de melding in de resultaten en gaat hij door met vraag 18. Zonder eigen soort zou de meetlat vijf verschillende httpx-fouten moeten kennen, en bij het overstappen naar de OpenAI-route (les 05) misschien weer andere.
+2. **Eén plek om op te vangen.** De meetlat hoeft straks maar één soort fout te kennen. Gaat er bij vraag 17 iets mis, dan vangt hij een `LLMError`. Hij noteert de melding in de resultaten, en gaat door met vraag 18. Zonder eigen soort zou de meetlat vijf verschillende httpx-fouten moeten kennen. En bij het overstappen naar de OpenAI-route (les 05) misschien weer andere.
 
 ### Stap 4 — De oorzaak bewaren, en een foutmelding van onderen lezen
 
@@ -129,13 +133,13 @@ Zo lees je zo'n melding:
 2. **Heb je meer nodig, ga dan een laag omhoog.** Daar staat de technische oorzaak, hier `httpx.ConnectError`.
 3. **Pas als je echt diep moet zoeken,** bijvoorbeeld bij een fout in httpx zelf, lees je de regels met bestandsnamen en regelnummers erboven.
 
-Bewaren kost dus wat extra regels, maar je verliest niets: **onderaan** staat het antwoord voor de gebruiker, **erboven** het bewijs voor wie wil debuggen. Python zet het zo omdat de oudste fout als eerste gebeurde; hij vertelt het verhaal op volgorde van de tijd, niet op volgorde van belang.
+Bewaren kost dus wat extra regels, maar je verliest niets: **onderaan** staat het antwoord voor de gebruiker, **erboven** het bewijs voor wie wil debuggen. Python zet het zo omdat de oudste fout als eerste gebeurde. Hij vertelt het verhaal op volgorde van de tijd, niet op volgorde van belang.
 
 ### Stap 5 — Luid falen, nooit stil
 
 Er is ook een verkeerde manier om fouten op te vangen: ze **inslikken**. Bijvoorbeeld: "als er een fout is, doe dan niets en ga door". Het script crasht niet meer, en dat voelt als een oplossing.
 
-Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, en de meetlat telt dat misschien als "model wist het niet", terwijl Ollama even niet bereikbaar was. Je meetresultaat klopt dan niet, en je weet het niet eens.
+Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord. De meetlat telt dat misschien als "model wist het niet", terwijl Ollama even niet bereikbaar was. Je meetresultaat klopt dan niet, en je weet het niet eens.
 
 `chat()` doet daarom het omgekeerde: elke fout komt **luid** naar boven, als `LLMError` met een duidelijke melding. Wat ermee moet gebeuren (stoppen, of noteren en doorgaan), beslist de code die `chat()` aanroept, zoals straks de meetlat. Maar nooit stilletjes.
 
@@ -160,11 +164,11 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord, 
 
 Bij het beoordelen schrijf je "fout: model gaf geen antwoord" en tel je het mee in de nulmeting. Die is nu te slecht, door een netwerkhapering die niets met het model te maken heeft. En niemand ziet het, want er was geen foutmelding.
 
-Met `LLMError` had in de resultaten gestaan: *"Geen verbinding met Ollama; draait de server?"*, en had je vraag 3 opnieuw gedraaid in plaats van hem fout te rekenen.
+Met `LLMError` had in de resultaten gestaan: *"Geen verbinding met Ollama; draait de server?"* Dan had je vraag 3 opnieuw gedraaid, in plaats van hem fout te rekenen.
 
 ## 7. Analogie
 
-**De foutketen lijkt op storingzoeken in een meetopstelling.** Bron, kabel, connector, instrument, uitlezing: geeft het display niets, dan loop je de keten af, en elke schakel kan pas werken als de vorige werkt. `chat()` doet dat zoeken voor je en meldt bij welke schakel het stokte.
+**De foutketen lijkt op storingzoeken in een meetopstelling.** Bron, kabel, connector, instrument, uitlezing. Geeft het display niets, dan loop je de keten af, en elke schakel kan pas werken als de vorige werkt. `chat()` doet dat zoeken voor je, en meldt bij welke schakel het stokte.
 
 **Het eigen fouttype lijkt op een foutcode op het display van een instrument**, zoals `OVLD` of `Err 21: reference unstable`. Die zegt de gebruiker wat er aan de hand is, zonder de interne schakeling te tonen. De oorzaak bewaren lijkt op de servicehandleiding: daarin vindt de technicus welke component erachter zit.
 
@@ -188,8 +192,8 @@ Met `LLMError` had in de resultaten gestaan: *"Geen verbinding met Ollama; draai
 
 ## 9. Wat we hiermee gaan bouwen
 
-De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **nep-server**: een stukje code dat zich voordoet als Ollama, maar precies het antwoord geeft dat wij willen, ook een kapot antwoord.
+De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **nep-server**. Dat is een stukje code dat zich voordoet als Ollama, maar precies het antwoord geeft dat wij willen, ook een kapot antwoord.
 
-Zo bootsen we alle vijf schakels na, ook schakel 4 en 5 die de echte Ollama bijna nooit laat zien, en controleren we dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait.
+Zo bootsen we alle vijf schakels na, ook schakel 4 en 5, die de echte Ollama bijna nooit laat zien. En we controleren dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait.
 
-Eerst gaan we terug naar bouwstap 1: jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, [deel A](code/llm_client-a.md) tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.
+Eerst gaan we terug naar bouwstap 1. Jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, [deel A](code/llm_client-a.md) tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.

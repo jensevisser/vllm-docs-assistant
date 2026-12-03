@@ -13,9 +13,11 @@
                        en hoe lang we erop wachten
 ```
 
-**Wat je al weet:** een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body een dict ([`02a-vraag-en-antwoord-over-http.md`](02a-vraag-en-antwoord-over-http.md)). Het model maakt zijn antwoord token voor token ([`01a-tokens-en-genereren.md`](01a-tokens-en-genereren.md)).
+**Wat je al weet:**
+- een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body een dict: [les 02a](02a-vraag-en-antwoord-over-http.md);
+- het model maakt zijn antwoord token voor token: [les 01a](01a-tokens-en-genereren.md).
 
-**Waarom dit nu:** in het `curl`-commando van [les 02a](02a-vraag-en-antwoord-over-http.md) stond `"stream": false`, en die regel hebben we toen genegeerd. Laat je hem weg, dan breekt `response.json()`. En de meetlat moet weten hoe lang hij op een antwoord mag wachten, anders hangt hij of geeft hij vals alarm.
+**Waarom dit nu:** in het `curl`-commando van [les 02a](02a-vraag-en-antwoord-over-http.md) stond `"stream": false`, en die regel hebben we toen genegeerd. Laat je hem weg, dan breekt `response.json()`. En de meetlat moet weten hoe lang hij op een antwoord mag wachten. Anders hangt hij, of geeft hij vals alarm.
 
 **Na deze les kun je:**
 - uitleggen wat streaming is en waarom `response.json()` erop vastloopt;
@@ -44,7 +46,9 @@ Wat is "Extra data"? En waarom is dezelfde vraag het ene moment te traag voor 1 
 
 ## 3. Het idee in het kort
 
-Ollama kan een antwoord op twee manieren terugsturen: in één keer als het helemaal klaar is, of in stukjes terwijl het gemaakt wordt. Dat tweede heet **streaming**, en dan is het antwoord geen enkel JSON-object meer maar een reeks. Daarom kiezen we voor de meetlat "in één keer". Daarnaast wacht de client nooit eindeloos, maar hooguit een ingestelde tijd, de **timeout**. Die tijd moet ruim genoeg zijn voor de **koude start**: de eerste vraag na een pauze, waarbij het model eerst in het videogeheugen geladen moet worden.
+Ollama kan een antwoord op twee manieren terugsturen: in één keer als het helemaal klaar is, of in stukjes terwijl het gemaakt wordt. Dat tweede heet **streaming**. Dan is het antwoord geen enkel JSON-object meer, maar een reeks. Daarom kiezen we voor de meetlat "in één keer".
+
+Daarnaast wacht de client nooit eindeloos, maar hooguit een ingestelde tijd: de **timeout**. Die tijd moet ruim genoeg zijn voor de **koude start**. Dat is de eerste vraag na een pauze, waarbij het model eerst in het videogeheugen geladen moet worden.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -78,7 +82,7 @@ Zo'n tekst met één JSON-object per regel heeft een eigen naam: **NDJSON** (*ne
 
 Hetzelfde formaat kom je ook tegen als **JSON Lines**, met de bestandsextensie **`.jsonl`**. NDJSON is de gangbare naam bij datastromen (Ollama stuurt de header `Content-Type: application/x-ndjson`), `.jsonl` bij bestanden.
 
-Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de rest te herschrijven, en bij een crash is hooguit de laatste regel half. Elke regel moet wel op zichzelf compleet zijn, dus een object mag niet over meerdere regels verdeeld staan. Onze evaluatiesets worden `.jsonl`-bestanden.
+Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de rest te herschrijven. En bij een crash is hooguit de laatste regel half. Elke regel moet wel op zichzelf compleet zijn, dus een object mag niet over meerdere regels verdeeld staan. Onze evaluatiesets worden `.jsonl`-bestanden.
 
 ### Stap 3 — Waarom `response.json()` erop vastloopt
 
@@ -88,7 +92,7 @@ Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de r
 Extra data: line 2 column 1 (char 128)
 ```
 
-In gewone taal: "op regel 2, positie 1 staat extra tekst die er niet hoort". Het eerste object was precies 128 tekens lang; daarna begon regel 2.
+In gewone taal: "op regel 2, positie 1 staat extra tekst die er niet hoort". Het eerste object was precies 128 tekens lang. Daarna begon regel 2.
 
 Let op: de statuscode was gewoon `200`. Het verzoek ging goed, Ollama deed wat het moest doen. Het probleem zit alleen in hoe wij de body lezen.
 
@@ -124,11 +128,11 @@ Echte metingen:
 
 Twee dingen vallen op:
 - **Het laden kost bijna alle tijd.** Het antwoord zelf is in een paar honderdsten van een seconde klaar.
-- **De laadtijd varieert:** 3,75 s tegenover 2,55 s. Een waarschijnlijke verklaring (niet gemeten): op 14 oktober kwam het model echt van de schijf, op 19 oktober stond het bestand nog in het werkgeheugen (RAM) van Linux, die recent gebruikte bestanden bewaart. Laden uit RAM is sneller dan van de schijf.
+- **De laadtijd varieert:** 3,75 s tegenover 2,55 s. Een waarschijnlijke verklaring (niet gemeten): op 14 oktober kwam het model echt van de schijf. Op 19 oktober stond het bestand nog in het werkgeheugen (RAM), want Linux bewaart recent gebruikte bestanden daar. Laden uit RAM is sneller dan van de schijf.
 
 **Wanneer is het model koud?** Ollama haalt een model zelf weer uit het videogeheugen als het een tijdje niet gebruikt wordt, standaard na 5 minuten.
 
-Dat was te zien bij onze eerste aanroep op 14 oktober: `ollama ps` meldde toen *UNTIL 4 minutes from now*, de resterende tijd tot het model weer wordt weggehaald. Na een koffiepauze is je eerste vraag dus weer een koude start.
+Dat was te zien bij onze eerste aanroep op 14 oktober. `ollama ps` meldde toen *UNTIL 4 minutes from now*: de resterende tijd tot het model weer wordt weggehaald. Na een koffiepauze is je eerste vraag dus weer een koude start.
 
 ### Stap 6 — Een timeout kiezen
 
@@ -149,7 +153,7 @@ Nu kun je een redelijke timeout uitrekenen. Hij moet ruim genoeg zijn voor het s
 
   Wij: 120 s.
 - **`keep_alive`**: een Ollama-instelling die bepaalt hoe lang een model na gebruik geladen blijft (standaard 5 minuten). Langer voorkomt koude starten, maar houdt videogeheugen bezet dat een ander programma misschien nodig heeft. Dat wordt belangrijk in Sprint 2, als vLLM en Ollama hetzelfde videogeheugen delen.
-- **De koude start bij het meten.** Meet je snelheid, dan moet je weten of een aanroep koud of warm was, anders vergelijk je appels met peren. Daarom slaat de meetlat `load_duration` op. Een gangbare aanpak is één "opwarm"-aanroep vóór de eigenlijke meting; die keuze maken we in les 04.
+- **De koude start bij het meten.** Meet je snelheid, dan moet je weten of een aanroep koud of warm was. Anders vergelijk je appels met peren. Daarom slaat de meetlat `load_duration` op. Een gangbare aanpak is één "opwarm"-aanroep vóór de eigenlijke meting. Die keuze maken we in les 04.
 
 ## 6. Waar het misgaat
 
@@ -160,7 +164,7 @@ Nu kun je een redelijke timeout uitrekenen. Hij moet ruim genoeg zijn voor het s
 | Script hangt minutenlang zonder melding | geen timeout gezet in een library die standaard eeuwig wacht (zoals `requests`), of een veel te lange timeout |
 | Eerste meting van een reeks veel trager dan de rest | koude start; zichtbaar aan `load_duration` |
 
-**Uitgewerkt voorbeeld.** Je draait de meetlat 's ochtends, met de standaard-timeout van httpx (5 s) omdat je vergat er zelf een te zetten. De eerste vraag is een koude start van ongeveer 3 s, plus een antwoord van 300 tokens (bijna 3 s): totaal zo'n 6 s. `ReadTimeout`.
+**Uitgewerkt voorbeeld.** Je draait de meetlat 's ochtends, met de standaard-timeout van httpx (5 s), omdat je vergat er zelf een te zetten. De eerste vraag is een koude start van ongeveer 3 s, plus een antwoord van 300 tokens (bijna 3 s): totaal zo'n 6 s. `ReadTimeout`.
 
 Je denkt: "Ollama is kapot." Je draait het script meteen opnieuw, en nu werkt alles: het model was intussen geladen. Het probleem lijkt "vanzelf opgelost", maar komt morgenochtend terug.
 
@@ -181,7 +185,7 @@ De echte oorzaak, een te korte timeout, zie je alleen als je weet dat de eerste 
 
 ## 8. Samenvatting
 
-**Kern:** zonder `"stream": false` stuurt Ollama elk token als een losse regel JSON (NDJSON), en `response.json()` kan dat niet lezen. Met `false` krijg je één compleet object, wat de meetlat nodig heeft. De client wacht hooguit de timeout; die moet ruim genoeg zijn voor een koude start, waarbij het model eerst in het videogeheugen wordt geladen (gemeten: 2,5 tot 3,8 s). Na 5 minuten niets doen is het model weer koud.
+**Kern:** zonder `"stream": false` stuurt Ollama elk token als een losse regel JSON (NDJSON), en `response.json()` kan dat niet lezen. Met `false` krijg je één compleet object, wat de meetlat nodig heeft. De client wacht hooguit de timeout. Die moet ruim genoeg zijn voor een koude start, waarbij het model eerst in het videogeheugen wordt geladen (gemeten: 2,5 tot 3,8 s). Na 5 minuten niets doen is het model weer koud.
 
 **Begrippen:**
 - **Streaming**: het antwoord token voor token doorsturen terwijl het gemaakt wordt.

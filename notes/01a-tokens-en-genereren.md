@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** op de kaart van [les 00](00-het-grote-plaatje.md) (`00-het-grote-plaatje.md`) zitten we helemaal rechts, bij het model zelf.
+**Waar we zijn:** op de kaart van [les 00](00-het-grote-plaatje.md) zitten we helemaal rechts, bij het model zelf.
 
 ```
   5 vragen ──▶ meetlat ──▶ chat() ──▶ Ollama ──▶ [ MODEL ]  ◀── deze les
@@ -12,7 +12,7 @@
 
 **Wat je al weet:** een LLM zet tekst plausibel voort, zoekt niets op, en zijn kennis stopt op een datum ([les 00](00-het-grote-plaatje.md)).
 
-**Waarom dit nu:** alles wat we straks meten (hoeveel tokens erin en eruit, hoe lang een antwoord duurt, waarom een antwoord wordt afgekapt) volgt uit hoe het model een antwoord maakt. Zonder dat beeld zijn de getallen in de meetlat alleen maar getallen.
+**Waarom dit nu:** alles wat we straks meten, volgt uit hoe het model een antwoord maakt: hoeveel tokens erin en eruit gaan, hoe lang een antwoord duurt, en waarom een antwoord wordt afgekapt. Zonder dat beeld zijn de getallen in de meetlat alleen maar getallen.
 
 **Na deze les kun je:**
 - uitleggen wat een token is, en waarom een woord soms uit meerdere tokens bestaat;
@@ -36,11 +36,13 @@ Hier zitten twee raadsels in:
 1. De vraag heeft 7 woorden. Waar komen 24 "tokens" vandaan, en wat is een token eigenlijk?
 2. De vraag (24 tokens) was in 0,055 s verwerkt. Het antwoord (52 tokens) kostte 0,50 s: per token ongeveer vier keer zo lang. Waarom is uitvoer zoveel trager dan invoer?
 
-Na deze les kun je beide verklaren. Het eerste raadsel lossen we voor een deel op; de rest van de 24 komt in [les 01b](01b-wat-het-model-ziet.md).
+Na deze les kun je beide verklaren. Het eerste raadsel lossen we voor een deel op. De rest van de 24 komt in [les 01b](01b-wat-het-model-ziet.md).
 
 ## 3. Het idee in het kort
 
-Een model werkt niet met letters of woorden, maar met **tokens**: genummerde stukjes tekst. Bij elke stap kijkt het naar alle tokens tot nu toe en berekent het voor elk mogelijk volgend token hoe waarschijnlijk dat is. Daaruit wordt er één gekozen, dat token wordt achter de tekst geplakt, en dan begint dezelfde stap opnieuw. Zo groeit het antwoord, één token per stap, tot het model aangeeft dat het klaar is.
+Een model werkt niet met letters of woorden, maar met **tokens**: genummerde stukjes tekst. Bij elke stap kijkt het naar alle tokens tot nu toe. Het berekent voor elk mogelijk volgend token hoe waarschijnlijk dat is.
+
+Daaruit wordt er één gekozen. Dat token wordt achter de tekst geplakt, en dan begint dezelfde stap opnieuw. Zo groeit het antwoord, één token per stap, tot het model aangeeft dat het klaar is.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -59,15 +61,15 @@ Zo'n stukje heet een **token**.
 
 **Een echte meting.** We vroegen het model om alleen "hallo" te zeggen, en lieten het antwoord binnenkomen terwijl het gemaakt werd. Het kwam in twee delen binnen: eerst `hal`, dan `lo`. "Hallo" is voor dit model dus twee tokens.
 
-Waarom stukjes en geen hele woorden? Met een vaste lijst stukjes kun je élk woord bouwen, ook een woord dat het model nooit eerder zag, zoals een nieuwe optienaam uit de vLLM-documentatie. Een lijst met alleen hele woorden zou altijd woorden missen.
+Waarom stukjes en geen hele woorden? Met een vaste lijst stukjes kun je élk woord bouwen. Ook een woord dat het model nooit eerder zag, zoals een nieuwe optienaam uit de vLLM-documentatie. Een lijst met alleen hele woorden zou altijd woorden missen.
 
 **Vuistregel:** in Engelse tekst is een token gemiddeld ongeveer 4 letters, of driekwart woord. Nederlands en programmacode kosten doorgaans meer tokens per woord, omdat het model minder Nederlandse en minder "codewoorden" als geheel kent. Dat is een vuistregel, geen meting. Echt tellen doet Ollama voor ons: het vertelt bij elke aanroep hoeveel tokens erin en eruit gingen.
 
 ### Stap 2 — Het model berekent kansen voor het volgende token
 
-Nu staat de vraag als een rij tokens klaar. Het model is in wezen één grote berekening: miljarden vaste getallen die tijdens de training zijn afgesteld. Bij ons model zijn het er 9 miljard; daar staat de "9b" in `qwen3.5:9b` voor.
+Nu staat de vraag als een rij tokens klaar. Het model is in wezen één grote berekening: miljarden vaste getallen die tijdens de training zijn afgesteld. Bij ons model zijn het er 9 miljard. Daar staat de "9b" in `qwen3.5:9b` voor.
 
-Die berekening krijgt de hele rij tokens als invoer, en geeft als uitvoer **voor elk token uit de lijst een kans**: hoe waarschijnlijk is het dat dít token nu volgt? Alle kansen samen tellen op tot 1, dus 100%.
+Die berekening krijgt de hele rij tokens als invoer. Als uitvoer geeft ze **voor elk token uit de lijst een kans**: hoe waarschijnlijk is het dat dít token nu volgt? Alle kansen samen tellen op tot 1, dus 100%.
 
 Een voorbeeld. Stel, het antwoord is tot nu toe *"vLLM is een open-source"*. De kansen voor het volgende token kunnen er zo uitzien (getallen verzonnen ter illustratie):
 
@@ -83,7 +85,7 @@ Zo'n lijst van mogelijkheden met hun kansen heet een **kansverdeling**. Het mode
 
 ### Stap 3 — Eén token kiezen
 
-Uit die kansverdeling wordt één token gekozen. Dat hoeft niet altijd het meest waarschijnlijke te zijn; er zit een gecontroleerde portie toeval in. In ons echte antwoord werd het `systeem`.
+Uit die kansverdeling wordt één token gekozen. Dat hoeft niet altijd het meest waarschijnlijke te zijn. Er zit een gecontroleerde portie toeval in. In ons echte antwoord werd het `systeem`.
 
 Hoe dat kiezen precies gaat, en met welke knoppen je het toeval regelt, is les 03. Voor nu is genoeg: uit de verdeling komt één token.
 
@@ -124,7 +126,7 @@ Wat dit in de praktijk betekent:
 Twee knoppen hangen direct aan deze les:
 
 - **Maximaal aantal tokens in het antwoord** (bij Ollama heet die `num_predict`). Een limiet beschermt tegen eindeloze antwoorden en lange wachttijden. Te krap gezet krijg je afgekapte antwoorden. In de praktijk kies je een ruime limiet en controleer je `done_reason`: staat daar `length`, dan weet je dat het antwoord niet af is.
-- **Modelgrootte** (`qwen3.5:4b` of `qwen3.5:9b`). Minder vaste getallen betekent een kleinere berekening per rondje, dus sneller en minder geheugen. Meestal weet een groter model meer en formuleert het beter. Voor de meetlat gebruiken we 9b; voor snel uitproberen mag 4b.
+- **Modelgrootte** (`qwen3.5:4b` of `qwen3.5:9b`). Minder vaste getallen betekent een kleinere berekening per rondje, dus sneller en minder geheugen. Meestal weet een groter model meer en formuleert het beter. Voor de meetlat gebruiken we 9b. Voor snel uitproberen mag 4b.
 
 ## 6. Waar het misgaat
 
@@ -135,9 +137,9 @@ Twee knoppen hangen direct aan deze les:
 | Lange wachttijd bij een korte vraag | het antwoord is lang: elk token is een rondje |
 | Dezelfde vraag geeft niet steeds hetzelfde antwoord | bij het kiezen zit toeval (les 03) |
 
-**Uitgewerkt voorbeeld.** Je zet de limiet op 30 tokens om de meetlat snel te maken, en vraagt: *"Welke opties heeft vLLM om het geheugengebruik te beperken? Noem ze allemaal."* Het antwoord begint keurig met twee opties en stopt dan halverwege een woord. Wie alleen naar de tekst kijkt, denkt misschien dat het model maar twee opties kent.
+**Uitgewerkt voorbeeld.** Je zet de limiet op 30 tokens, om de meetlat snel te maken. Dan vraag je: *"Welke opties heeft vLLM om het geheugengebruik te beperken? Noem ze allemaal."* Het antwoord begint keurig met twee opties en stopt dan halverwege een woord. Wie alleen naar de tekst kijkt, denkt misschien dat het model maar twee opties kent.
 
-Maar in de meetgegevens staat `done_reason: "length"`. Het model was nog niet klaar; de limiet greep in. In je evaluatie zou je dit antwoord onterecht als "onvolledig, model weet het niet" beoordelen. Daarom slaat de meetlat `done_reason` bij elk antwoord op.
+Maar in de meetgegevens staat `done_reason: "length"`. Het model was nog niet klaar. De limiet greep in. In je evaluatie zou je dit antwoord onterecht als "onvolledig, model weet het niet" beoordelen. Daarom slaat de meetlat `done_reason` bij elk antwoord op.
 
 ## 7. Analogie
 
@@ -146,7 +148,7 @@ Maar in de meetgegevens staat `done_reason: "length"`. Het model was nog niet kl
 Net zo kost een antwoord met meer tokens meer rondjes.
 
 **Waar de vergelijking ophoudt:**
-- Een SAR-ADC zoekt één juiste waarde, en elke stap brengt hem dichter bij die waarde. Een taalmodel heeft geen "juiste waarde" om naartoe te werken. Elke stap kiest een waarschijnlijk vervolg, en als een vroege keuze verkeerd was, bouwt het model daar vrolijk op verder.
+- Een SAR-ADC zoekt één juiste waarde, en elke stap brengt hem dichter bij die waarde. Een taalmodel heeft geen "juiste waarde" om naartoe te werken. Elke stap kiest een waarschijnlijk vervolg. Was een vroege keuze verkeerd, dan bouwt het model daar vrolijk op verder.
 - Een ADC is deterministisch: dezelfde ingangsspanning geeft dezelfde code. Een taalmodel kiest met een portie toeval, tenzij je dat uitzet (les 03).
 
 ## 8. Samenvatting
@@ -167,4 +169,4 @@ Net zo kost een antwoord met meer tokens meer rondjes.
 
 Dit verklaart drie velden die de meetlat straks bij elk antwoord opslaat: het aantal tokens erin, het aantal tokens eruit, en `done_reason`. Daarmee zie je achteraf of een slecht antwoord echt slecht was of gewoon afgekapt.
 
-In [les 01b](01b-wat-het-model-ziet.md) kijken we naar wat het model ziet en wat niet: waar de rest van die 24 tokens vandaan komt, waarom het model niets onthoudt tussen twee vragen, en hoeveel tekst er maximaal in past.
+In [les 01b](01b-wat-het-model-ziet.md) kijken we naar wat het model ziet en wat niet. Waar komt de rest van die 24 tokens vandaan? Waarom onthoudt het model niets tussen twee vragen? En hoeveel tekst past er maximaal in?

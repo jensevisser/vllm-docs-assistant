@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** dit is een overzichtsles. Er komt weinig nieuws in; hij legt de stukjes httpx die je al kent op één kaart.
+**Waar we zijn:** dit is een overzichtsles. Er komt weinig nieuws in. Hij legt de stukjes httpx die je al kent op één kaart.
 
 ```
   chat()  ══▶  httpx  ══▶  Ollama
@@ -26,7 +26,7 @@
 
 Elk stukje klopte op zijn eigen plek, maar je hebt nooit gezien hoe ze aan elkaar vastzitten. Dat is wat deze les doet.
 
-**Waarom deze les nu:** [les 02e](02e-de-nep-server.md) liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet, en schrijf je zelf een spion.
+**Waarom deze les nu:** [les 02e](02e-de-nep-server.md) liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet. Daar schrijf je ook zelf een spion.
 
 In bouwstap 2b gebruiken we de kaart opnieuw, om voor elke fout te weten waar hij ontstaat.
 
@@ -36,9 +36,9 @@ In bouwstap 2b gebruiken we de kaart opnieuw, om voor elke fout te weten waar hi
 - bij elke fout zeggen in welk station hij ontstaat;
 - een verzoek bekijken voordat het verstuurd wordt, en zeggen wat erin zit.
 
-**Nieuwe begrippen (2):** het verzoek als object (`httpx.Request`) · de twee lagen van httpx (de Client boven, het transport onder). Al het andere ken je; het krijgt hier alleen een vaste plek.
+**Nieuwe begrippen (2):** het verzoek als object (`httpx.Request`) · de twee lagen van httpx (de Client boven, het transport onder). Al het andere ken je. Het krijgt hier alleen een vaste plek.
 
-Een zijpad, les [02g](02g-httpx-post-of-eigen-client.md), gaat over één keuze in de bovenste laag: `httpx.post` of een eigen Client. Dat is niet nodig voor de volgende stap; lees het wanneer je wilt.
+Een zijpad, les [02g](02g-httpx-post-of-eigen-client.md), gaat over één keuze in de bovenste laag: `httpx.post` of een eigen Client. Dat is niet nodig voor de volgende stap. Lees het wanneer je wilt.
 
 ## 2. Het probleem
 
@@ -48,7 +48,11 @@ Zonder kaart lijkt dat een losse woordenlijst. Je hebt de kaart nodig zodra je e
 
 ## 3. Het idee in het kort
 
-httpx doet twee dingen: **vertalen** en **bezorgen**. Het maakt van jouw Python-dict een HTTP-verzoek, laat dat wegbrengen, en geeft het antwoord terug als een Python-object. Daarbinnen zitten twee lagen. De bovenste laag, de **Client**, maakt het verzoek, onthoudt het adres en de wachttijd, en geeft je het antwoord. De onderste laag, het **transport**, brengt het verzoek echt weg en haalt het antwoord op. Onderweg bestaan er twee objecten: een `httpx.Request` op de heenweg en een `httpx.Response` op de terugweg. In een test vervang je alleen het transport; alles erboven blijft precies hetzelfde.
+httpx doet twee dingen: **vertalen** en **bezorgen**. Het maakt van jouw Python-dict een HTTP-verzoek, laat dat wegbrengen, en geeft het antwoord terug als een Python-object.
+
+Daarbinnen zitten twee lagen. De bovenste laag, de **Client**, maakt het verzoek, onthoudt het adres en de wachttijd, en geeft je het antwoord. De onderste laag, het **transport**, brengt het verzoek echt weg en haalt het antwoord op.
+
+Onderweg bestaan er twee objecten: een `httpx.Request` op de heenweg en een `httpx.Response` op de terugweg. In een test vervang je alleen het transport. Alles erboven blijft precies hetzelfde.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -143,7 +147,9 @@ Per onderdeel: wie het invult, en of het meegaat naar Ollama.
 | `.content` | jij: `json=payload`, omgezet naar bytes | ja |
 | `.extensions` | de Client, uit jouw `timeout=` | **nee**: een briefje voor het transport |
 
-Dat `http://` en de timeout echt niet meegaan, heb ik gecontroleerd door op te vangen wat er over de lijn gaat. Wat elke header betekent, de vier delen van de timeout, en hoe een verzoek er op de lijn uitziet, staat op het [httpx-spiekbriefje](naslag/httpx-spiekbriefje.md#heen-httpxrequest). Dat hoef je niet uit je hoofd te kennen; je zoekt het op als je het nodig hebt.
+Dat `http://` en de timeout echt niet meegaan, heb ik gecontroleerd door op te vangen wat er over de lijn gaat.
+
+De details staan op het [httpx-spiekbriefje](naslag/httpx-spiekbriefje.md#heen-httpxrequest): wat elke header betekent, de vier delen van de timeout, en hoe een verzoek er op de lijn uitziet. Dat hoef je niet uit je hoofd te kennen. Je zoekt het op als je het nodig hebt.
 
 **Voor je spion-test** tellen drie onderdelen: `.method`, `.url.path` en `json.loads(.content)`. De headers zet httpx zelf. Zou iemand per ongeluk `data=` gebruiken, dan faalt `json.loads` al.
 
@@ -185,7 +191,7 @@ json()      : {'message': {'role': 'assistant', 'content': 'hallo'}, 'done': Tru
 
 Dat is de tabel uit [les 02a, stap 4](02a-vraag-en-antwoord-over-http.md#stap-4--json-de-taal-van-de-inhoud). Op station ⑤ doet jouw code daar twee dingen mee, en die moet je allebei **zelf** vragen:
 
-1. **`raise_for_status()`**: controleer de statuscode. httpx vindt een `404` uit zichzelf géén fout ([les 02c](02c-wat-er-mis-kan-gaan.md)); er kwam immers netjes een antwoord. Pas als je dit aanroept, wordt een statuscode die geen 2xx is een `HTTPStatusError`.
+1. **`raise_for_status()`**: controleer de statuscode. httpx vindt een `404` uit zichzelf géén fout ([les 02c](02c-wat-er-mis-kan-gaan.md)). Er kwam immers netjes een antwoord. Pas als je dit aanroept, wordt een statuscode die geen 2xx is een `HTTPStatusError`.
 2. **`.json()`**: maak van de body-tekst weer een dict. Is de body geen geldige JSON, dan gaat het hier mis.
 
 Het eerste zie je zo (echt gedraaid, met de echte 404-tekst van Ollama uit [les 02c](02c-wat-er-mis-kan-gaan.md)):
@@ -222,10 +228,10 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 ## 5. Knoppen en keuzes
 
 - **Een Client of `httpx.post`?** Wij gebruiken een Client: alleen daaraan kun je een transport meegeven, en adres en wachttijd staan op één plek. De hele afweging, met metingen, staat in het zijpad [02g](02g-httpx-post-of-eigen-client.md).
-- **`base_url`**: het adres dat de Client vóór elk pad plakt. Echt: `http://localhost:11434`. In een test: een verzonnen naam zoals `http://nep-ollama`; die wordt nooit opgezocht, maar moet er wel staan.
+- **`base_url`**: het adres dat de Client vóór elk pad plakt. Echt: `http://localhost:11434`. In een test: een verzonnen naam zoals `http://nep-ollama`. Die wordt nooit opgezocht, maar moet er wel staan.
 - **`timeout`**: standaard 5 seconden (gecontroleerd: `Timeout(timeout=5.0)`). Wij zetten 120 s, vanwege de koude start ([les 02b](02b-streaming-en-timeouts.md)).
 - **`json=` of `data=`**: `json=` maakt JSON en zet de juiste header. `data=` doet iets anders, zie sectie 6.
-- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte ([deel B](code/llm_client-b.md), het `finally`-blok); in een test sluit de test hem zelf.
+- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte ([deel B](code/llm_client-b.md), het `finally`-blok). In een test sluit de test hem zelf.
 
 ## 6. Waar het misgaat
 
@@ -237,7 +243,7 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 | `KeyError: 'message'` op een plek waar je het niet verwacht | `raise_for_status()` vergeten: een 404 kwam door tot `.json()`, en die dict heeft alleen `error` | ⑤ |
 | ``RuntimeError: Cannot call `raise_for_status` as the request instance has not been set on this response.`` | in een test een `httpx.Response` met de hand gemaakt en `raise_for_status()` aangeroepen zonder Client ertussen; een Response weet dan niet bij welk verzoek hij hoort | ④ |
 
-De eerste twee rijen zijn dezelfde vergissing, maar ze geven een andere fout op een ander station. Het echte transport controleert het adres; de nep-server doet dat niet en antwoordt op alles. Ook dit is een grens van de nep-server ([les 02e, stap 6](02e-de-nep-server.md#stap-6--wat-een-nep-server-níet-bewijst)): hij gedraagt zich niet in alles als het echte werk.
+De eerste twee rijen zijn dezelfde vergissing, maar ze geven een andere fout op een ander station. Het echte transport controleert het adres. De nep-server doet dat niet, en antwoordt op alles. Ook dit is een grens van de nep-server ([les 02e, stap 6](02e-de-nep-server.md#stap-6--wat-een-nep-server-níet-bewijst)): hij gedraagt zich niet in alles als het echte werk.
 
 **Uitgewerkt voorbeeld: de eerste rij, en waarom `chat()` hem verkeerd meldt.** Bij een nep-client zonder `base_url` gooit httpx een `ValueError` (echt gedraaid). Dat heeft niets met JSON te maken: de oorzaak is een Client zonder adres, en de fout ontstaat op station ④.
 
@@ -267,7 +273,7 @@ Ollama hoeft niet te draaien. Je ziet de vijf stations uit stap 1 achter elkaar,
 
 **Speelopdrachten** (optioneel):
 1. Verander in het bestand `json=payload` (bij `build_request`) in `data=payload` en draai opnieuw. Let op de regels `header` en `body`.
-2. Haal bij `httpx.Client(...)` de regel met `base_url` weg. Let op bij welk station het misgaat: komt de regel `[transport] kreeg:` nog in beeld?
+2. Haal bij `httpx.Client(...)` de regel met `base_url` weg. Let op bij welk station het misgaat, en of de regel `[transport] kreeg:` nog in beeld komt.
 
 Bij stap 2 (*Wat er allemaal in zit*) staat nog een proef: het volledige verzoek bekijken met [`verzoek_van_binnen.py`](code/voorbeelden/verzoek_van_binnen.py).
 
@@ -275,7 +281,7 @@ Bij stap 2 (*Wat er allemaal in zit*) staat nog een proef: het volledige verzoek
 
 In les [02a](02a-vraag-en-antwoord-over-http.md), sectie 7, vergeleken we Ollama met een instrument dat je met SCPI aanstuurt. Die vergelijking gaat nu een laag dieper.
 
-Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het transport al. Je programma stuurt `MEAS:VOLT:DC?` en leest een waarde terug. Of dat via GPIB, USB of LAN gaat, regelt de VISA-laag; je programma verandert niet als je een ander kabeltje gebruikt.
+Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het transport al. Je programma stuurt `MEAS:VOLT:DC?` en leest een waarde terug. Of dat via GPIB, USB of LAN gaat, regelt de VISA-laag. Je programma verandert niet als je een ander kabeltje gebruikt.
 
 | Instrument via VISA | httpx |
 |---|---|
@@ -284,7 +290,7 @@ Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het trans
 | de bus: GPIB, USB of LAN, verwisselbaar | het transport: `HTTPTransport` of `MockTransport` |
 | een gesimuleerd instrument op de plek van het echte | `MockTransport` met `nep_ollama` |
 
-**Waar de vergelijking ophoudt:** bij VISA kies je de bus via het adres (`GPIB0::22::INSTR` of `TCPIP0::...`), en een fout zit vaak in de foutwachtrij van het instrument (`SYST:ERR?`). Bij httpx kies je het transport los van het adres, en elk antwoord heeft zijn eigen statuscode.
+**Waar de vergelijking ophoudt:** bij VISA kies je de bus via het adres (`GPIB0::22::INSTR` of `TCPIP0::...`). En een fout zit vaak in de foutwachtrij van het instrument (`SYST:ERR?`). Bij httpx kies je het transport los van het adres, en elk antwoord heeft zijn eigen statuscode.
 
 ## 9. Samenvatting
 
@@ -304,4 +310,6 @@ Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het trans
 
 Nu lees je de uitleg van bouwstap 2a ([`code/tests-llm_client-a.md`](code/tests-llm_client-a.md)). Daar zie je stap 3 van deze les terug in onze eerste test: een Client met `MockTransport` als transport. Aan het eind schrijf je zelf een spion ([sectie 6](code/tests-llm_client-a.md#6-zelf-schrijven-optioneel)). Je weet dan wat `request` is: het `httpx.Request` van station ②, dat op station ③ bij `nep_ollama` aankomt.
 
-Daarna doet bouwstap 2b de tabel uit stap 5, met de nep-server op station ③: voor schakel 1 en 2 laat hij het transport falen, voor schakel 3 tot en met 5 geeft hij een slecht antwoord terug. En de reparaties krijgen een plek op de kaart: de `except ValueError` gaat terug naar station ⑤, en het vangnet `httpx.RequestError` vangt alles wat op station ③ misgaat.
+Daarna doet bouwstap 2b de tabel uit stap 5, met de nep-server op station ③. Voor schakel 1 en 2 laat hij het transport falen. Voor schakel 3 tot en met 5 geeft hij een slecht antwoord terug.
+
+En de reparaties krijgen een plek op de kaart. De `except ValueError` gaat terug naar station ⑤, en het vangnet `httpx.RequestError` vangt alles wat op station ③ misgaat.
