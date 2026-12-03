@@ -20,13 +20,23 @@
   zijpad:  02g  httpx.post of een eigen Client
 ```
 
-**Wat je al weet:** de hele `chat()` uit de rondleiding — het verzoek opbouwen en versturen ([deel A](code/llm_client-a.md)), fouten opvangen ([deel B](code/llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/llm_client-c.md)) en het antwoord omzetten naar een `ChatResult` ([deel D](code/llm_client-d.md)). Aan alle vier komen we in bouwstap 2b.
+**Wat je al weet:**
+- de hele `chat()` uit de rondleiding: het verzoek opbouwen en versturen ([deel A](code/llm_client-a.md)), fouten opvangen ([deel B](code/llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/llm_client-c.md)), en het antwoord omzetten naar een `ChatResult` ([deel D](code/llm_client-d.md));
+- de vijf schakels die kunnen falen: les [02c](02c-wat-er-mis-kan-gaan.md), sectie 4;
+- dat een float niet precies is wat hij lijkt: het [Python-spiekbriefje](naslag/python-spiekbriefje.md). Dat komt hier terug.
 
-Verder de vijf schakels die kunnen falen (les [02c](02c-wat-er-mis-kan-gaan.md), sectie 4). Van het [Python-spiekbriefje](naslag/python-spiekbriefje.md) weet je dat een float niet precies is wat hij lijkt; dat komt hier terug.
+Aan alle vier de delen van `chat()` komen we in bouwstap 2b.
 
-**Waarom deze les nu:** in bouwstap 2b veranderen we `chat()` op vijf punten — een vangnet voor fouten die er nu langs glippen, een smallere `except`, een betere waarschuwing, een extra controle op het antwoord, en `"truncate": false` in het verzoek. Elke wijziging kan iets anders breken, en met de hand ga je dat niet elke keer controleren.
+**Waarom deze les nu:** in bouwstap 2b veranderen we `chat()` op vijf punten:
+- een vangnet voor fouten die er nu langs glippen;
+- een smallere `except`;
+- een betere waarschuwing;
+- een extra controle op het antwoord;
+- `"truncate": false` in het verzoek.
 
-Eén opmerking over de volgorde: de eerste test staat al in de repo (bouwstap 2a), geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat; de theorie staat nu hier en in [les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Lees dus eerst deze drie lessen en daarna [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md).
+Elke wijziging kan iets anders breken. En met de hand ga je dat niet elke keer controleren.
+
+Eén opmerking over de volgorde. De eerste test staat al in de repo (bouwstap 2a); hij is geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat. De theorie staat nu hier en in [les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Lees dus eerst deze drie lessen, en daarna [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md).
 
 **Na deze les kun je:**
 - een testbestand lezen, draaien en de foutmelding van pytest van onder naar boven lezen;
@@ -42,13 +52,13 @@ Je hebt `chat()` gebouwd en hem één keer met de hand geprobeerd: er kwam een a
 
 Nu komen er vijf wijzigingen. Na elke wijziging zou je alles opnieuw moeten doornemen: Ollama starten, wachten tot het model geladen is, een goed verzoek, een `404`, een timeout, een verbinding die er niet is.
 
-Dat is elke keer een paar minuten werk, dus je doet het niet elke keer — en dan verandert er op een dag iets kleins waardoor de timeout-melding stuk is, en merk je het pas weken later als je een meting niet kunt verklaren.
+Dat is elke keer een paar minuten werk, dus je doet het niet elke keer. En dan verandert er op een dag iets kleins, waardoor de timeout-melding stuk is. Dat merk je pas weken later, als je een meting niet kunt verklaren.
 
-Dat is het verschil tussen *ik heb het één keer gezien* en *het wordt elke keer opnieuw gecontroleerd*. In jouw vak is dat het verschil tussen een instrument waarvan iemand zegt dat het goed is, en een instrument met een keuringsrapport dat je kunt herhalen.
+Dat is het verschil tussen *ik heb het één keer gezien* en *het wordt elke keer opnieuw gecontroleerd*. In jouw vak: een instrument waarvan iemand zegt dat het goed is, tegenover een instrument met een keuringsrapport dat je kunt herhalen.
 
 ## 3. Het idee in het kort
 
-Een **test** is een klein stukje code dat jouw code draait met een bekende invoer en controleert of eruit komt wat je verwacht. Je schrijft die controle één keer op; daarna kost het je een halve seconde om hem opnieuw te doen, en doe je het dus wel elke keer. Het resultaat is geen tekst om te lezen, maar een uitspraak: goed of niet goed.
+Een **test** is een klein stukje code dat jouw code draait met een bekende invoer. Daarna controleert hij of eruit komt wat je verwacht. Je schrijft die controle één keer op. Opnieuw doen kost daarna een halve seconde, dus doe je het wel elke keer. Het resultaat is geen tekst om te lezen, maar een uitspraak: goed of niet goed.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -99,7 +109,7 @@ assert 2 + 2 == 4       # waar: niets gebeurt
 assert 2 + 2 == 5       # AssertionError
 ```
 
-`assert` is geen pytest-ding maar gewoon Python. Wat pytest eraan toevoegt, is de uitleg bij een mislukte controle. Ik heb in het voorbeeld even `10.0003` in `10.0` veranderd; dan krijg je dit:
+`assert` is geen pytest-ding maar gewoon Python. Wat pytest eraan toevoegt, is de uitleg bij een mislukte controle. Ik heb in het voorbeeld even `10.0003` in `10.0` veranderd. Dan krijg je dit:
 
 ```
 =================================== FAILURES ===================================
@@ -116,7 +126,7 @@ FAILED notes/code/voorbeelden/test_meting_voorbeeld.py::test_volt_blijft_volt
 ========================= 1 failed, 1 passed in 0.03s ==========================
 ```
 
-Lees het van onderen, net als een foutmelding met lagen ([les 02c, sectie 4](02c-wat-er-mis-kan-gaan.md#4-hoe-het-werkt-stap-voor-stap) stap 4):
+Lees het van onderen, net als een foutmelding met lagen ([les 02c, stap 4](02c-wat-er-mis-kan-gaan.md#stap-4--de-oorzaak-bewaren-en-een-foutmelding-van-onderen-lezen)):
 
 1. onderaan: welke test faalde, en dat de andere wel slaagde;
 2. daarboven: in welk bestand en op welke regel;
@@ -127,7 +137,7 @@ Die `+ where`-regel is het verschil met een kale Python-`assert`: die zegt allee
 
 ### Stap 3 — Wat `assert` precies vergelijkt
 
-`==` betekent **exact gelijk**, en dat is bij floats bijna nooit wat je bedoelt. Dit is binair te zien:
+`==` betekent **exact gelijk**, en dat is bij floats bijna nooit wat je bedoelt. Probeer maar:
 
 ```bash
 uv run python -c "print(0.1 + 0.2); print(0.1 + 0.2 == 0.3)"
@@ -138,7 +148,7 @@ uv run python -c "print(0.1 + 0.2); print(0.1 + 0.2 == 0.3)"
 False
 ```
 
-Een computer bewaart een getal in bits, en 0,1 en 0,2 passen daar niet precies in — net zoals ⅓ niet precies in een decimaal getal past. De som zit er een fractie naast, en `== 0.3` is dus onwaar. Op het [Python-spiekbriefje](naslag/python-spiekbriefje.md) (*Plaatshouders in tekst*) stond dit al bij het afronden: 2,675 ligt opgeslagen als 2,67499999999999982.
+Een computer bewaart een getal in bits. 0,1 en 0,2 passen daar niet precies in, net zoals ⅓ niet precies in een decimaal getal past. De som zit er een fractie naast, en `== 0.3` is dus onwaar. Op het [Python-spiekbriefje, *Plaatshouders in tekst*](naslag/python-spiekbriefje.md#plaatshouders-in-tekst-s-en-2f) stond dit al bij het afronden: 2,675 ligt opgeslagen als 2,67499999999999982.
 
 In een test ziet dat er zo uit (uit [`code/voorbeelden/test_tolerantie_voorbeeld.py`](code/voorbeelden/test_tolerantie_voorbeeld.py), met de controle hernoemd naar `test_`):
 
@@ -148,7 +158,7 @@ E       assert 0.30000000000000004 == 0.3
 E        +  where 0.30000000000000004 = som(0.1, 0.2)
 ```
 
-De oplossing is een **tolerantie** opgeven in plaats van een exacte waarde, en daar heeft pytest gereedschap voor: `pytest.approx`.
+De oplossing: geef een **tolerantie** op in plaats van een exacte waarde. Daar heeft pytest gereedschap voor: `pytest.approx`.
 
 ```python
 import pytest
@@ -157,9 +167,9 @@ def test_som_met_tolerantie() -> None:
     assert som(0.1, 0.2) == pytest.approx(0.3)
 ```
 
-Dat slaagt. `approx` hanteert standaard een relatieve tolerantie van 1·10⁻⁶ — een miljoenste van de waarde — en je kunt hem zelf zetten: `pytest.approx(0.3, rel=1e-3)` voor een promille, of `pytest.approx(0.3, abs=0.01)` voor een absolute marge van 0,01. Dat is precies de afweging die je bij meten ook maakt: welke afwijking is nog in orde?
+Dat slaagt. `approx` gebruikt standaard een relatieve tolerantie van 1·10⁻⁶: een miljoenste van de waarde. Je kunt hem ook zelf zetten. `pytest.approx(0.3, rel=1e-3)` geeft een promille, `pytest.approx(0.3, abs=0.01)` een absolute marge van 0,01. Dat is precies de afweging die je bij meten ook maakt: welke afwijking is nog in orde?
 
-In onze eigen test komt dit niet voor, want tokens en teksten zijn exact. Maar het geldt voor elke berekende waarde, en in Sprint 1 gaan we cosine similarity berekenen — dan heb je `approx` nodig.
+In onze eigen test komt dit niet voor, want tokens en teksten zijn exact. Maar het geldt voor elke berekende waarde. In Sprint 1 gaan we cosine similarity berekenen, en dan heb je `approx` nodig.
 
 ### Stap 4 — Hoe pytest je tests vindt
 
@@ -178,7 +188,9 @@ def controleer_nul() -> None:
     assert naar_volt("0 V") == 1.0
 ```
 
-Die controle is onzin — `0 V` is geen 1 volt — en toch zag je hierboven `collected 2 items` en `2 passed`. Pytest heeft hem niet eens bekeken. Handig voor hulpfuncties, maar ook een valkuil: noem je een test per ongeluk `controleer_timeout`, dan draait hij nooit en denk je dat alles goed is.
+Die controle is onzin: `0 V` is geen 1 volt. Toch zag je hierboven `collected 2 items` en `2 passed`. Pytest heeft hem niet eens bekeken.
+
+Handig voor hulpfuncties, maar ook een valkuil. Noem je een test per ongeluk `controleer_timeout`, dan draait hij nooit, en denk je dat alles goed is.
 
 Hetzelfde geldt voor bestandsnamen. Wijs je pytest naar een bestand zonder `test_` in de naam, dan vindt hij niets:
 
@@ -202,7 +214,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 ```
 
-`testpaths = ["tests"]` zegt: zoek alleen in `tests/`. Daarom draait `uv run pytest` alleen onze projecttests en niet de voorbeeldbestanden in `notes/` — die haal je er met de hand bij, zoals hierboven. Wat `pythonpath` doet, staat in de bouwuitleg.
+`testpaths = ["tests"]` zegt: zoek alleen in `tests/`. Daarom draait `uv run pytest` alleen onze projecttests, en niet de voorbeeldbestanden in `notes/`. Die haal je er met de hand bij, zoals hierboven. Wat `pythonpath` doet, staat in de [bouwuitleg, sectie 4](code/tests-llm_client-a.md#4-waarom-pytest-src-eerst-niet-kon-vinden).
 
 ### Stap 5 — De uitslag lezen: punt, F en E
 
@@ -214,7 +226,7 @@ Tijdens het draaien zet pytest voor elke test één teken op je scherm:
 | `F` | *failed*: de test is gedraaid en er kwam een fout uit |
 | `E` | *error*: het ging mis **buiten** de test zelf, bijvoorbeeld bij het inlezen van het bestand |
 
-Een `F` is dus niet alleen een mislukte `assert`. Ook een gewone fout in de code die je test geeft een `F`, en dan toont pytest de hele weg erheen:
+Een `F` is dus niet alleen een mislukte `assert`. Ook een gewone fout in de code die je test, geeft een `F`. Dan toont pytest de hele weg erheen:
 
 ```
     def test_met_een_fout_erin() -> None:
@@ -232,7 +244,7 @@ a = 0.1, b = '0.2'
 E       TypeError: unsupported operand type(s) for +: 'float' and 'str'
 ```
 
-Let op wat je hier gratis krijgt: `a = 0.1, b = '0.2'` — de waarden waarmee `som` werd aangeroepen. Bij zoeken naar een fout is dat vaak het halve werk.
+Let op wat je hier gratis krijgt: `a = 0.1, b = '0.2'`, de waarden waarmee `som` werd aangeroepen. Bij het zoeken naar een fout is dat vaak het halve werk.
 
 Een `E` zag je in bouwstap 2a al, toen het testbestand zelf niet ingelezen kon worden:
 
@@ -255,13 +267,13 @@ De remedie is simpel: zorg dat je de test één keer hebt zien falen om de reden
 1. **Schrijf de test voordat je repareert.** Hij faalt, want het probleem is er nog. Dan repareer je, en hij wordt groen. Je hebt dan niet alleen de reparatie, maar ook het bewijs dat de test de reparatie echt meet.
 2. **Sloop even iets.** Verander de verwachte waarde, of haal een regel uit de code weg, kijk of de test rood wordt, en zet het terug.
 
-In bouwstap 2b doen we de eerste variant, voor alle vijf de reparaties: eerst de test die de huidige fout laat zien, dan de reparatie. Dat is precies hoe je in een meetopstelling eerst controleert of je detector een signaal *kan* zien voordat je conclusies verbindt aan het ontbreken ervan.
+In bouwstap 2b doen we de eerste variant, voor alle vijf de reparaties: eerst de test die de huidige fout laat zien, dan de reparatie. Zo controleer je in een meetopstelling ook eerst of je detector een signaal *kan* zien. Pas daarna verbind je conclusies aan het ontbreken ervan.
 
 ## 5. Knoppen en keuzes
 
 - **Eén controle per regel of alles in één `assert`?** Eén per regel: dan zegt de melding meteen welke faalde. Met `and` zie je alleen dat het geheel niet klopte.
 - **Exact of met tolerantie?** Teksten, tokenaantallen en statuscodes: exact. Alles wat berekend is met floats: `pytest.approx`, met een tolerantie die je kunt uitleggen.
-- **Wat leg je vast en wat laat je vrij?** Alleen wat echt vastligt. De duur van een aanroep bijvoorbeeld niet; daarvan controleren we alleen dat het een zinnig getal is.
+- **Wat leg je vast en wat laat je vrij?** Alleen wat echt vastligt. De duur van een aanroep bijvoorbeeld niet. Daarvan controleren we alleen dat het een zinnig getal is.
 - **Vlaggen die je echt gebruikt:** `-v` (naam per test), `-q` (kort), `-x` (stop bij de eerste fout), `-k naam` (alleen tests met dit stuk in de naam), en een los pad of `bestand::functie` voor precies één test. Ze staan op het [pytest-spiekbriefje](naslag/pytest-spiekbriefje.md).
 - **Hoeveel moet je testen?** Elke schakel die kan falen en elke reparatie die we doen. Niet elk denkbaar geval: een test die nooit rood kan worden, is onderhoud zonder opbrengst.
 
@@ -279,7 +291,7 @@ In bouwstap 2b doen we de eerste variant, voor alle vijf de reparaties: eerst de
 
 Een maand later verbouw je de foutafhandeling, de timeout-melding gaat stuk, en geen enkele test wordt rood.
 
-Dit is dezelfde soort fout als een foutmodus die stil faalt ([FM-001](../FAILURE_MODES.md#fm-001-ollama-kort-een-te-lange-prompt-stil-in)): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest in plaats van alleen de kleur — en als je de test één keer rood hebt gezien (stap 6).
+Dit is dezelfde soort fout als een foutmodus die stil faalt ([FM-001](../FAILURE_MODES.md#fm-001-ollama-kort-een-te-lange-prompt-stil-in)): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest, en niet alleen de kleur. En als je de test één keer rood hebt gezien (stap 6).
 
 ## 7. Zelf proberen
 
@@ -300,22 +312,22 @@ Verwacht: één test die slaagt, en daaronder `0.30000000000000004`.
 uv run pytest
 ```
 
-Verwacht: alleen onze twee projecttests, `2 passed` — de stub uit bouwstap 2a en je eigen spion-test. De voorbeeldbestanden tellen niet mee, door `testpaths`.
+Verwacht: alleen onze twee projecttests, `2 passed`: de stub uit bouwstap 2a en je eigen spion-test. De voorbeeldbestanden tellen niet mee, door `testpaths`.
 
 **Speelopdrachten** (optioneel):
 1. Verander in `test_volt_blijft_volt` de verwachte waarde in `10.0` en draai opnieuw. Let op de laatste zes regels.
-2. Hernoem in [`test_tolerantie_voorbeeld.py`](code/voorbeelden/test_tolerantie_voorbeeld.py) de functie `controleer_zonder_tolerantie` naar `test_zonder_tolerantie` en draai. Let op het getal in de melding. Hernoem daarna `controleer_met_een_fout_erin` en vergelijk de twee meldingen: wat zie je bij de tweede extra?
+2. Hernoem in [`test_tolerantie_voorbeeld.py`](code/voorbeelden/test_tolerantie_voorbeeld.py) de functie `controleer_zonder_tolerantie` naar `test_zonder_tolerantie` en draai. Let op het getal in de melding. Hernoem daarna `controleer_met_een_fout_erin`, vergelijk de twee meldingen, en let op wat er bij de tweede extra staat.
 3. Hernoem `test_millivolt_wordt_volt` naar `controleer_millivolt` en draai opnieuw. Let op het getal achter `collected`.
 
 ## 8. Analogie
 
-**Een test is een keuringsrapport, geen meting.** Een meting geeft een waarde met een onzekerheid; een keuring zegt: binnen tolerantie, ja of nee.
+**Een test is een keuringsrapport, geen meting.** Een meting geeft een waarde met een onzekerheid. Een keuring zegt: binnen tolerantie, ja of nee.
 
 Een test doet hetzelfde met code: de procedure staat vast, de uitkomst is goed of niet goed, en iemand anders kan hem overdoen en hetzelfde krijgen. Daarom schrijf je hem op in een bestand in plaats van hem één keer met de hand te doen.
 
 **Waar de vergelijking ophoudt:**
 - Een keuringsrapport noemt de onzekerheid van de meting zelf. Een test is binair: groen of rood. De tolerantie moet je er zelf in zetten (`pytest.approx`), en als je dat vergeet, keurt hij op oneindige precisie.
-- Een keuring dekt wat in de procedure staat. Dat geldt ook voor een test, maar daar is de verleiding groter om te denken dat "alle tests groen" betekent dat alles werkt. Het betekent: de gevallen die je hebt opgeschreven werken.
+- Een keuring dekt wat in de procedure staat. Dat geldt ook voor een test. Maar daar is de verleiding groter om te denken dat "alle tests groen" betekent dat alles werkt. Het betekent alleen: de gevallen die je hebt opgeschreven, werken.
 
 ## 9. Samenvatting
 
