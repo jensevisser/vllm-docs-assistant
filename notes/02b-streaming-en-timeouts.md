@@ -13,9 +13,9 @@
                        en hoe lang we erop wachten
 ```
 
-**Wat je al weet:** een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body een dict (`02a-vraag-en-antwoord-over-http.md`). Het model maakt zijn antwoord token voor token (`01a-tokens-en-genereren.md`).
+**Wat je al weet:** een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body een dict ([`02a-vraag-en-antwoord-over-http.md`](02a-vraag-en-antwoord-over-http.md)). Het model maakt zijn antwoord token voor token ([`01a-tokens-en-genereren.md`](01a-tokens-en-genereren.md)).
 
-**Waarom dit nu:** in het `curl`-commando van les 02a stond `"stream": false`, en die regel hebben we toen genegeerd. Laat je hem weg, dan breekt `response.json()`. En de meetlat moet weten hoe lang hij op een antwoord mag wachten, anders hangt hij of geeft hij vals alarm.
+**Waarom dit nu:** in het `curl`-commando van [les 02a](02a-vraag-en-antwoord-over-http.md) stond `"stream": false`, en die regel hebben we toen genegeerd. Laat je hem weg, dan breekt `response.json()`. En de meetlat moet weten hoe lang hij op een antwoord mag wachten, anders hangt hij of geeft hij vals alarm.
 
 **Na deze les kun je:**
 - uitleggen wat streaming is en waarom `response.json()` erop vastloopt;
@@ -28,7 +28,7 @@
 
 Twee dingen die we echt zagen (19 oktober 2026):
 
-1. Hetzelfde verzoek als in les 02a, maar zonder `"stream": false`. Daarna `response.json()`:
+1. Hetzelfde verzoek als in [les 02a](02a-vraag-en-antwoord-over-http.md), maar zonder `"stream": false`. Daarna `response.json()`:
    ```
    JSONDecodeError -> Extra data: line 2 column 1 (char 128)
    ```
@@ -50,7 +50,7 @@ Ollama kan een antwoord op twee manieren terugsturen: in één keer als het hele
 
 ### Stap 1 — Twee manieren om een antwoord terug te sturen
 
-Uit les 01a weet je dat het model zijn antwoord token voor token maakt. Ollama kan daar op twee manieren mee omgaan:
+Uit [les 01a](01a-tokens-en-genereren.md) weet je dat het model zijn antwoord token voor token maakt. Ollama kan daar op twee manieren mee omgaan:
 
 - **Wachten tot het klaar is, en dan alles in één keer sturen.** Je krijgt één JSON-object met het hele antwoord en alle meetgegevens. Dit is `"stream": false`.
 - **Elk token meteen doorsturen zodra het er is.** Je krijgt een reeks kleine berichtjes. Dit is `"stream": true`, en dat is Ollama's **standaard**: als je niets zegt, krijg je dit.
@@ -70,9 +70,9 @@ Dit kwam er echt terug op "Zeg alleen: hallo", zonder `"stream": false`. Ingekor
 Drie regels, drie losse JSON-objecten:
 - regel 1: het eerste token, `hal`, met `"done":false` ("er komt nog meer");
 - regel 2: het tweede token, `lo`;
-- regel 3: het klaar-token. Lege inhoud, maar `"done":true`, en hier staan de meetgegevens die je uit les 02a kent.
+- regel 3: het klaar-token. Lege inhoud, maar `"done":true`, en hier staan de meetgegevens die je uit [les 02a](02a-vraag-en-antwoord-over-http.md) kent.
 
-Dit is les 01a letterlijk zichtbaar: elk rondje van het model wordt een eigen regel.
+Dit is [les 01a](01a-tokens-en-genereren.md) letterlijk zichtbaar: elk rondje van het model wordt een eigen regel.
 
 Zo'n tekst met één JSON-object per regel heeft een eigen naam: **NDJSON** (*newline-delimited JSON*, JSON gescheiden door nieuwe regels).
 
@@ -92,7 +92,7 @@ In gewone taal: "op regel 2, positie 1 staat extra tekst die er niet hoort". Het
 
 Let op: de statuscode was gewoon `200`. Het verzoek ging goed, Ollama deed wat het moest doen. Het probleem zit alleen in hoe wij de body lezen.
 
-**Waarom bestaat streaming dan?** Voor een chatprogramma. Bij een antwoord van 500 tokens wacht je bij ongeveer 105 tokens per seconde (les 01a) zo'n 5 seconden. Met streaming zie je de eerste woorden na een fractie van een seconde verschijnen, en lees je mee terwijl de rest komt. Dat voelt veel sneller, ook al duurt het totaal even lang.
+**Waarom bestaat streaming dan?** Voor een chatprogramma. Bij een antwoord van 500 tokens wacht je bij ongeveer 105 tokens per seconde ([les 01a](01a-tokens-en-genereren.md)) zo'n 5 seconden. Met streaming zie je de eerste woorden na een fractie van een seconde verschijnen, en lees je mee terwijl de rest komt. Dat voelt veel sneller, ook al duurt het totaal even lang.
 
 **Waarom wij het niet gebruiken:** de meetlat leest het antwoord niet mee, maar slaat het op. Eén compleet object met alle meetgegevens is dan veel eenvoudiger. Daarom zet `chat()` altijd `"stream": False` in het verzoek.
 
@@ -110,7 +110,7 @@ Belangrijk: een timeout betekent "**ik** wacht niet langer", niet "het ging mis"
 
 Waarom duurde dezelfde vraag het ene moment te lang voor 1 seconde, en het andere moment maar 0,04 seconde?
 
-Om te kunnen rekenen, moet het model, alle 9 miljard vaste getallen (les 01a), in het videogeheugen van je RTX 3080 staan. Bij `qwen3.5:9b` is dat 5,6 GB. Zit het model daar niet, dan laadt Ollama het eerst van de schijf. Dat laden heet de **koude start**. Ollama meldt de duur ervan in het veld `load_duration`.
+Om te kunnen rekenen, moet het model, alle 9 miljard vaste getallen ([les 01a](01a-tokens-en-genereren.md)), in het videogeheugen van je RTX 3080 staan. Bij `qwen3.5:9b` is dat 5,6 GB. Zit het model daar niet, dan laadt Ollama het eerst van de schijf. Dat laden heet de **koude start**. Ollama meldt de duur ervan in het veld `load_duration`.
 
 Echte metingen:
 
@@ -197,4 +197,4 @@ De echte oorzaak, een te korte timeout, zie je alleen als je weet dat de eerste 
 
 `chat()` zet al `"stream": False` en een timeout van 120 s, en dat begrijp je nu.
 
-In les 02c kijken we naar alles wat er mis kan gaan tussen `chat()` en Ollama: geen verbinding, een timeout, een foutcode, een onleesbaar antwoord. We zien hoe `chat()` elk van die fouten vertaalt naar een melding die zegt wat er aan de hand is. Daarna gaan we bouwen: tests die al die fouten bewust nabootsen.
+In [les 02c](02c-wat-er-mis-kan-gaan.md) kijken we naar alles wat er mis kan gaan tussen `chat()` en Ollama: geen verbinding, een timeout, een foutcode, een onleesbaar antwoord. We zien hoe `chat()` elk van die fouten vertaalt naar een melding die zegt wat er aan de hand is. Daarna gaan we bouwen: tests die al die fouten bewust nabootsen.

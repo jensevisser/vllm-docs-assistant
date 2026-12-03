@@ -74,7 +74,7 @@ pytest.approx(0.3, abs=0.01)          # absolute marge: 0,01
 ```
 
 Standaard is `rel=1e-6`, een miljoenste van de waarde. Exact vergelijken mag bij tekst, tokenaantallen en statuscodes; alles wat berekend is met floats krijgt een tolerantie.
-*Zie: les [02d](../02d-tests-en-pytest.md), stap 3 · `../code/voorbeelden/test_tolerantie_voorbeeld.py`.*
+*Zie: les [02d](../02d-tests-en-pytest.md), stap 3 · [`../code/voorbeelden/test_tolerantie_voorbeeld.py`](../code/voorbeelden/test_tolerantie_voorbeeld.py).*
 
 ## De uitslag: punt, F en E
 
@@ -103,7 +103,7 @@ client = httpx.Client(
 Geen netwerk, geen Ollama, geen GPU; een test draait in honderdsten van seconden.
 In de nep-server is het verzoek te lezen: `request.method`, `request.url`, `request.content` (bytes).
 Gebruik een **echt gemeten** antwoord als nep-antwoord; verzin er geen.
-*Zie: `tests/test_llm_client.py`.*
+*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py).*
 
 **Stub of spion.** Een stub geeft alleen een antwoord terug en test dus de terugweg. Een spion bewaart ook wat hij binnenkrijgt, zodat de test na de aanroep kan controleren wat er *verstuurd* is:
 
@@ -119,7 +119,7 @@ assert ontvangen == ["MEAS:VOLT:DC? 10"]
 ```
 
 Met alleen een stub blijft een test groen als je code het verkeerde verzoek stuurt.
-*Zie: les [02e](../02e-de-nep-server.md), stap 4 · `../code/voorbeelden/test_spion_voorbeeld.py`.*
+*Zie: les [02e](../02e-de-nep-server.md), stap 4 · [`../code/voorbeelden/test_spion_voorbeeld.py`](../code/voorbeelden/test_spion_voorbeeld.py).*
 
 ## Testen dat er een fout komt: pytest.raises
 
@@ -152,7 +152,7 @@ assert isinstance(excinfo.value.__cause__, httpx.ConnectError)   # controles ná
 | `excinfo.value.__cause__` | de oorzaak uit `from e`; `None` als die er niet is |
 
 Valkuilen: `pytest.raises(Exception)` is groen bij elke fout, ook bij een `TypeError` door een tikfout · een `assert` in het blok, na de regel die de fout geeft, draait nooit · zet alleen de aanroep in het blok, de voorbereiding ervoor.
-*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) (`pytest.raises`, `match`) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md) (`excinfo`, de oorzaak) · `../code/voorbeelden/test_fout_verwacht_voorbeeld.py` en `test_oorzaak_voorbeeld.py`.*
+*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) (`pytest.raises`, `match`) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md) (`excinfo`, de oorzaak) · [`../code/voorbeelden/test_fout_verwacht_voorbeeld.py`](../code/voorbeelden/test_fout_verwacht_voorbeeld.py) en [`test_oorzaak_voorbeeld.py`](../code/voorbeelden/test_oorzaak_voorbeeld.py).*
 
 ## src niet gevonden
 

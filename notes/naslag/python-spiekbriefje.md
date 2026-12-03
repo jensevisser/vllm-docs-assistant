@@ -35,8 +35,8 @@ logger.info("duur=%.2fs", 0.123)          # %s / %.2f: de logger vult zelf in (g
 ```
 
 `info` ook zien? Bovenaan je script: `logging.basicConfig(level=logging.INFO)`.
-In `src/` altijd logging, geen `print` (CLAUDE.md §6). De `%s`-plekken staan hieronder.
-*Zie: `src/llm_client.py` regels 9, 83, 92 · rondleiding deel A en D.*
+In `src/` altijd logging, geen `print` ([CLAUDE.md §6](../../CLAUDE.md#6-omgeving-harde-regels)). De `%s`-plekken staan hieronder.
+*Zie: [`src/llm_client.py`](../../src/llm_client.py) regels 9, 83, 92 · rondleiding [deel A](../code/llm_client-a.md) en D.*
 
 ## Plaatshouders in tekst: %s en %.2f
 
@@ -62,7 +62,7 @@ logger.info("duur=%.2fs tokens=%s", 1.23456, None)   # duur=1.23s tokens=None
 
 `%s` overleeft `None`; `%d` en `%.2f` geven dan een `TypeError`. Daarom staat er in `chat()` `tokens_in=%s` en niet `%d`: dat veld kan ontbreken.
 Een fout in de plaatshouders stopt het programma níet: logging schrijft `--- Logging error ---` met een traceback naar stderr en draait door.
-*Zie: `src/llm_client.py` regels 83–90 · `../code/voorbeelden/formatteren.py`.*
+*Zie: [`src/llm_client.py`](../../src/llm_client.py) regels 83–90 · [`../code/voorbeelden/formatteren.py`](../code/voorbeelden/formatteren.py).*
 
 ## Modules en packages: code uit een ander bestand gebruiken
 
@@ -77,7 +77,7 @@ import time                       # hele module; gebruik: time.perf_counter()
 ```
 
 `__name__` = naam van de module (`src.llm_client`), of `"__main__"` als je het bestand rechtstreeks start.
-*Zie: rondleiding deel A.*
+*Zie: rondleiding [deel A](../code/llm_client-a.md).*
 
 ## Parameters alleen bij naam (de ster)
 
@@ -90,7 +90,7 @@ meet(1, 100, 10)         # TypeError: na * alleen bij naam
 ```
 
 **Parameter of argument?** De namen in de `def`-regel (`kanaal`, `bereik`, `nplc`) zijn de **parameters**. De waarden die je bij de aanroep meegeeft (`meet(1, 100, nplc=10)`) zijn de **argumenten**. Dezelfde plek, twee kanten: het aansluitpunt met het opschrift tegenover het signaal dat je erop zet.
-*Zie: `chat()`, regel 34 · rondleiding deel A · `../code/voorbeelden/standaardwaarden.py`.*
+*Zie: `chat()`, regel 34 · rondleiding [deel A](../code/llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
 
 ## Een standaardwaarde als er niets is (x or y)
 
@@ -118,7 +118,7 @@ else:
 ```
 
 Alleen gebruiken als het op één regel leesbaar blijft; anders gewoon `if / else`.
-*Zie: `../code/voorbeelden/raise_demo.py`, regel 30 · `../code/voorbeelden/hoe_komt_er_iets_in.py`.*
+*Zie: [`../code/voorbeelden/raise_demo.py`](../code/voorbeelden/raise_demo.py), regel 30 · [`../code/voorbeelden/hoe_komt_er_iets_in.py`](../code/voorbeelden/hoe_komt_er_iets_in.py).*
 
 ## Wat je op de opdrachtregel typte (sys.argv)
 
@@ -133,7 +133,7 @@ $ uv run python demo.py 1500
 ```
 
 `sys.argv[0]` is het bestand zelf, `sys.argv[1]` het eerste woord erachter. Altijd **tekst**, ook bij een getal: `float(sys.argv[1])` als je ermee wilt rekenen. Zonder argumenten heeft de lijst lengte 1, en geeft `sys.argv[1]` een `IndexError`. Meer dan twee knoppen → `argparse`.
-*Zie: uitleg in `../code/sys-argv.md` · `../code/voorbeelden/argumenten.py` · `../code/voorbeelden/hoe_komt_er_iets_in.py`.*
+*Zie: uitleg in [`../code/sys-argv.md`](../code/sys-argv.md) · [`../code/voorbeelden/argumenten.py`](../code/voorbeelden/argumenten.py) · [`../code/voorbeelden/hoe_komt_er_iets_in.py`](../code/voorbeelden/hoe_komt_er_iets_in.py).*
 
 ## and / or in een voorwaarde, en kortsluiting
 
@@ -151,7 +151,7 @@ m = None
 "content" not in m          # TypeError: argument of type 'NoneType' is not iterable
 ```
 
-*Zie: `chat()`, regel 72 · rondleiding deel D, sectie 3.*
+*Zie: `chat()`, regel 72 · rondleiding [deel D, sectie 3](../code/llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173).*
 
 ## Een lijst of dict als standaardwaarde (valkuil)
 
@@ -171,7 +171,7 @@ log_meting(9.9)    # [10.0, 9.9]   ← oude meting hangt er nog
 ```
 
 Geldt voor lijst, dict en set. Getallen en teksten zijn veilig. Bekijken wat er bewaard is: `log_meting.__defaults__`.
-*Zie: rondleiding deel A · `../code/voorbeelden/standaardwaarden.py`.*
+*Zie: rondleiding [deel A](../code/llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
 
 ## Naam versus ding (wat het is-gelijkteken doet)
 
@@ -216,7 +216,7 @@ bewaard = diep_met_return()            # leeft door zolang 'bewaard' ernaar wijs
 | Wanneer ontstaat een functie-object? | als de `def` draait. Een `def` binnen een functie draait bij elke aanroep van die functie opnieuw: elke keer een nieuw object |
 | Wat is echt overal te lezen? | alleen een naam bovenin het bestand, buiten alle functies (zoals `ANTWOORD_OK` in de tests). Voor gegevens die veranderen doen we dat niet: die geven we door |
 
-*Zie: `../code/voorbeelden/lijst_diep_genest.py` (wanneer Python de lijst opruimt) · `../code/voorbeelden/functie_in_functie.py` (closure: de spion houdt zijn lijst vast) · les [02e](../02e-de-nep-server.md), stap 4.*
+*Zie: [`../code/voorbeelden/lijst_diep_genest.py`](../code/voorbeelden/lijst_diep_genest.py) (wanneer Python de lijst opruimt) · [`../code/voorbeelden/functie_in_functie.py`](../code/voorbeelden/functie_in_functie.py) (closure: de spion houdt zijn lijst vast) · les [02e](../02e-de-nep-server.md), stap 4.*
 
 ## Overerving: een class bouwen op een andere class
 
@@ -252,7 +252,7 @@ issubclass(Meetinstrument, Multimeter)  # False: andersom niet
 **Wanneer wel:** bij een "is een"-relatie: een multimeter ís een meetinstrument.
 **Wanneer niet:** bij een "heeft een"-relatie: een meetopstelling *heeft* een multimeter. Geef hem er één als attribuut (`self.dmm = Multimeter(...)`), in plaats van te erven.
 Bij fouten bepaalt de ouder ook wie de fout opvangt: zie [python-fouten-spiekbriefje.md](python-fouten-spiekbriefje.md).
-*Zie: `../code/voorbeelden/instrument.py`.*
+*Zie: [`../code/voorbeelden/instrument.py`](../code/voorbeelden/instrument.py).*
 
 ## Dataclass: een paar gegevens bij elkaar houden
 
@@ -270,7 +270,7 @@ m.waarde = 9.9                    # dataclasses.FrozenInstanceError
 ```
 
 Python maakt zelf de `__init__` en de weergave bij `print`.
-*Zie: `ChatResult`, regels 18–27 · rondleiding deel D · `../code/voorbeelden/meting_dataclass.py`.*
+*Zie: `ChatResult`, regels 18–27 · rondleiding [deel D](../code/llm_client-d.md) · [`../code/voorbeelden/meting_dataclass.py`](../code/voorbeelden/meting_dataclass.py).*
 
 ## Het @-teken: een decorator
 
@@ -287,7 +287,7 @@ B = dataclass(B)
 `@f` boven een class of functie betekent: stop wat hieronder staat in `f`, en gebruik wat eruit komt. Met haakjes (`@dataclass(frozen=True)`) zijn dat de instellingen: die aanroep levert de decorator op, en die wordt toegepast.
 
 Er komen nog: `@pytest.fixture` en `@pytest.mark.parametrize` (bouwstap 2), `@property`, `@app.get("/ask")` (FastAPI, Project 3).
-*Zie: rondleiding deel D, sectie 4.*
+*Zie: rondleiding [deel D, sectie 4](../code/llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie).*
 
 ## Twee klokken: hoe lang (`perf_counter`) tegenover wanneer (`time.time`)
 
@@ -305,7 +305,7 @@ duur = time.perf_counter() - start      # seconden, als float
 | gebruik voor | **hoe lang** iets duurde | **wanneer** iets gebeurde |
 
 Het losse getal van `perf_counter` zegt niets; alleen het verschil van twee aflezingen. Meet je een duur met `time.time()`, dan kan een klokcorrectie je een negatieve of te lange duur geven. Omgekeerd kun je met `perf_counter` geen datum opschrijven.
-*Zie: `chat()`, regels 51 en 69 · rondleiding deel D, sectie 2.*
+*Zie: `chat()`, regels 51 en 69 · rondleiding [deel D, sectie 2](../code/llm_client-d.md#2-de-stopwatch-regels-51-en-69).*
 
 ## Een functie als argument (callback)
 
@@ -330,7 +330,7 @@ meet_reeks(nep_multimeter, 3)             # [10.0003, 10.0003, 10.0003]
 Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimeter at 0x7fb8b451dc60>`.
 Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
 De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
-*Zie: `tests/test_llm_client.py`, regels 29–33 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · `../code/voorbeelden/functie_als_argument.py`.*
+*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py), regels 29–33 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · [`../code/voorbeelden/functie_als_argument.py`](../code/voorbeelden/functie_als_argument.py).*
 
 ## Kleine bekenden
 

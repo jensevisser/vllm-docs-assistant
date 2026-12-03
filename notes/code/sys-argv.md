@@ -4,7 +4,7 @@
 
 **Waar dit vandaan komt:** uit regel 30 van [`voorbeelden/raise_demo.py`](voorbeelden/raise_demo.py). Dat is geen projectcode, maar het keuzeknopje van een demobestand. Toch kom je `sys.argv` overal tegen, dus hier de rustige versie.
 
-**Wat je al weet:** dat een functie pas iets doet als je hem aanroept, en dat de waarde tussen de haakjes naar binnen gaat (`hoe_komt_er_iets_in.py`). Dit is hetzelfde idee, maar dan voor een heel bestand in plaats van één functie.
+**Wat je al weet:** dat een functie pas iets doet als je hem aanroept, en dat de waarde tussen de haakjes naar binnen gaat ([`hoe_komt_er_iets_in.py`](voorbeelden/hoe_komt_er_iets_in.py)). Dit is hetzelfde idee, maar dan voor een heel bestand in plaats van één functie.
 
 **Na dit stuk kun je:**
 - uitleggen wat `sys.argv` is en waarom `[0]` het bestand zelf is;
@@ -89,7 +89,7 @@ aantal:  2
 
 ### Stap 4 — ermee kiezen
 
-Nu de regel uit `raise_demo.py`:
+Nu de regel uit [`raise_demo.py`](voorbeelden/raise_demo.py):
 
 ```python
 keuze = sys.argv[1] if len(sys.argv) > 1 else "from"
@@ -131,11 +131,11 @@ IndexError: list index out of range
 ```
 
 **Oorzaak:** je vroeg om `[1]`, maar er is alleen `[0]`. Je typte geen argument.
-**Voorkomen:** eerst `len(sys.argv) > 1` controleren, zoals in stap 4. Dat is precies waarom die regel in `raise_demo.py` zo omslachtig lijkt.
+**Voorkomen:** eerst `len(sys.argv) > 1` controleren, zoals in stap 4. Dat is precies waarom die regel in [`raise_demo.py`](voorbeelden/raise_demo.py) zo omslachtig lijkt.
 
 **Symptoom:** `TypeError: '>' not supported between instances of 'str' and 'int'`, of een vergelijking die onzin oplevert.
 **Oorzaak:** alles uit `sys.argv` is tekst. `"1500" > 1000` is geen geldige vergelijking, en `"0.2" * 2` geeft `'0.20.2'` in plaats van `0.4`.
-**Voorkomen:** zelf omzetten: `float(sys.argv[1])` of `int(sys.argv[1])`. Zie `hoe_komt_er_iets_in.py`, waar `float(getypt)` staat.
+**Voorkomen:** zelf omzetten: `float(sys.argv[1])` of `int(sys.argv[1])`. Zie [`hoe_komt_er_iets_in.py`](voorbeelden/hoe_komt_er_iets_in.py), waar `float(getypt)` staat.
 
 **Symptoom:** je zin komt als losse woorden binnen.
 **Oorzaak:** de shell splitst op spaties (stap 3).

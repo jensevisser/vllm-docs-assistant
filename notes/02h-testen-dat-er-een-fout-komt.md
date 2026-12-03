@@ -36,7 +36,7 @@ In het vervolg, les [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md), kijk je ín 
 
 Er zit ook een nieuw stukje Python in, `with`. Dat bewaar ik voor de bouwuitleg van 2b; hier lees je het gewoon als vaste zinsbouw (stap 1).
 
-Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is de multimeter uit deel C weer: `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
+Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is de multimeter uit [deel C](code/llm_client-c.md) weer: `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
 
 ```python
 def lees(antwoord: str) -> float:
@@ -69,7 +69,7 @@ FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_naief - t...
 1 failed in 0.03s
 ```
 
-Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`: de fout gaat naar boven (deel B), de test stopt, en pytest schrijft een `F` op (les 02d, stap 5).
+Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`: de fout gaat naar boven ([deel B](code/llm_client-b.md)), de test stopt, en pytest schrijft een `F` op ([les 02d, stap 5](02d-tests-en-pytest.md#stap-5--de-uitslag-lezen-punt-f-en-e)).
 
 Tweede idee: dan vang ik de fout zelf op.
 
@@ -91,7 +91,7 @@ def test_met_try_zonder_fout() -> None:
         pass
 ```
 
-Ook groen. En daar zit het probleem: deze test controleert helemaal niets. Komt er een fout, dan vang je hem. Komt er geen, dan gebeurt er ook niets. Als iemand `lees()` morgen "repareert" door bij een fout gewoon `0.0` terug te geven, blijft deze test vrolijk groen. Dat is precies de test uit les 02d die nooit rood kan worden.
+Ook groen. En daar zit het probleem: deze test controleert helemaal niets. Komt er een fout, dan vang je hem. Komt er geen, dan gebeurt er ook niets. Als iemand `lees()` morgen "repareert" door bij een fout gewoon `0.0` terug te geven, blijft deze test vrolijk groen. Dat is precies de test uit [les 02d](02d-tests-en-pytest.md) die nooit rood kan worden.
 
 Wat je wilt, is het omgekeerde: groen als de fout komt, rood als hij uitblijft.
 
@@ -162,7 +162,7 @@ Rood, en terecht. `float(None)` geeft geen `ValueError` maar een `TypeError`, en
 
 Let op wat er níet staat: nergens "MeetFout verwacht". pytest vergelijkt hier niets, hij laat de andere fout gewoon door. Dat het de verkeerde soort is, lees je zelf af aan de onderste `E`-regel: daar staat `TypeError`, en jij had om `MeetFout` gevraagd. Bij de tweede rij zei pytest het nog zelf (`DID NOT RAISE`); hier moet jij het zien.
 
-De regel uit deel C geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
+De regel uit [deel C](code/llm_client-c.md) geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
 
 Eigenlijk is `pytest.raises` dus een `except` met één controle extra: als er níets te vangen viel, is dát de fout.
 
@@ -271,7 +271,7 @@ def test_assert_na_de_fout() -> None:
         assert False, "deze regel wordt nooit bereikt"
 ```
 
-`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit (deel C: een `raise` verlaat het blok), dus de regel eronder komt nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in les 02i.
+`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit ([deel C](code/llm_client-c.md): een `raise` verlaat het blok), dus de regel eronder komt nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in [les 02i](02i-de-gevangen-fout-en-zijn-oorzaak.md).
 
 ## 7. Zelf proberen
 

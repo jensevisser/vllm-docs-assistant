@@ -43,7 +43,7 @@ Goed om te weten, ook in dit bestand: `"editor.formatOnSave": true` met Ruff als
 
 Ingesteld in [`scripts/pdf-stijl.css`](../../scripts/pdf-stijl.css): Inter voor tekst, JetBrains Mono voor code, ligaturen uit. De lettertypen zitten ín de PDF, dus lezen op een andere computer werkt zonder installatie. **Bouwen** kan alleen goed op een computer waar ze geïnstalleerd zijn; anders valt het boek terug op DejaVu.
 
-Na een wissel van lettertype controleren op FM-002 (Chrome verkleint stil de hele PDF). Dit telt hoe vaak elke woordhoogte voorkomt; de bovenste is de lopende tekst:
+Na een wissel van lettertype controleren op [FM-002](../../FAILURE_MODES.md#fm-002-chrome-verkleint-de-hele-pdf-zonder-melding) (Chrome verkleint stil de hele PDF). Dit telt hoe vaak elke woordhoogte voorkomt; de bovenste is de lopende tekst:
 
 ```bash
 pdftotext -bbox pdf/studieboek.pdf - | awk -F'"' '/<word/{n[sprintf("%.2f",$8-$4)]++} END{for(h in n) print n[h], h}' | sort -rn | head -1

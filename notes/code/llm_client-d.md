@@ -10,13 +10,13 @@
   4. resultaat teruggeven          (regels 69–95, en ChatResult op 18)   ← dit deel (D)
 ```
 
-**Wat je al weet:** hoe `chat()` het verzoek verstuurt (`llm_client-a.md`) en fouten opvangt en vertaalt (`llm_client-b.md`, `llm_client-c.md`). Uit les 02a weet je dat `response.json()` het antwoord van Ollama omzet naar een dict, `data`.
+**Wat je al weet:** hoe `chat()` het verzoek verstuurt ([`llm_client-a.md`](llm_client-a.md)) en fouten opvangt en vertaalt ([`llm_client-b.md`](llm_client-b.md), [`llm_client-c.md`](llm_client-c.md)). Uit [les 02a](../02a-vraag-en-antwoord-over-http.md) weet je dat `response.json()` het antwoord van Ollama omzet naar een dict, `data`.
 
 **Waarom dit deel:** als alles goed ging, heeft `chat()` nu een dict van Ollama. Dat wordt niet zomaar doorgegeven, maar omgezet naar een eigen, klein object: `ChatResult`. Waarom, en hoe, is dit deel. Daarna ken je het hele bestand, en draai je het zelf.
 
 **Na dit deel kun je:**
 - uitleggen hoe `chat()` de duur van een aanroep meet;
-- schakel 5 uit les 02c in de code aanwijzen;
+- schakel 5 uit [les 02c](../02c-wat-er-mis-kan-gaan.md) in de code aanwijzen;
 - een `@dataclass` lezen en zelf maken;
 - uitleggen waarom `chat()` een `ChatResult` teruggeeft en niet de dict van Ollama.
 
@@ -32,9 +32,9 @@ Open [`src/llm_client.py`](../../src/llm_client.py) er weer naast.
     seconds = time.perf_counter() - start   # regel 69, ná het try-blok
 ```
 
-`time.perf_counter()` is een nauwkeurige stopwatch: hij geeft een tijd in seconden. Je leest hem af vóór het verzoek en erna, en het verschil is de verstreken tijd. Daar zit dus alles in: het versturen, eventueel een koude start (les 02b), het genereren en het terugsturen.
+`time.perf_counter()` is een nauwkeurige stopwatch: hij geeft een tijd in seconden. Je leest hem af vóór het verzoek en erna, en het verschil is de verstreken tijd. Daar zit dus alles in: het versturen, eventueel een koude start ([les 02b](../02b-streaming-en-timeouts.md)), het genereren en het terugsturen.
 
-Regel 69 staat ná het hele `try / except / finally`-blok. Je komt er alleen als er geen fout was: bij een fout is `chat()` al gestopt met een `LLMError` (deel C). Een mislukte aanroep krijgt dus geen tijd.
+Regel 69 staat ná het hele `try / except / finally`-blok. Je komt er alleen als er geen fout was: bij een fout is `chat()` al gestopt met een `LLMError` ([deel C](llm_client-c.md)). Een mislukte aanroep krijgt dus geen tijd.
 
 **Waarom zelf meten, als Ollama zelf `total_duration` meestuurt?** Aan het eind van Sprint 0 (les 05) praten we ook via de OpenAI-compatibele route, en die stuurt geen duur mee. Met een eigen stopwatch meten we op beide routes op dezelfde manier. Ollama's eigen tijden, zoals `load_duration`, gooien we niet weg; zie sectie 4.
 
@@ -46,7 +46,7 @@ Regel 69 staat ná het hele `try / except / finally`-blok. Je komt er alleen als
         raise LLMError(f"Onverwacht antwoord, geen message.content: {data}")
 ```
 
-Dit is de laatste schakel uit les 02c: het antwoord is geldige JSON, maar staat het verwachte veld er ook in?
+Dit is de laatste schakel uit [les 02c](../02c-wat-er-mis-kan-gaan.md): het antwoord is geldige JSON, maar staat het verwachte veld er ook in?
 
 **Eerst: JSON kan nesten.** De waarde die bij de sleutel `message` hoort, is zelf weer een dict. Zo zit het antwoord van Ollama in elkaar (echt gemeten):
 
@@ -62,10 +62,10 @@ data                        ← dict (het hele antwoord)
 
 Bij `data["eval_count"]` krijg je dus een getal, maar bij `data["message"]` een hele nieuwe dict. Daarom zijn er twee stappen nodig om bij de tekst te komen: eerst de doos `message` pakken, dan daarin `content`. En `isinstance(message, dict)` vraagt niets over de naam `message`, maar over het ding waar die naam naar wijst — zie *Naam versus ding* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
 
-- **`data.get("message")`** haalt het veld `message` op. Bestaat het niet, dan krijg je `None` in plaats van een fout. Met `data["message"]` zou je een `KeyError` krijgen, de fout uit les 02a.
+- **`data.get("message")`** haalt het veld `message` op. Bestaat het niet, dan krijg je `None` in plaats van een fout. Met `data["message"]` zou je een `KeyError` krijgen, de fout uit [les 02a](../02a-vraag-en-antwoord-over-http.md).
 - **`isinstance(message, dict)`** vraagt: is `message` een dict? Bij een vreemd antwoord kan het `None` zijn, of iets anders.
 - **`"content" not in message`** vraagt: ontbreekt het veld `content` in dat dict?
-- Klopt één van beide niet, dan gooit `chat()` een `LLMError` (deel C), met het hele antwoord in de melding, zodat je kunt zien wat er wél kwam.
+- Klopt één van beide niet, dan gooit `chat()` een `LLMError` ([deel C](llm_client-c.md)), met het hele antwoord in de melding, zodat je kunt zien wat er wél kwam.
 
 **Waarom `or` en niet `and`?** Omdat dit een *afkeurregel* is: achter de `if` staat een `raise`. Voor afkeuren is één reden genoeg — geen dict, óf geen `content`. Zou je opschrijven dat alles in orde is, dan krijg je automatisch `and`:
 
@@ -87,7 +87,7 @@ Deze controle staat niet in het `try`-blok, omdat het hier geen fout van httpx i
 
 Een **dataclass** is een class die je gebruikt om een paar gegevens bij elkaar te houden. Je schrijft alleen op welke velden er zijn en van welk type. Python maakt de rest zelf: een `__init__` om het object te maken, en een nette weergave bij `print`.
 
-**Klein los voorbeeld** (echt gedraaid, `voorbeelden/meting_dataclass.py`):
+**Klein los voorbeeld** (echt gedraaid, [`voorbeelden/meting_dataclass.py`](voorbeelden/meting_dataclass.py)):
 
 ```python
 from dataclasses import dataclass
@@ -191,8 +191,8 @@ Links staan onze namen, rechts die van Ollama. Dit is de **enige plek** in het p
     return result
 ```
 
-- **`logger.info(...)`** (deel A) schrijft één regel per aanroep. Er staan `%s` en `%.2f` in plaats van een f-string met `{...}`. Dat is een afspraak bij logging: de logger vult de plekken zelf in, met de waarden die erachter staan, en alleen als het bericht ook echt getoond wordt. `%s` betekent "vul hier een waarde in", `%.2f` "een getal met 2 decimalen".
-- **Twee waarschuwingen:** bij een afgekapt antwoord (les 01a), en als het model toch heeft gedacht, wat niet zou mogen omdat we `think: false` sturen (deel A; wat "denken" bij een model is, komt in les 03).
+- **`logger.info(...)`** ([deel A](llm_client-a.md)) schrijft één regel per aanroep. Er staan `%s` en `%.2f` in plaats van een f-string met `{...}`. Dat is een afspraak bij logging: de logger vult de plekken zelf in, met de waarden die erachter staan, en alleen als het bericht ook echt getoond wordt. `%s` betekent "vul hier een waarde in", `%.2f` "een getal met 2 decimalen".
+- **Twee waarschuwingen:** bij een afgekapt antwoord ([les 01a](../01a-tokens-en-genereren.md)), en als het model toch heeft gedacht, wat niet zou mogen omdat we `think: false` sturen ([deel A](llm_client-a.md); wat "denken" bij een model is, komt in les 03).
 - **`return result`** geeft het `ChatResult` terug aan wie `chat()` aanriep.
 
 ## 6. Zelf proberen: `chat()` draaien
@@ -215,7 +215,7 @@ print(r.tokens_in, r.tokens_out, round(r.seconds, 2), r.done_reason)
 3. een antwoord van één zin over vLLM;
 4. een regel met vier waarden: tokens in, tokens uit, de duur in seconden, en `stop`.
 
-De precieze getallen en de tekst staan pas vast als je het draait. Bij een test op 25 oktober kwam er `22 53 4.28 stop` uit; die 4,28 s was een koude start. Draai je het twee keer kort na elkaar, dan is de tweede keer veel sneller (les 02b).
+De precieze getallen en de tekst staan pas vast als je het draait. Bij een test op 25 oktober kwam er `22 53 4.28 stop` uit; die 4,28 s was een koude start. Draai je het twee keer kort na elkaar, dan is de tweede keer veel sneller ([les 02b](../02b-streaming-en-timeouts.md)).
 
 **Speelopdracht (optioneel):** zet aan het eind van het commando, vóór het laatste aanhalingsteken, de regel `r.content = 'iets anders'`. Draai het opnieuw. Let op welke foutmelding je onderaan krijgt, en vergelijk die met het `Meting`-voorbeeld in sectie 4.
 
@@ -229,4 +229,4 @@ De precieze getallen en de tekst staan pas vast als je het draait. Bij een test 
 
 ## 8. Wat nu
 
-Na het draaien is bouwstap 1 klaar. Daarna volgt **bouwstap 2**: tests voor `chat()` met een nep-server. Die bootsen de vijf schakels uit les 02c na, en dichten het gat uit deel C.
+Na het draaien is bouwstap 1 klaar. Daarna volgt **bouwstap 2**: tests voor `chat()` met een nep-server. Die bootsen de vijf schakels uit [les 02c](../02c-wat-er-mis-kan-gaan.md) na, en dichten het gat uit [deel C](llm_client-c.md).

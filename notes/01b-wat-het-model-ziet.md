@@ -10,9 +10,9 @@
   5 vragen ──▶ meetlat ──▶ chat() ──▶ Ollama ──▶ [ MODEL ]  ◀── deze les
 ```
 
-**Wat je al weet:** het model knipt tekst in tokens, berekent een kansverdeling over het volgende token, en bouwt zo token voor token een antwoord op (`01a-tokens-en-genereren.md`).
+**Wat je al weet:** het model knipt tekst in tokens, berekent een kansverdeling over het volgende token, en bouwt zo token voor token een antwoord op ([`01a-tokens-en-genereren.md`](01a-tokens-en-genereren.md)).
 
-**Waarom dit nu:** in les 01a keken we naar *hoe* het model schrijft. Nu kijken we naar *waar het mee werkt*: wat ziet het precies op het moment dat je een vraag stelt, en wat niet?
+**Waarom dit nu:** in [les 01a](01a-tokens-en-genereren.md) keken we naar *hoe* het model schrijft. Nu kijken we naar *waar het mee werkt*: wat ziet het precies op het moment dat je een vraag stelt, en wat niet?
 
 Dat is de kern van alles wat met RAG te maken heeft. RAG draait er straks om dat je de juiste tekst in beeld van het model brengt.
 
@@ -28,7 +28,7 @@ Dat is de kern van alles wat met RAG te maken heeft. RAG draait er straks om dat
 
 Drie dingen die we zagen en die nog niet verklaard zijn:
 
-1. Onze vraag van 7 woorden telde **24 tokens**. Les 01a verklaarde een deel: woorden worden soms in meerdere stukjes geknipt. Maar 7 woorden worden geen 24 tokens alleen door knippen.
+1. Onze vraag van 7 woorden telde **24 tokens**. [Les 01a](01a-tokens-en-genereren.md) verklaarde een deel: woorden worden soms in meerdere stukjes geknipt. Maar 7 woorden worden geen 24 tokens alleen door knippen.
 2. `ollama show qwen3.5:9b` meldt **context length 262144**, maar direct na een aanroep meldt `ollama ps` **CONTEXT 4096**. Wat betekenen die getallen, en welke geldt?
 3. Het model gaf een vloeiend antwoord over vLLM. Maar hoe weet het iets over vLLM, en wat gebeurt er als je vraagt naar iets dat het niet weet?
 
@@ -45,7 +45,7 @@ Als je Ollama een vraag stuurt, stuur je geen losse tekst, maar een lijstje beri
 - `user`: wat jij vraagt;
 - `assistant`: wat het model eerder antwoordde.
 
-Het model zelf kent geen rollen en geen lijstjes. Het kent alleen een rij tokens (les 01a). Daarom zet Ollama je berichten om in één doorlopende tekst, met speciale markeringen ertussen die zeggen "hier begint een bericht van de gebruiker", "hier eindigt het" en "hier begint het antwoord van de assistent".
+Het model zelf kent geen rollen en geen lijstjes. Het kent alleen een rij tokens ([les 01a](01a-tokens-en-genereren.md)). Daarom zet Ollama je berichten om in één doorlopende tekst, met speciale markeringen ertussen die zeggen "hier begint een bericht van de gebruiker", "hier eindigt het" en "hier begint het antwoord van de assistent".
 
 Schematisch (de echte markeringen zien er per model anders uit):
 
@@ -61,7 +61,7 @@ Dat verklaart raadsel 1: de 7 woorden zijn misschien 10 à 12 tokens (schatting)
 
 ### Stap 2 — Geen geheugen tussen aanroepen
 
-Elke aanroep begint blanco. Het model onthoudt niets van een vorige vraag. De vaste getallen van het model (de 9 miljard uit les 01a) veranderen ook niet door jouw gesprek; het model leert er niets van.
+Elke aanroep begint blanco. Het model onthoudt niets van een vorige vraag. De vaste getallen van het model (de 9 miljard uit [les 01a](01a-tokens-en-genereren.md)) veranderen ook niet door jouw gesprek; het model leert er niets van.
 
 Hoe kan een chatprogramma dan een gesprek voeren? Doordat het bij elke nieuwe vraag **de hele geschiedenis opnieuw meestuurt**:
 
@@ -77,7 +77,7 @@ Voor onze meetlat is dit juist handig: elke vraag wordt los gesteld, zonder gesc
 
 ### Stap 3 — Het context window: hoeveel past er in de rij
 
-De rij tokens kan niet onbeperkt lang zijn. Het maximale aantal tokens dat het model in één keer kan bekijken heet het **context window**. Het geldt voor **vraag en antwoord samen**: elk token van het antwoord wordt immers ook achter de rij geplakt (les 01a).
+De rij tokens kan niet onbeperkt lang zijn. Het maximale aantal tokens dat het model in één keer kan bekijken heet het **context window**. Het geldt voor **vraag en antwoord samen**: elk token van het antwoord wordt immers ook achter de rij geplakt ([les 01a](01a-tokens-en-genereren.md)).
 
 Nu raadsel 2:
 - **262.144** (`ollama show`) is wat het model maximaal *kán*. Daarvoor is het getraind.
@@ -103,7 +103,7 @@ Buiten de rij tokens heeft het model maar één bron: wat het tijdens de trainin
 
 Dat verklaart raadsel 3. Het model weet iets over vLLM, omdat er vóór de cutoff veel over vLLM geschreven is. Maar vLLM verandert snel: nieuwe opties, hernoemde instellingen, nieuwe functies. Die kent het model niet.
 
-En hier zit het gevaar: het model wéét niet dat het iets niet weet. Het doet wat het altijd doet: een plausibele voortzetting schrijven (les 01a). Vraag je naar een optie die na de cutoff is toegevoegd, dan krijg je een vloeiend antwoord, mogelijk met een verzonnen of verouderde optienaam. Zo'n zelfverzekerd fout antwoord heet een **hallucinatie**.
+En hier zit het gevaar: het model wéét niet dat het iets niet weet. Het doet wat het altijd doet: een plausibele voortzetting schrijven ([les 01a](01a-tokens-en-genereren.md)). Vraag je naar een optie die na de cutoff is toegevoegd, dan krijg je een vloeiend antwoord, mogelijk met een verzonnen of verouderde optienaam. Zo'n zelfverzekerd fout antwoord heet een **hallucinatie**.
 
 Dit is precies wat we in de nulmeting van Sprint 0 willen zien: bij welke vragen over vLLM gaat het model de mist in? En het is precies wat RAG oplost: de juiste passage uit de documentatie komt ín de rij tokens, dus in beeld van het model.
 
@@ -167,4 +167,4 @@ Ollama's 4096 tegenover de 262.144 van het model is als een scope die maar een d
 
 De meetlat stelt elke vraag los, zonder geschiedenis, zodat de metingen onafhankelijk zijn. En hij slaat bij elke aanroep het aantal tokens erin op, zodat ingekorte invoer opvalt.
 
-Met les 01a en 01b weet je nu wat er bínnen het model gebeurt. In les 02a stappen we één plek naar links op de kaart: hoe komt je vraag eigenlijk bij Ollama, en hoe komt het antwoord terug?
+Met [les 01a](01a-tokens-en-genereren.md) en 01b weet je nu wat er bínnen het model gebeurt. In [les 02a](02a-vraag-en-antwoord-over-http.md) stappen we één plek naar links op de kaart: hoe komt je vraag eigenlijk bij Ollama, en hoe komt het antwoord terug?

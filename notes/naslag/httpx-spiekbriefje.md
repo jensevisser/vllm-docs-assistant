@@ -1,7 +1,7 @@
 # httpx — spiekbriefje
 
 **httpx maakt van jouw dict een verzoek, laat het onderste laagje (het transport) dat wegbrengen, en geeft het antwoord terug als object. In een test vervang je alleen dat onderste laagje.**
-De uitleg staat in les [02f](../02f-httpx-van-dichtbij.md); het voorbeeld in `../code/voorbeelden/httpx_van_dichtbij.py`.
+De uitleg staat in les [02f](../02f-httpx-van-dichtbij.md); het voorbeeld in [`../code/voorbeelden/httpx_van_dichtbij.py`](../code/voorbeelden/httpx_van_dichtbij.py).
 
 ## De vijf stations
 
@@ -42,7 +42,7 @@ In een spion-test controleer je `.method`, `.url.path` en `json.loads(.content)`
 | `request.content` | `b'{"model":"qwen3.5:9b",...}'` (bytes; `json.loads` maakt er een dict van) | ja |
 | `request.extensions` | `{'timeout': {'connect': 120.0, 'read': 120.0, 'write': 120.0, 'pool': 120.0}}` | nee |
 
-Bekijken zonder versturen: `http.build_request("POST", "/api/chat", json=payload)`. Alles op een rij: `../code/voorbeelden/verzoek_van_binnen.py`.
+Bekijken zonder versturen: `http.build_request("POST", "/api/chat", json=payload)`. Alles op een rij: [`../code/voorbeelden/verzoek_van_binnen.py`](../code/voorbeelden/verzoek_van_binnen.py).
 
 **De headers** (vijf zet httpx altijd, de laatste twee komen van `json=`):
 
@@ -121,7 +121,7 @@ Beide sturen hetzelfde POST-verzoek. Vóór de punt staat bij `httpx.post` de mo
 | tijd per verzoek (gemeten, Ollama lokaal) | 4,3–5,6 ms | 0,9–1,1 ms |
 | geschikt voor | één losse aanroep, een snelle proef | alles in `src/`: testen, en herhaald praten met dezelfde server |
 
-`chat()` maakt bij elke aanroep een nieuwe Client; hergebruik krijg je pas als je zelf één Client meegeeft via `client=`. Uitleg en metingen: zijpad [02g](../02g-httpx-post-of-eigen-client.md); voorbeeld: `../code/voorbeelden/post_of_client.py`.
+`chat()` maakt bij elke aanroep een nieuwe Client; hergebruik krijg je pas als je zelf één Client meegeeft via `client=`. Uitleg en metingen: zijpad [02g](../02g-httpx-post-of-eigen-client.md); voorbeeld: [`../code/voorbeelden/post_of_client.py`](../code/voorbeelden/post_of_client.py).
 
 ## Valkuilen
 

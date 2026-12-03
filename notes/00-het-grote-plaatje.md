@@ -39,7 +39,7 @@ En we **meten** of het werkt, met een vaste lijst vragen waarvan we het juiste a
 
 Een taalmodel is een programma dat enorm veel tekst heeft gelezen en daardoor heel goed is in één ding: tekst op een plausibele manier voortzetten. Je geeft het een begin (je vraag), en het schrijft woord voor woord verder wat er waarschijnlijk volgt.
 
-Zo'n groot taalmodel heet een **LLM** (*Large Language Model*). In dit project draait het op je eigen computer, via Ollama. Hoe dat voortzetten precies werkt, is les 01a.
+Zo'n groot taalmodel heet een **LLM** (*Large Language Model*). In dit project draait het op je eigen computer, via Ollama. Hoe dat voortzetten precies werkt, is [les 01a](01a-tokens-en-genereren.md).
 
 Twee dingen zijn belangrijk om nu al te weten:
 - **Het zoekt niets op.** Het is geen database en geen zoekmachine. Alles wat het "weet", heeft het opgepikt tijdens het lezen.
@@ -180,4 +180,4 @@ Je kent dit uit het calibratielab:
 
 ## 9. Wat we hiermee gaan bouwen
 
-In Sprint 0 bouwen we het onderste deel van de kaart: de lijn van vragenlijst via `chat()` naar het model, en terug naar een resultatenbestand. Les 01a begint bij het model zelf: wat gebeurt er precies als je het een vraag stelt?
+In Sprint 0 bouwen we het onderste deel van de kaart: de lijn van vragenlijst via `chat()` naar het model, en terug naar een resultatenbestand. [Les 01a](01a-tokens-en-genereren.md) begint bij het model zelf: wat gebeurt er precies als je het een vraag stelt?

@@ -12,7 +12,7 @@
                        deze les: wat er onderweg mis kan gaan
 ```
 
-**Wat je al weet:** hoe een verzoek en een antwoord eruitzien, met de statuscode (`02a-vraag-en-antwoord-over-http.md`), waarom we `"stream": false` sturen en wat een timeout en een koude start zijn (`02b-streaming-en-timeouts.md`).
+**Wat je al weet:** hoe een verzoek en een antwoord eruitzien, met de statuscode ([`02a-vraag-en-antwoord-over-http.md`](02a-vraag-en-antwoord-over-http.md)), waarom we `"stream": false` sturen en wat een timeout en een koude start zijn ([`02b-streaming-en-timeouts.md`](02b-streaming-en-timeouts.md)).
 
 **Waarom dit nu:** de meetlat gaat straks tientallen vragen achter elkaar stellen. Gaat er bij vraag 17 iets mis, dan wil je in één oogopslag weten wát, en niet een halfuur in een foutmelding van zestig regels zoeken. Bovendien is deze les het testplan voor de eerstvolgende bouwstap.
 
@@ -67,9 +67,9 @@ Van het versturen van de vraag tot een bruikbaar antwoord gaat het door vijf sch
 | # | Schakel | Wat gaat er mis | Soort fout van httpx |
 |---|---|---|---|
 | 1 | **verbinding maken** | Ollama draait niet, of verkeerd poortnummer | `ConnectError` |
-| 2 | **wachten op het antwoord** | koude start of lang antwoord duurt langer dan de timeout (les 02b) | `ReadTimeout` |
-| 3 | **statuscode controleren** | model bestaat niet (`404`), kapot verzoek (`400`), fout in Ollama (`5xx`) (les 02a) | `HTTPStatusError` |
-| 4 | **JSON lezen** | de body is geen geldig JSON, bijvoorbeeld door streaming (les 02b) | `JSONDecodeError` |
+| 2 | **wachten op het antwoord** | koude start of lang antwoord duurt langer dan de timeout ([les 02b](02b-streaming-en-timeouts.md)) | `ReadTimeout` |
+| 3 | **statuscode controleren** | model bestaat niet (`404`), kapot verzoek (`400`), fout in Ollama (`5xx`) ([les 02a](02a-vraag-en-antwoord-over-http.md)) | `HTTPStatusError` |
+| 4 | **JSON lezen** | de body is geen geldig JSON, bijvoorbeeld door streaming ([les 02b](02b-streaming-en-timeouts.md)) | `JSONDecodeError` |
 | 5 | **inhoud controleren** | geldig JSON, maar het verwachte veld `message.content` ontbreekt | geen: dit controleert `chat()` zelf |
 
 Die volgorde is niet toevallig. Elke schakel kan pas als de vorige gelukt is: zonder verbinding geen antwoord, zonder antwoord geen statuscode, enzovoort. Faalt schakel 1, dan kom je nooit bij schakel 4.
@@ -80,7 +80,7 @@ Zonder die regel zou een `404` pas bij schakel 5 opvallen, als `message` ontbree
 
 ### Stap 3 — Eén eigen soort fout: `LLMError`
 
-`chat()` vangt de fouten van alle vijf schakels op, en gooit in plaats daarvan steeds dezelfde soort fout: **`LLMError`**. Die soort hebben we zelf gemaakt, in `src/llm_client.py`. De tekst verschilt per schakel en zegt wat er waarschijnlijk aan de hand is.
+`chat()` vangt de fouten van alle vijf schakels op, en gooit in plaats daarvan steeds dezelfde soort fout: **`LLMError`**. Die soort hebben we zelf gemaakt, in [`src/llm_client.py`](../src/llm_client.py). De tekst verschilt per schakel en zegt wat er waarschijnlijk aan de hand is.
 
 Echte meldingen van `chat()`:
 
@@ -192,4 +192,4 @@ De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **n
 
 Zo bootsen we alle vijf schakels na, ook schakel 4 en 5 die de echte Ollama bijna nooit laat zien, en controleren we dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait.
 
-Eerst gaan we terug naar bouwstap 1: jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, deel A tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.
+Eerst gaan we terug naar bouwstap 1: jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, [deel A](code/llm_client-a.md) tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.

@@ -26,7 +26,7 @@ Verder de vijf schakels die kunnen falen (les [02c](02c-wat-er-mis-kan-gaan.md),
 
 **Waarom deze les nu:** in bouwstap 2b veranderen we `chat()` op vijf punten — een vangnet voor fouten die er nu langs glippen, een smallere `except`, een betere waarschuwing, een extra controle op het antwoord, en `"truncate": false` in het verzoek. Elke wijziging kan iets anders breken, en met de hand ga je dat niet elke keer controleren.
 
-Eén opmerking over de volgorde: de eerste test staat al in de repo (bouwstap 2a), geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat; de theorie staat nu hier en in les 02e en 02f. Lees dus eerst deze drie lessen en daarna [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md).
+Eén opmerking over de volgorde: de eerste test staat al in de repo (bouwstap 2a), geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat; de theorie staat nu hier en in [les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Lees dus eerst deze drie lessen en daarna [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md).
 
 **Na deze les kun je:**
 - een testbestand lezen, draaien en de foutmelding van pytest van onder naar boven lezen;
@@ -116,7 +116,7 @@ FAILED notes/code/voorbeelden/test_meting_voorbeeld.py::test_volt_blijft_volt
 ========================= 1 failed, 1 passed in 0.03s ==========================
 ```
 
-Lees het van onderen, net als een foutmelding met lagen (les 02c, sectie 4 stap 4):
+Lees het van onderen, net als een foutmelding met lagen ([les 02c, sectie 4](02c-wat-er-mis-kan-gaan.md#4-hoe-het-werkt-stap-voor-stap) stap 4):
 
 1. onderaan: welke test faalde, en dat de andere wel slaagde;
 2. daarboven: in welk bestand en op welke regel;
@@ -279,7 +279,7 @@ In bouwstap 2b doen we de eerste variant, voor alle vijf de reparaties: eerst de
 
 Een maand later verbouw je de foutafhandeling, de timeout-melding gaat stuk, en geen enkele test wordt rood.
 
-Dit is dezelfde soort fout als een foutmodus die stil faalt (FM-001): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest in plaats van alleen de kleur — en als je de test één keer rood hebt gezien (stap 6).
+Dit is dezelfde soort fout als een foutmodus die stil faalt ([FM-001](../FAILURE_MODES.md#fm-001-ollama-kort-een-te-lange-prompt-stil-in)): niet een verkeerd antwoord, maar géén antwoord. Je merkt het alleen als je het **aantal** gedraaide tests leest in plaats van alleen de kleur — en als je de test één keer rood hebt gezien (stap 6).
 
 ## 7. Zelf proberen
 
@@ -304,7 +304,7 @@ Verwacht: alleen onze twee projecttests, `2 passed` — de stub uit bouwstap 2a 
 
 **Speelopdrachten** (optioneel):
 1. Verander in `test_volt_blijft_volt` de verwachte waarde in `10.0` en draai opnieuw. Let op de laatste zes regels.
-2. Hernoem in `test_tolerantie_voorbeeld.py` de functie `controleer_zonder_tolerantie` naar `test_zonder_tolerantie` en draai. Let op het getal in de melding. Hernoem daarna `controleer_met_een_fout_erin` en vergelijk de twee meldingen: wat zie je bij de tweede extra?
+2. Hernoem in [`test_tolerantie_voorbeeld.py`](code/voorbeelden/test_tolerantie_voorbeeld.py) de functie `controleer_zonder_tolerantie` naar `test_zonder_tolerantie` en draai. Let op het getal in de melding. Hernoem daarna `controleer_met_een_fout_erin` en vergelijk de twee meldingen: wat zie je bij de tweede extra?
 3. Hernoem `test_millivolt_wordt_volt` naar `controleer_millivolt` en draai opnieuw. Let op het getal achter `collected`.
 
 ## 8. Analogie
@@ -335,4 +335,4 @@ Een test doet hetzelfde met code: de procedure staat vast, de uitkomst is goed o
 
 Een test heeft een invoer nodig die vastligt. Dat is precies wat de echte Ollama niet geeft: hetzelfde model gaf met dezelfde prompt en dezelfde seed op 25 oktober 53 tokens en op 1 november 43.
 
-En twee van de vijf schakels uit les 02c kun je met de echte server helemaal niet maken. Daarom zetten we in de volgende les iets neps op de plaats van Ollama: les [02e](02e-de-nep-server.md).
+En twee van de vijf schakels uit [les 02c](02c-wat-er-mis-kan-gaan.md) kun je met de echte server helemaal niet maken. Daarom zetten we in de volgende les iets neps op de plaats van Ollama: les [02e](02e-de-nep-server.md).

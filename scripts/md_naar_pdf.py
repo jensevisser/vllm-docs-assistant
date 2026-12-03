@@ -77,21 +77,21 @@ def markeer_code(code: str, lang: str, attrs: str = "") -> str:
 
 
 def maak_parser(ankers: dict[Path, str] | None = None) -> MarkdownIt:
-    """ankers = {bronbestand: anker-id}; dan worden .md-links interne sprongen
-    binnen één gebundelde PDF. Zonder ankers wijzen ze naar het losse .pdf."""
+    """ankers = {bronbestand: anker-id}; dan worden links naar .md- en .py-bestanden
+    in het boek interne sprongen binnen één gebundelde PDF. Zonder ankers wijzen
+    .md-links naar het losse .pdf."""
 
     def link_open(self, tokens, idx, options, env) -> str:
         href = tokens[idx].attrGet("href") or ""
         if not href.startswith(("http://", "https://", "mailto:", "#")):
             pad, hekje, anker = href.partition("#")
-            if pad.endswith(".md"):
-                doel = None
-                if ankers is not None and (bron := env.get("bron")):
-                    kandidaat = (Path(bron).parent / pad).resolve()
-                    doel = ankers.get(kandidaat)
-                tokens[idx].attrSet(
-                    "href", f"#{doel}" if doel else f"{pad[:-3]}.pdf{hekje}{anker}"
-                )
+            doel = None
+            if ankers is not None and (bron := env.get("bron")):
+                doel = ankers.get((Path(bron).parent / pad).resolve())
+            if doel:
+                tokens[idx].attrSet("href", f"#{doel}")
+            elif pad.endswith(".md"):
+                tokens[idx].attrSet("href", f"{pad[:-3]}.pdf{hekje}{anker}")
         return self.renderToken(tokens, idx, options, env)
 
     md = MarkdownIt("commonmark", {"highlight": markeer_code})

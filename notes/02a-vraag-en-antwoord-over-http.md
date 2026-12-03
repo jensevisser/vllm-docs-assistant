@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** één plek naar links op de kaart. In les 01a en 01b keken we ín het model. Nu kijken we naar de pijlen tussen jouw Python-code en Ollama.
+**Waar we zijn:** één plek naar links op de kaart. In [les 01a](01a-tokens-en-genereren.md) en [01b](01b-wat-het-model-ziet.md) keken we ín het model. Nu kijken we naar de pijlen tussen jouw Python-code en Ollama.
 
 ```
   5 vragen ──▶ meetlat ──▶ chat() ══▶ Ollama ──▶ model
@@ -12,7 +12,7 @@
                             deze les: de dubbele pijlen
 ```
 
-**Wat je al weet:** wat het model doet met een vraag (`01a-tokens-en-genereren.md`) en wat het daarbij ziet (`01b-wat-het-model-ziet.md`). Je hebt Ollama via de CLI gebruikt, en de Python-library `requests` eerder gezien.
+**Wat je al weet:** wat het model doet met een vraag ([`01a-tokens-en-genereren.md`](01a-tokens-en-genereren.md)) en wat het daarbij ziet ([`01b-wat-het-model-ziet.md`](01b-wat-het-model-ziet.md)). Je hebt Ollama via de CLI gebruikt, en de Python-library `requests` eerder gezien.
 
 **Waarom dit nu:** de meetlat moet vijf vragen automatisch kunnen stellen, met vaste instellingen, en alles kunnen vastleggen. Typen in de CLI kan dat niet. Daarvoor moet je programma zelf met Ollama praten. Hoe dat gesprek eruitziet, is deze les.
 
@@ -80,7 +80,7 @@ curl -s -i http://localhost:11434/api/chat -d '{"model":"qwen3.5:9b","messages":
 - `-i` laat ook de kop van het antwoord zien, niet alleen de inhoud;
 - `-s` houdt `curl` zelf stil (geen voortgangsbalk).
 
-`"stream":false` en `"think":false` laten we nu even voor wat ze zijn. Die komen in les 02b en 03.
+`"stream":false` en `"think":false` laten we nu even voor wat ze zijn. Die komen in [les 02b](02b-streaming-en-timeouts.md) en 03.
 
 ### Stap 3 — Het antwoord
 
@@ -106,11 +106,11 @@ Het antwoord heeft drie delen:
 
 **2. De headers:** etiketten over het antwoord, hier "de inhoud is JSON, 323 tekens lang".
 
-**3. De body:** het eigenlijke antwoord. Daarin vind je terug wat je uit les 01a kent:
+**3. De body:** het eigenlijke antwoord. Daarin vind je terug wat je uit [les 01a](01a-tokens-en-genereren.md) kent:
 - `"content":"hallo"`: het antwoord zelf;
 - `"done_reason":"stop"`: het model was klaar, niet afgekapt;
 - `"eval_count":3`: drie tokens uit (`hal`, `lo`, het klaar-token);
-- `"prompt_eval_count":18`: 18 tokens in, de vraag plus de markeringen van het chat template (les 01b).
+- `"prompt_eval_count":18`: 18 tokens in, de vraag plus de markeringen van het chat template ([les 01b](01b-wat-het-model-ziet.md)).
 
 De tijden staan in **nanoseconden**: miljardsten van een seconde. `"total_duration":88002519` is dus 0,088 seconde. Dat is zo snel, omdat het model al in het videogeheugen zat. Bij de eerste aanroep van de dag duurt het langer.
 
@@ -173,7 +173,7 @@ Het antwoord-object heeft voor elk deel uit stap 3 een eigen onderdeel:
 
 ## 5. Knoppen en keuzes
 
-- **Endpoint `/api/chat` of `/api/generate`.** Ollama heeft ook `/api/generate`, dat één losse tekst aanneemt zonder rollen. Wij kiezen `/api/chat`: met berichten en rollen kun je een system-bericht meegeven (les 01b), en straks passages uit de documentatie (Sprint 1) en tool calls (Project 2).
+- **Endpoint `/api/chat` of `/api/generate`.** Ollama heeft ook `/api/generate`, dat één losse tekst aanneemt zonder rollen. Wij kiezen `/api/chat`: met berichten en rollen kun je een system-bericht meegeven ([les 01b](01b-wat-het-model-ziet.md)), en straks passages uit de documentatie (Sprint 1) en tool calls (Project 2).
 - **Het adres instelbaar houden.** `localhost:11434` is de standaard, maar Ollama kan ook op een andere computer of poort draaien. Daarom heeft `chat()` een parameter `base_url`, zodat je het adres kunt veranderen zonder de code aan te passen.
 - **`curl` naast Python.** Doet iets raars in Python, probeer dan hetzelfde verzoek met `curl`. Werkt het daar wel, dan zit het probleem in je Python-code. Werkt het daar ook niet, dan zit het in Ollama of in het verzoek zelf. Zo halveer je het zoekgebied.
 
@@ -210,7 +210,7 @@ Als je ooit een meetinstrument via een netwerk- of GPIB-aansluiting hebt aangest
 | foutcode uit het instrument (`-113, "Undefined header"`) | statuscode (`404`, `400`) |
 
 **Waar de vergelijking ophoudt:**
-- Een instrument onthoudt instellingen tussen commando's: eerst `CONF:VOLT:DC 10`, daarna `READ?`. Ollama onthoudt niets tussen twee verzoeken (les 01b). Elk verzoek moet alles bevatten: model, berichten en instellingen.
+- Een instrument onthoudt instellingen tussen commando's: eerst `CONF:VOLT:DC 10`, daarna `READ?`. Ollama onthoudt niets tussen twee verzoeken ([les 01b](01b-wat-het-model-ziet.md)). Elk verzoek moet alles bevatten: model, berichten en instellingen.
 - SCPI-commando's verschillen per merk en type instrument. HTTP en JSON zijn één wereldwijde standaard; dezelfde kennis werkt voor Ollama, voor vLLM en voor vrijwel elke webdienst.
 
 ## 8. Samenvatting
@@ -232,4 +232,4 @@ Als je ooit een meetinstrument via een netwerk- of GPIB-aansluiting hebt aangest
 
 ## 9. Wat we hiermee gaan bouwen
 
-Dit is precies wat `chat()` in `src/llm_client.py` doet: een `POST` naar `/api/chat` met een JSON-body, en het JSON-antwoord terug als dict. In les 02b kijken we naar twee dingen die we in het `curl`-commando nog even negeerden: waarom we `"stream": false` meesturen, en hoe lang de client mag wachten op een antwoord.
+Dit is precies wat `chat()` in [`src/llm_client.py`](../src/llm_client.py) doet: een `POST` naar `/api/chat` met een JSON-body, en het JSON-antwoord terug als dict. In [les 02b](02b-streaming-en-timeouts.md) kijken we naar twee dingen die we in het `curl`-commando nog even negeerden: waarom we `"stream": false` meesturen, en hoe lang de client mag wachten op een antwoord.

@@ -4,13 +4,13 @@
 
 ## 1. Inleiding
 
-**Waar we zijn:** op de kaart van les 00 (`00-het-grote-plaatje.md`) zitten we helemaal rechts, bij het model zelf.
+**Waar we zijn:** op de kaart van [les 00](00-het-grote-plaatje.md) (`00-het-grote-plaatje.md`) zitten we helemaal rechts, bij het model zelf.
 
 ```
   5 vragen ──▶ meetlat ──▶ chat() ──▶ Ollama ──▶ [ MODEL ]  ◀── deze les
 ```
 
-**Wat je al weet:** een LLM zet tekst plausibel voort, zoekt niets op, en zijn kennis stopt op een datum (les 00).
+**Wat je al weet:** een LLM zet tekst plausibel voort, zoekt niets op, en zijn kennis stopt op een datum ([les 00](00-het-grote-plaatje.md)).
 
 **Waarom dit nu:** alles wat we straks meten (hoeveel tokens erin en eruit, hoe lang een antwoord duurt, waarom een antwoord wordt afgekapt) volgt uit hoe het model een antwoord maakt. Zonder dat beeld zijn de getallen in de meetlat alleen maar getallen.
 
@@ -36,7 +36,7 @@ Hier zitten twee raadsels in:
 1. De vraag heeft 7 woorden. Waar komen 24 "tokens" vandaan, en wat is een token eigenlijk?
 2. De vraag (24 tokens) was in 0,055 s verwerkt. Het antwoord (52 tokens) kostte 0,50 s: per token ongeveer vier keer zo lang. Waarom is uitvoer zoveel trager dan invoer?
 
-Na deze les kun je beide verklaren. Het eerste raadsel lossen we voor een deel op; de rest van de 24 komt in les 01b.
+Na deze les kun je beide verklaren. Het eerste raadsel lossen we voor een deel op; de rest van de 24 komt in [les 01b](01b-wat-het-model-ziet.md).
 
 ## 3. Het idee in het kort
 
@@ -167,4 +167,4 @@ Net zo kost een antwoord met meer tokens meer rondjes.
 
 Dit verklaart drie velden die de meetlat straks bij elk antwoord opslaat: het aantal tokens erin, het aantal tokens eruit, en `done_reason`. Daarmee zie je achteraf of een slecht antwoord echt slecht was of gewoon afgekapt.
 
-In les 01b kijken we naar wat het model ziet en wat niet: waar de rest van die 24 tokens vandaan komt, waarom het model niets onthoudt tussen twee vragen, en hoeveel tekst er maximaal in past.
+In [les 01b](01b-wat-het-model-ziet.md) kijken we naar wat het model ziet en wat niet: waar de rest van die 24 tokens vandaan komt, waarom het model niets onthoudt tussen twee vragen, en hoeveel tekst er maximaal in past.

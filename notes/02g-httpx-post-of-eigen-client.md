@@ -17,10 +17,10 @@
 **Wat je al weet:**
 - les [02a](02a-vraag-en-antwoord-over-http.md), stap 4: je eerste verzoek, met `httpx.post(...)` en de volledige URL;
 - rondleiding [deel A](code/llm_client-a.md): `chat()` maakt een Client (`http = client or httpx.Client(...)`) en verstuurt met `http.post("/api/chat", ...)`;
-- les 02f, stap 3: de Client geeft het verzoek door aan zijn transport, en in een test is dat `MockTransport`;
-- les 02f, stap 2 (*Wat er allemaal in zit*): de header `connection: keep-alive` en de timeout in `extensions`.
+- [les 02f, stap 3](02f-httpx-van-dichtbij.md#stap-3--het-transport-de-laag-die-echt-verstuurt-station-③): de Client geeft het verzoek door aan zijn transport, en in een test is dat `MockTransport`;
+- [les 02f, stap 2](02f-httpx-van-dichtbij.md#stap-2--heen-van-dict-naar-verzoek-station-①-en-②) (*Wat er allemaal in zit*): de header `connection: keep-alive` en de timeout in `extensions`.
 
-**Waarom dit zijpad:** `httpx.post` en `http.post` lijken bijna hetzelfde. Toch bepaalt het verschil of je een nep-server kunt aansluiten. De kern daarvan staat al in les 02f, sectie 5: alleen een Client neemt een transport aan. Hier staat het waarom, met metingen, en wat het hergebruiken van de verbinding betekent voor bouwstap 4.
+**Waarom dit zijpad:** `httpx.post` en `http.post` lijken bijna hetzelfde. Toch bepaalt het verschil of je een nep-server kunt aansluiten. De kern daarvan staat al in [les 02f, sectie 5](02f-httpx-van-dichtbij.md#5-knoppen-en-keuzes): alleen een Client neemt een transport aan. Hier staat het waarom, met metingen, en wat het hergebruiken van de verbinding betekent voor bouwstap 4.
 
 **Na deze les kun je:**
 - lezen wat er vóór de punt staat in `httpx.post` en in `http.post`;
@@ -31,7 +31,7 @@
 
 ## 2. Het probleem
 
-In les 02a stuurde je je eerste verzoek zo:
+In [les 02a](02a-vraag-en-antwoord-over-http.md) stuurde je je eerste verzoek zo:
 
 ```python
 response = httpx.post("http://localhost:11434/api/chat", json=payload)
@@ -45,7 +45,7 @@ response = http.post("/api/chat", json=payload)
 
 Twee regels die bijna hetzelfde lijken. Allebei `post`, allebei `json=payload`, en vooraan `httpx` tegenover `http`: één letter verschil. Toch kun je bij de eerste geen nep-server aansluiten, en bij de tweede wel.
 
-Een gedachte die makkelijk opkomt: het verschil zit in *POST*, en `httpx.post` is een snelle manier om iets naar een LLM te sturen. Dat klopt niet. POST is de methode van het verzoek (les 02a, stap 2), en beide regels sturen precies hetzelfde POST-verzoek. Het verschil zit in de Client.
+Een gedachte die makkelijk opkomt: het verschil zit in *POST*, en `httpx.post` is een snelle manier om iets naar een LLM te sturen. Dat klopt niet. POST is de methode van het verzoek ([les 02a, stap 2](02a-vraag-en-antwoord-over-http.md#stap-2--het-verzoek)), en beide regels sturen precies hetzelfde POST-verzoek. Het verschil zit in de Client.
 
 ## 3. Het idee in het kort
 
@@ -104,7 +104,7 @@ Bij A zit er dus óók een Client tussen. Je ziet hem alleen niet, je kunt hem n
 
 Voordat er een verzoek over de lijn kan, maken jouw programma en Ollama eerst een verbinding. Vergelijk het met bellen: eerst het nummer kiezen en wachten tot er wordt opgenomen, dan pas je vraag stellen. `httpx.post` belt voor elke vraag opnieuw en hangt na het antwoord op. Een eigen Client blijft aan de lijn, zodat de volgende vraag meteen kan.
 
-Dat is het tweede nieuwe begrip: **de verbinding hergebruiken** (in HTTP: *keep-alive*). De header `connection: keep-alive` uit les 02f vraagt de server daarom.
+Dat is het tweede nieuwe begrip: **de verbinding hergebruiken** (in HTTP: *keep-alive*). De header `connection: keep-alive` uit [les 02f](02f-httpx-van-dichtbij.md) vraagt de server daarom.
 
 Je kunt het zien gebeuren. Het echte transport (`HTTPTransport`, station ③) laat het werk over aan een pakket dat met httpx mee wordt geïnstalleerd: **httpcore**. Dat hoort dus bij station ③, en is geen extra laag op de kaart.
 
@@ -175,9 +175,9 @@ Over zeven runs kwam `httpx.post` uit op 4,3 tot 5,6 ms en de eigen Client op 0,
 | verbinding | elke keer opnieuw open en dicht | blijft open voor het volgende verzoek |
 | tijd per verzoek (gemeten) | 4,3–5,6 ms | 0,9–1,1 ms |
 
-**Wanneer welke?** `httpx.post` voor één losse aanroep of een snelle proef in de terminal, zoals in les 02a. Een eigen Client voor alles in `src/`: code die je wilt testen, en code die vaker met dezelfde server praat.
+**Wanneer welke?** `httpx.post` voor één losse aanroep of een snelle proef in de terminal, zoals in [les 02a](02a-vraag-en-antwoord-over-http.md). Een eigen Client voor alles in `src/`: code die je wilt testen, en code die vaker met dezelfde server praat.
 
-**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50) en sluit hem aan het eind (het `finally`-blok, deel B). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt; op dat punt doet `chat()` hetzelfde als `httpx.post`. Dat we toch een Client gebruiken, komt door twee andere rijen uit de tabel:
+**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50) en sluit hem aan het eind (het `finally`-blok, [deel B](code/llm_client-b.md)). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt; op dat punt doet `chat()` hetzelfde als `httpx.post`. Dat we toch een Client gebruiken, komt door twee andere rijen uit de tabel:
 1. **het transport:** zonder Client geen nep-server, en dus geen test zoals in bouwstap 2a;
 2. **adres en wachttijd op één plek:** `base_url` en `timeout` staan in de Client, niet in elke aanroep.
 
@@ -200,7 +200,7 @@ Voor de tijdmeting van `chat()` maakt het weinig uit: de stopwatch start pas ná
 response = httpx.post(base_url + "/api/chat", json=payload, timeout=timeout)
 ```
 
-Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats (les 02e, stap 2): de Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid.
+Dat werkt, tegen de echte Ollama. Maar hoe test je het zonder Ollama? Een transport meegeven gaat niet: dat is de `TypeError` uit stap 4. En `chat()` heeft dan geen parameter `client`, dus er is geen koppelplaats ([les 02e, stap 2](02e-de-nep-server.md#stap-2--de-koppelplaats-waar-je-de-nep-ertussen-zet)): de Client wordt binnenin gemaakt, onzichtbaar, en na één verzoek weggegooid.
 
 Om te testen moet je de code eerst ombouwen tot wat er nu staat: een Client die je van buiten kunt meegeven. Er bestaan trucs om `httpx.post` toch van buitenaf te vervangen (pytest heeft daar `monkeypatch` voor), maar dan verander je stilletjes een functie in een andere module. Een koppelplaats is eenvoudiger, en je ziet hem staan.
 
@@ -218,7 +218,7 @@ Verwacht: de vijf delen uit stap 1 tot en met 5, met dezelfde regels. De geheuge
 
 ## 8. Analogie
 
-In les 02f, sectie 8 was de Client de VISA-sessie met het adres van het instrument. Die vergelijking werkt hier verder.
+In [les 02f, sectie 8](02f-httpx-van-dichtbij.md#8-analogie) was de Client de VISA-sessie met het adres van het instrument. Die vergelijking werkt hier verder.
 
 In een meetprogramma open je een instrument één keer: je opent de VISA-sessie, en daarna stuur je zoveel `MEAS:VOLT:DC?` als je wilt over die ene sessie. Aan het eind sluit je hem. Je kunt ook voor elke meting een sessie openen en weer sluiten. Dat werkt, maar het kost elke keer tijd, en je moet elke keer het adres opnieuw opgeven.
 

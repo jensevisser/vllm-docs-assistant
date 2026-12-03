@@ -79,7 +79,7 @@ Vergeet je de haakjes bij een aanroep, dan krijg je geen foutmelding, maar de fu
 
 ### Zo komt de nep-server vóór httpx
 
-Een `httpx.Client` gaat niet zelf het netwerk op: hij geeft dat door aan een **transport**, de onderste laag (les 02f, stap 3). Dat onderdeel is verwisselbaar, en httpx levert er zelf een nep-versie bij: `httpx.MockTransport`. Die gaat niet het netwerk op, maar roept jouw functie aan en gebruikt wat die teruggeeft als antwoord.
+Een `httpx.Client` gaat niet zelf het netwerk op: hij geeft dat door aan een **transport**, de onderste laag ([les 02f, stap 3](../02f-httpx-van-dichtbij.md#stap-3--het-transport-de-laag-die-echt-verstuurt-station-③)). Dat onderdeel is verwisselbaar, en httpx levert er zelf een nep-versie bij: `httpx.MockTransport`. Die gaat niet het netwerk op, maar roept jouw functie aan en gebruikt wat die teruggeeft als antwoord.
 
 ```python
 def nep_ollama(request: httpx.Request) -> httpx.Response:   # regel 29
@@ -91,7 +91,7 @@ client = httpx.Client(
 )
 ```
 
-- **`nep_ollama`** is de callback, en daarmee de hele nep-server uit les 02e: twee regels. Hij krijgt het verzoek dat `chat()` verstuurde als `httpx.Request`, en geeft een `httpx.Response` terug — hier statuscode 200 met `ANTWOORD_OK` als JSON-body.
+- **`nep_ollama`** is de callback, en daarmee de hele nep-server uit [les 02e](../02e-de-nep-server.md): twee regels. Hij krijgt het verzoek dat `chat()` verstuurde als `httpx.Request`, en geeft een `httpx.Response` terug — hier statuscode 200 met `ANTWOORD_OK` als JSON-body.
 - **`httpx.MockTransport(nep_ollama)`** — hier staat de naam zonder haakjes: we geven de functie door, we roepen hem niet aan. httpx doet dat zelf, bij elk verzoek.
 - **`base_url="http://nep-ollama"`** moet erbij, ook al gaat er niets het netwerk op. `chat()` verstuurt naar het pad `/api/chat`, en httpx moet daar een volledige URL van kunnen maken. Laat je `base_url` weg, dan krijg je een onduidelijke fout die niets met je test te maken heeft. De naam zelf doet niet mee: er is geen server met die naam, en dat hoeft ook niet.
 - **`nep_ollama` staat ín de testfunctie.** Een `def` binnen een `def` mag, en zo houdt elke test zijn eigen nep-server met zijn eigen antwoord naast zich. In bouwstap 2b hebben we er vijf verschillende nodig.
@@ -134,12 +134,12 @@ Regel 39 ruimt de client op. `chat()` doet dat zelf niet bij een meegegeven clie
     assert result.raw == ANTWOORD_OK           # regel 47
 ```
 
-Dit is schakel 5 uit les 02c van de goede kant bekeken: het antwoord is geldig, en nu moet elk veld op de juiste plek in `ChatResult` staan. De vertaalslag die `chat()` maakt, ligt hiermee regel voor regel vast: `prompt_eval_count` → `tokens_in` (18), `eval_count` → `tokens_out` (3). Draait iemand die twee ooit per ongeluk om, dan valt de test om.
+Dit is schakel 5 uit [les 02c](../02c-wat-er-mis-kan-gaan.md) van de goede kant bekeken: het antwoord is geldig, en nu moet elk veld op de juiste plek in `ChatResult` staan. De vertaalslag die `chat()` maakt, ligt hiermee regel voor regel vast: `prompt_eval_count` → `tokens_in` (18), `eval_count` → `tokens_out` (3). Draait iemand die twee ooit per ongeluk om, dan valt de test om.
 
 Twee regels verdienen aandacht:
 
-- **Regel 46** eist geen vaste waarde, want de duur van een aanroep ligt niet vast — ook niet tegen een nep-server (les 02d, sectie 5). We controleren alleen dat het veld met iets zinnigs gevuld is.
-- **Regel 47** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd (deel D, sectie 4) en daarmee ligt het nu vast.
+- **Regel 46** eist geen vaste waarde, want de duur van een aanroep ligt niet vast — ook niet tegen een nep-server ([les 02d, sectie 5](../02d-tests-en-pytest.md#5-knoppen-en-keuzes)). We controleren alleen dat het veld met iets zinnigs gevuld is.
+- **Regel 47** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd ([deel D, sectie 4](llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie)) en daarmee ligt het nu vast.
 
 ### Wat de nep-server binnenkrijgt
 
@@ -167,7 +167,7 @@ E   ModuleNotFoundError: No module named 'src'
 
 Python zoekt een module `src` in een lijst mappen, en de projectmap zat daar niet bij: pytest laadt het testbestand vanuit `tests/`. Zelf starten we met `uv run python -c ...` wél in de projectmap, en dan werkt `from src.llm_client import ...` juist — vandaar dat dit pas nu opviel.
 
-De oplossing staat in `pyproject.toml`, naast de `testpaths` uit les 02d:
+De oplossing staat in `pyproject.toml`, naast de `testpaths` uit [les 02d](../02d-tests-en-pytest.md):
 
 ```toml
 [tool.pytest.ini_options]
@@ -219,13 +219,13 @@ Die twee knoppen ken je uit [deel A](llm_client-a.md), *Regels 43–49 — Het v
 
 Wat `request` precies is en wat erin zit, staat in les [02f](../02f-httpx-van-dichtbij.md), stap 2.
 
-*Gedaan op 24 november 2026:* `test_chat_verstuurt_juiste_verzoek` in `tests/test_llm_client.py`. Groen, en rood (`KeyError: 'stream'`) zodra `"stream": False` uit `chat()` verdwijnt, terwijl de stub-test groen bleef.
+*Gedaan op 24 november 2026:* `test_chat_verstuurt_juiste_verzoek` in [`tests/test_llm_client.py`](../../tests/test_llm_client.py). Groen, en rood (`KeyError: 'stream'`) zodra `"stream": False` uit `chat()` verdwijnt, terwijl de stub-test groen bleef.
 
 Zeg het maar als je wilt dat ik hem voordoe, of "review" als je hem geschreven hebt.
 
 ## 7. Samenvatting
 
-**Kern:** de nep-server uit les 02e is in de praktijk een functie die een `httpx.Response` teruggeeft, meegegeven aan `httpx.MockTransport` en via de `client`-parameter in `chat()` gezet. Onze test stuurt het gemeten antwoord uit les 02a erdoor en legt met zeven `assert`-regels vast dat elk veld op de juiste plek in `ChatResult` komt. `pythonpath = ["."]` zorgt dat pytest `src` kan vinden.
+**Kern:** de nep-server uit [les 02e](../02e-de-nep-server.md) is in de praktijk een functie die een `httpx.Response` teruggeeft, meegegeven aan `httpx.MockTransport` en via de `client`-parameter in `chat()` gezet. Onze test stuurt het gemeten antwoord uit [les 02a](../02a-vraag-en-antwoord-over-http.md) erdoor en legt met zeven `assert`-regels vast dat elk veld op de juiste plek in `ChatResult` komt. `pythonpath = ["."]` zorgt dat pytest `src` kan vinden.
 
 **Begrippen:** functie als argument (*callback*) · transport · `httpx.MockTransport` · `pythonpath`.
 
@@ -235,4 +235,4 @@ Zeg het maar als je wilt dat ik hem voordoe, of "review" als je hem geschreven h
 
 ## 8. Wat nu
 
-Bouwstap 2b doet de andere kant: de faalschakels uit les 02c, met één nieuw stuk gereedschap — testen *dát* er een fout komt (les [02h](../02h-testen-dat-er-een-fout-komt.md)). Daarna repareren we `chat()` op de vier punten die jij op 1 november zelf hebt gereproduceerd (ze staan in `VOORTGANG.md` onder *Open / wankel*), plus `"truncate": false` uit [FM-001](../../FAILURE_MODES.md).
+Bouwstap 2b doet de andere kant: de faalschakels uit [les 02c](../02c-wat-er-mis-kan-gaan.md), met één nieuw stuk gereedschap — testen *dát* er een fout komt (les [02h](../02h-testen-dat-er-een-fout-komt.md)). Daarna repareren we `chat()` op de vier punten die jij op 1 november zelf hebt gereproduceerd (ze staan in [`VOORTGANG.md`](../../VOORTGANG.md) onder *Open / wankel*), plus `"truncate": false` uit [FM-001](../../FAILURE_MODES.md).

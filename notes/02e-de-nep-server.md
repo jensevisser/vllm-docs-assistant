@@ -32,7 +32,7 @@
 
 ## 2. Het probleem
 
-We willen voor elk van de vijf schakels uit les 02c een test. Probeer dat eens met de echte Ollama.
+We willen voor elk van de vijf schakels uit [les 02c](02c-wat-er-mis-kan-gaan.md) een test. Probeer dat eens met de echte Ollama.
 
 **Schakel 4 en 5 kun je niet maken.** Schakel 4 is "de body is geen geldig JSON", schakel 5 is "het veld `message.content` ontbreekt". Ollama stuurt altijd keurig JSON met een `message` erin. Juist het gedrag van `chat()` bij een kapot antwoord wil je vastleggen, en de echte server weigert dat te leveren.
 
@@ -42,7 +42,7 @@ Hetzelfde geldt voor het gat uit [deel C](code/llm_client-c.md), sectie 6: om ee
 
 Een instrument dat uit zichzelf een andere waarde aanwijst, kun je niet gebruiken om iets anders te keuren.
 
-**Het is traag, en het is niet overal.** Een koude start kost seconden (les 02b) en 5,6 GB VRAM bij `num_ctx` 4096. Tests draai je tientallen keren per uur, en straks ook in een CI op GitHub, waar geen Ollama en geen videokaart staat.
+**Het is traag, en het is niet overal.** Een koude start kost seconden ([les 02b](02b-streaming-en-timeouts.md)) en 5,6 GB VRAM bij `num_ctx` 4096. Tests draai je tientallen keren per uur, en straks ook in een CI op GitHub, waar geen Ollama en geen videokaart staat.
 
 ## 3. Het idee in het kort
 
@@ -65,7 +65,7 @@ Het belangrijkste gevolg: de uitkomst van je test hangt nu alleen nog af van **j
 
 Een nep-server werkt alleen als je code een plek heeft waar iets anders ingeschoven kan worden. Die plek noemen we hier de **koppelplaats**.
 
-Kijk nog eens naar de ingang van `chat()` (rondleiding deel A):
+Kijk nog eens naar de ingang van `chat()` (rondleiding [deel A](code/llm_client-a.md)):
 
 ```python
 def chat(
@@ -85,7 +85,7 @@ En even verder:
     http = client or httpx.Client(base_url=base_url, timeout=timeout)
 ```
 
-Lees die regel nog eens met les 02d in je hoofd: *geef je een client mee, dan gebruikt `chat()` die; geef je er geen, dan maakt hij zelf een echte.* Dat is de hele truc. In productie laat je `client` leeg en gaat alles het netwerk op; in een test geef je een client mee die nergens naartoe gaat.
+Lees die regel nog eens met [les 02d](02d-tests-en-pytest.md) in je hoofd: *geef je een client mee, dan gebruikt `chat()` die; geef je er geen, dan maakt hij zelf een echte.* Dat is de hele truc. In productie laat je `client` leeg en gaat alles het netwerk op; in een test geef je een client mee die nergens naartoe gaat.
 
 Zonder die parameter zou `chat()` altijd zijn eigen echte verbinding maken en was hij **niet te testen** zonder Ollama. Dat is een ontwerpkeuze die je vooraf moet maken, en je ziet hem terug in bijna elk testbaar programma: wat van buiten komt (een verbinding, een klok, een bestand, een willekeurig getal) geef je mee in plaats van het binnenin te maken.
 
@@ -97,7 +97,7 @@ Nu het antwoord dat de nep-server teruggeeft. Hier zit een valkuil die een test 
 
 Verzin je zelf een JSON-structuur die lijkt op wat Ollama stuurt, dan test je je eigen verzinsel. Noem je het veld `tokens_in` terwijl Ollama `prompt_eval_count` stuurt, dan is je test groen en werkt `chat()` in het echt niet. De test bewijst dan alleen dat je code overeenkomt met je eigen aanname.
 
-Daarom geldt: **het nep-antwoord is een echt gemeten antwoord.** In onze test staat letterlijk het antwoord dat we in les [02a](02a-vraag-en-antwoord-over-http.md), sectie 4 van de echte server kregen, met de datum erbij in de repo. Voor de faalgevallen hetzelfde: de `404`-tekst in onze test is de tekst die Ollama echt stuurt als een model niet bestaat (les 02c, sectie 4 stap 3).
+Daarom geldt: **het nep-antwoord is een echt gemeten antwoord.** In onze test staat letterlijk het antwoord dat we in les [02a](02a-vraag-en-antwoord-over-http.md), sectie 4 van de echte server kregen, met de datum erbij in de repo. Voor de faalgevallen hetzelfde: de `404`-tekst in onze test is de tekst die Ollama echt stuurt als een model niet bestaat ([les 02c, sectie 4](02c-wat-er-mis-kan-gaan.md#4-hoe-het-werkt-stap-voor-stap) stap 3).
 
 ### Stap 4 — Stub of spion: antwoorden of ook meekijken
 
@@ -126,9 +126,9 @@ $ uv run pytest -q
 1 passed in 0.03s
 ```
 
-Groen. Toch is `chat()` nu stuk. Zonder `"stream": false` stuurt de echte Ollama het antwoord in losse regels (les [02b](02b-streaming-en-timeouts.md), stap 2), `response.json()` loopt vast op `Extra data` (les 02b, stap 3), en elke aanroep eindigt bij schakel 4: *Antwoord is geen geldige JSON (stream per ongeluk aan?)*.
+Groen. Toch is `chat()` nu stuk. Zonder `"stream": false` stuurt de echte Ollama het antwoord in losse regels (les [02b](02b-streaming-en-timeouts.md), stap 2), `response.json()` loopt vast op `Extra data` ([les 02b, stap 3](02b-streaming-en-timeouts.md#stap-3--waarom-responsejson-erop-vastloopt)), en elke aanroep eindigt bij schakel 4: *Antwoord is geen geldige JSON (stream per ongeluk aan?)*.
 
-Dat laatste heb ik nagebootst met het gestreamde antwoord uit les 02b als nep-antwoord. Zet de regel daarna terug (Ctrl+Z in VSCodium).
+Dat laatste heb ik nagebootst met het gestreamde antwoord uit [les 02b](02b-streaming-en-timeouts.md) als nep-antwoord. Zet de regel daarna terug (Ctrl+Z in VSCodium).
 
 **Een spion kijkt ook naar de heenweg.** Een spion doet alles wat een stub doet, een vast antwoord teruggeven, maar legt eerst opzij wat hij binnenkrijgt. Na de aanroep kijkt de test in dat opzijgelegde verzoek: stond `"stream": false` erin? Met een spion was de proef hierboven rood geworden.
 
@@ -215,7 +215,7 @@ Het optionele aanbod in bouwstap 2a, sectie 6, een test op `"stream": false` en 
 
 ### Stap 5 — De vijf schakels zijn het testplan
 
-De tabel uit les 02c, sectie 4 stap 2 is precies de lijst die we afwerken. Elke schakel krijgt zijn eigen nep-antwoord:
+De tabel uit [les 02c, sectie 4](02c-wat-er-mis-kan-gaan.md#4-hoe-het-werkt-stap-voor-stap) stap 2 is precies de lijst die we afwerken. Elke schakel krijgt zijn eigen nep-antwoord:
 
 | Schakel | Wat de nep-server doet | Verwacht |
 |---|---|---|
@@ -235,16 +235,16 @@ Een groene test met een nep-server zegt: *mijn code doet wat ik bedacht had, geg
 
 1. **Ollama kan veranderen.** Zou `done_reason` in een volgende versie `finish_reason` heten, dan blijven al onze tests groen en werkt de pijplijn niet meer.
 2. **Het stille gedrag van de echte server.** Dat een te lange prompt stil wordt ingekort met een nette `200 OK` ([FM-001](../FAILURE_MODES.md)) had geen enkele nep-test ooit gevonden. Dat is gemeten tegen de echte server, met de hand.
-3. **De inhoud van het model.** Of het antwoord ergens over gaat, meet je niet met tests maar met de evaluatieset (CLAUDE.md §6).
+3. **De inhoud van het model.** Of het antwoord ergens over gaat, meet je niet met tests maar met de evaluatieset ([CLAUDE.md §6](../CLAUDE.md#6-omgeving-harde-regels)).
 
-De opvang daarvoor is geen betere nep-server, maar een tweede soort controle ernaast: metingen tegen de echte server, **met een datum erbij**, vastgelegd in `FAILURE_MODES.md` en straks in `eval/`. Zo houden we twee gescheiden vangnetten: tests voor het leidingwerk, metingen voor de wereld.
+De opvang daarvoor is geen betere nep-server, maar een tweede soort controle ernaast: metingen tegen de echte server, **met een datum erbij**, vastgelegd in [`FAILURE_MODES.md`](../FAILURE_MODES.md) en straks in `eval/`. Zo houden we twee gescheiden vangnetten: tests voor het leidingwerk, metingen voor de wereld.
 
 ## 5. Knoppen en keuzes
 
 - **Nep of echt?** Allebei, maar gescheiden. De testsuite draait zonder Ollama, altijd, en is dus groen of rood om een reden die bij ons ligt. Een echte aanroep is een aparte, handmatige meting. Zet je ze door elkaar, dan krijg je een suite die soms rood is door iets buiten je code — en dan ga je rode tests negeren.
 - **Hoe echt moet het nep-antwoord zijn?** Zo echt als de velden die je code aanraakt. Je mag velden weglaten die `chat()` niet gebruikt, maar de velden die hij wél leest moeten exact heten en typen zoals in het gemeten antwoord.
 - **Eén nep-server per test of één voor alles?** Per test. Elke test heeft zijn eigen antwoord nodig (een `404`, een kapotte body), en een gedeelde nep-server die alles moet kunnen wordt al snel een tweede programma dat je zelf ook moet testen.
-- **Hoeveel schakels test je?** Alle vijf. Ze zijn allemaal al eens voorgekomen (les 02c), en het is per schakel maar een paar regels.
+- **Hoeveel schakels test je?** Alle vijf. Ze zijn allemaal al eens voorgekomen ([les 02c](02c-wat-er-mis-kan-gaan.md)), en het is per schakel maar een paar regels.
 
 ## 6. Waar het misgaat
 
@@ -257,7 +257,7 @@ De opvang daarvoor is geen betere nep-server, maar een tweede soort controle ern
 | Nep-server geeft nooit een fout, dus de foutafhandeling is nooit gedraaid | alleen het goede geval nagebootst |
 | Tests groen, maar je code verstuurt het verkeerde verzoek | alleen een stub: aan het antwoord zie je niet wat er heen ging; daar hoort een spion bij (stap 4) |
 
-**Uitgewerkt voorbeeld.** Stel dat we FM-001 nooit gemeten hadden en alleen nep-tests hadden. Onze nep-server geeft op elk verzoek een nette `200 OK` met een `message`. Dus ook bij een prompt van 6968 tokens: groen.
+**Uitgewerkt voorbeeld.** Stel dat we [FM-001](../FAILURE_MODES.md#fm-001-ollama-kort-een-te-lange-prompt-stil-in) nooit gemeten hadden en alleen nep-tests hadden. Onze nep-server geeft op elk verzoek een nette `200 OK` met een `message`. Dus ook bij een prompt van 6968 tokens: groen.
 
 In Sprint 1 bouwen we dan een RAG-prompt met tien passages, Ollama kort die stil in tot 2050 tokens, de instructie bovenaan valt weg, en het model antwoordt uit zijn eigen verouderde kennis. Alle tests groen, evaluatiescore omlaag, en geen enkele aanwijzing waar het aan ligt.
 
@@ -307,7 +307,7 @@ Het bewijst dat `chat()` doet wat we bedacht hadden; het bewijst niet dat Ollama
 
 ## 10. Wat we hiermee gaan bouwen
 
-In bouwstap 2a staat de eerste test al: het gemeten antwoord uit les 02a gaat door een nep-server heen, en zeven `assert`-regels leggen vast dat elk veld goed in `ChatResult` terechtkomt.
+In bouwstap 2a staat de eerste test al: het gemeten antwoord uit [les 02a](02a-vraag-en-antwoord-over-http.md) gaat door een nep-server heen, en zeven `assert`-regels leggen vast dat elk veld goed in `ChatResult` terechtkomt.
 
 Eerst zie je in les [02f](02f-httpx-van-dichtbij.md) waar zo'n nep-server in httpx precies inhaakt. Daarna lees je de uitleg van bouwstap 2a — [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md) — met de ene nieuwe constructie die daarvoor nodig is, en schrijf je zelf een spion (sectie 6).
 

@@ -13,14 +13,14 @@
   4. resultaat teruggeven      (regels 69–95, en ChatResult op regel 18)  ← deel D
 ```
 
-**Wat je al weet:** hoe `chat()` het verzoek opbouwt en verstuurt (`llm_client-a.md`). De foutketen van vijf schakels uit les 02c (`../02c-wat-er-mis-kan-gaan.md`): verbinding, wachten, statuscode, JSON lezen en inhoud.
+**Wat je al weet:** hoe `chat()` het verzoek opbouwt en verstuurt ([`llm_client-a.md`](llm_client-a.md)). De foutketen van vijf schakels uit [les 02c](../02c-wat-er-mis-kan-gaan.md) (`../02c-wat-er-mis-kan-gaan.md`): verbinding, wachten, statuscode, JSON lezen en inhoud.
 
-**Waarom dit deel:** les 02c vertelde wát `chat()` doet als het misgaat. Nu zie je hóé het opvangen van een fout in Python werkt, en waar dat in `chat()` staat.
+**Waarom dit deel:** [les 02c](../02c-wat-er-mis-kan-gaan.md) vertelde wát `chat()` doet als het misgaat. Nu zie je hóé het opvangen van een fout in Python werkt, en waar dat in `chat()` staat.
 
 **Na dit deel kun je:**
 - `try / except / finally` lezen en zelf gebruiken;
 - uitleggen waar een fout naartoe gaat als niemand hem opvangt;
-- aanwijzen welke `except` in `chat()` bij welke schakel uit les 02c hoort.
+- aanwijzen welke `except` in `chat()` bij welke schakel uit [les 02c](../02c-wat-er-mis-kan-gaan.md) hoort.
 
 **Python-constructies in dit deel (1):** `try / except / finally`, met als vervolg: waar een fout heen gaat ("naar boven").
 
@@ -28,7 +28,7 @@ Open [`src/llm_client.py`](../../src/llm_client.py) er weer naast. Op je spiekbr
 
 ## 2. Een fout opvangen: `try / except / finally` *(nieuwe constructie)*
 
-Als er in Python iets misgaat, stopt het programma met een foutmelding (les 02c). Met `try` kun je dat voorkomen:
+Als er in Python iets misgaat, stopt het programma met een foutmelding ([les 02c](../02c-wat-er-mis-kan-gaan.md)). Met `try` kun je dat voorkomen:
 - **`try`**: "probeer dit stuk";
 - **`except`**: "gaat het mis met deze soort fout, doe dan dit in plaats van te stoppen";
 - **`finally`**: "en dit doe je **altijd** aan het eind, of het nu goed ging of niet".
@@ -94,7 +94,7 @@ Traceback (most recent call last):
 ZeroDivisionError: division by zero
 ```
 
-Daarom lees je een traceback van onderen (les 02c): daar staat wat er misging.
+Daarom lees je een traceback van onderen ([les 02c](../02c-wat-er-mis-kan-gaan.md)): daar staat wat er misging.
 
 In ons project ziet de keten er straks zo uit:
 
@@ -127,22 +127,22 @@ In ons project ziet de keten er straks zo uit:
             http.close()
 ```
 
-Wat er bij de `...` staat, is voor deel C. Nu gaat het om de vorm.
+Wat er bij de `...` staat, is voor [deel C](llm_client-c.md). Nu gaat het om de vorm.
 
-**Het `try`-deel** bevat de drie regels uit deel A, plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit les 02c. `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout; zonder die regel zou httpx een `404` gewoon als antwoord teruggeven (les 02c, stap 2).
+**Het `try`-deel** bevat de drie regels uit [deel A](llm_client-a.md), plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit [les 02c](../02c-wat-er-mis-kan-gaan.md). `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout; zonder die regel zou httpx een `404` gewoon als antwoord teruggeven ([les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels)).
 
 **Er zijn vier `except`-regels**, één per schakel. Python kijkt ze van boven naar beneden langs, en de eerste die past, wordt uitgevoerd:
 
-| `except` | Schakel uit les 02c |
+| `except` | Schakel uit [les 02c](../02c-wat-er-mis-kan-gaan.md) |
 |---|---|
 | `httpx.TimeoutException` | 2: wachten duurde langer dan de timeout |
 | `httpx.ConnectError` | 1: geen verbinding |
 | `httpx.HTTPStatusError` | 3: statuscode is geen 2xx |
-| `ValueError` | 4: geen geldige JSON. De JSON-fout uit les 02b (`JSONDecodeError`) is een soort `ValueError` (gecontroleerd) |
+| `ValueError` | 4: geen geldige JSON. De JSON-fout uit [les 02b](../02b-streaming-en-timeouts.md) (`JSONDecodeError`) is een soort `ValueError` (gecontroleerd) |
 
-Hoe het kan dat één `except` meerdere fouten opvangt (`TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout`), zie je in deel C.
+Hoe het kan dat één `except` meerdere fouten opvangt (`TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout`), zie je in [deel C](llm_client-c.md).
 
-**Het `finally`-deel** sluit de verbinding. Een `httpx.Client` moet je sluiten als je klaar bent (deel A). Omdat het in `finally` staat, gebeurt dat **ook** als er een fout optrad. Anders bleef er bij elke mislukte aanroep een verbinding openstaan.
+**Het `finally`-deel** sluit de verbinding. Een `httpx.Client` moet je sluiten als je klaar bent ([deel A](llm_client-a.md)). Omdat het in `finally` staat, gebeurt dat **ook** als er een fout optrad. Anders bleef er bij elke mislukte aanroep een verbinding openstaan.
 
 Waarom `if client is None`? Alleen een client die `chat()` **zelf** heeft gemaakt, sluit `chat()` ook zelf. Een client die je meegeeft (in de tests) is van jou, en die sluit je zelf. Het principe: wie hem opent, sluit hem.
 
@@ -165,4 +165,4 @@ Let op welke `print`-regels wél en níet verschijnen, en vergelijk de traceback
 
 ## 7. Wat komt in deel C
 
-Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In deel C zie je hoe je zelf een fout gooit (`raise`), hoe je een eigen soort fout maakt, en hoe je een fout vertaalt naar een leesbare melding zonder de oorzaak kwijt te raken (`raise ... from e`).
+Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In [deel C](llm_client-c.md) zie je hoe je zelf een fout gooit (`raise`), hoe je een eigen soort fout maakt, en hoe je een fout vertaalt naar een leesbare melding zonder de oorzaak kwijt te raken (`raise ... from e`).

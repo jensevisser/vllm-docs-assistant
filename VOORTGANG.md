@@ -10,6 +10,7 @@ Wat werkt:      repo op GitHub (`vllm-docs-assistant`, branch `sprint-0-ollama-a
                 lessen in `notes/` (leesvolgorde bovenaan `notes/README.md`), rondleidingen en bouwuitleg in `notes/code/`, spiekbriefjes in `notes/naslag/` ·
                 alle lessen en rondleidingen doorgelicht op volgorde en ontbrekende kennis (27 november): volgorde klopt; verouderde uitvoer en verwijzingen hersteld ·
                 werkplek: Inter voor leestekst en JetBrains Mono voor code, in VSCodium en in het studieboek (`notes/naslag/werkplek-lettertypen.md`) ·
+                elke verwijzing in de stof is een klikbare link: `scripts/controleer_links.py` zoekt kapotte links en kale verwijzingen (2 december: 0 en 0). In de PDF springen links naar code naar Deel 5 ·
                 FM-001 (Ollama kort stil in) en FM-002 (Chrome verkleint de hele PDF) vastgelegd
 Open / wankel:  vier bevindingen van 1 november zitten nog **niet** in de code; ze zijn voor bouwstap 2b: `AttributeError` als het antwoord een lijst is (op 27 november nagemeten) · `except ValueError` staat te ruim om `http.post` · `httpx.RequestError` is beter dan `TransportError` als vangnet (vangt ook `DecodingError`); `ReadError` komt nu nog als kale httpx-fout naar boven (nagemeten) · de waarschuwing bij `done_reason=length` noemt altijd `num_predict`, maar een vol venster geeft hetzelfde ·
                 nieuw (27 november): de melding bij geen verbinding noemt de parameter `base_url` (standaard `localhost:11434`), ook als er een eigen client met een ander adres is meegegeven; meenemen in 2b ·
@@ -19,8 +20,7 @@ Open / wankel:  vier bevindingen van 1 november zitten nog **niet** in de code; 
                 "denken" (`think`) wordt in geen enkele les uitgelegd; komt in les 03 ·
                 of format-on-save in VSCodium de uitsluiting van `notes/` volgt, is nog niet gecontroleerd: `formatteren.py` openen, Ctrl+S, `git status` ·
                 `/v1` negeert bij Ollama `truncate`, `num_ctx` en `think: false`; dat raakt het besluit "één aanroep-interface" (§6). Besluit bij les 05, vóór bouwstap 6 ·
-                linkronde voorgesteld (29 november): 255 verwijzingen in de stof zonder klikbare link, terwijl CLAUDE.md §3 "altijd" zegt; `.py`-links zijn in de PDF dood (moeten naar Deel 5); het zoekscript naar `scripts/`, want het kladblok wordt gewist ·
-                zijpad, mag blijven liggen: in de PDF springt een sectielink naar het begin van de les, niet naar de sectie · FM-002, het aangrijpingspunt van de eerdere meting (86%) is niet teruggevonden · de inhoudsopgave van het studieboek toont backticks letterlijk (`kop_uit()`) · een eigen spiekbriefje voor regex pas als we regex zelf gebruiken (waarschijnlijk bij chunken of documentverwerking); wat de tests nodig hebben, staat op het pytest-spiekbriefje
+                zijpad, mag blijven liggen: in de PDF springt een sectielink naar het begin van de les, niet naar de sectie · vijf links in de PDF wijzen naar iets buiten het boek (`scripts/`, de map `voorbeelden/`, het lege `src/__init__.py`) en zijn daar dood · FM-002, het aangrijpingspunt van de eerdere meting (86%) is niet teruggevonden · de inhoudsopgave van het studieboek toont backticks letterlijk (`kop_uit()`) · een eigen spiekbriefje voor regex pas als we regex zelf gebruiken (waarschijnlijk bij chunken of documentverwerking); wat de tests nodig hebben, staat op het pytest-spiekbriefje
 Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de leesvolgorde in `notes/README.md` ·
                 model `qwen3.5:9b` (`4b` voor snel testen); `think: false` meesturen, want thinking staat bij dit model standaard aan ·
                 beide routes naar Ollama (`/api/chat` nu, `/v1/chat/completions` in bouwstap 6) vullen hetzelfde `ChatResult` ·
@@ -29,7 +29,7 @@ Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de le
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood ·
                 uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
-Volgende stap:  eerst de linkronde (als die akkoord is, eigen commit). Daarna bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
+Volgende stap:  bij "door": een bouwplan voor 2b in deelstappen, met elk één nieuw idee. Claude doet schakel 1 voor en legt daarbij `with` uit; schakel 2–5 kan ik zelf schrijven.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)

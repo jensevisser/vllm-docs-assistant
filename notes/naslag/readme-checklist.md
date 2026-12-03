@@ -1,6 +1,6 @@
 # README — spiekbriefje
 
-Wat een sterke README bevat. Voor dit project wordt hij aan het eind van Project 1 echt uitgewerkt ("Afronding" in CLAUDE.md §9).
+Wat een sterke README bevat. Voor dit project wordt hij aan het eind van Project 1 echt uitgewerkt ("Afronding" in [CLAUDE.md §9](../../CLAUDE.md#9-leerpad)).
 
 ## Altijd
 

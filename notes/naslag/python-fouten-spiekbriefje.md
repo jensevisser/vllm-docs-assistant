@@ -22,7 +22,7 @@ finally:
 ```
 
 Meerdere `except`-regels: Python kijkt ze van boven naar beneden langs; de eerste die past, wint.
-*Zie: `chat()`, regels 52–68 · rondleiding deel B.*
+*Zie: `chat()`, regels 52–68 · rondleiding [deel B](../code/llm_client-b.md).*
 
 ## Waar een fout naartoe gaat (naar boven)
 
@@ -34,7 +34,7 @@ Meerdere `except`-regels: Python kijkt ze van boven naar beneden langs; de eerst
 ```
 
 Een fout zonder passende `except` gaat terug naar de aanroeper, laag voor laag, tot een passende `except`. Elke laag zonder `except` stopt meteen. Nergens gevonden → het programma stopt met een traceback: bovenste laag eerst, waar het misging onderaan. Lees een traceback dus van onderen.
-*Zie: rondleiding deel B · `../code/voorbeelden/naar_boven.py`.*
+*Zie: rondleiding [deel B](../code/llm_client-b.md) · [`../code/voorbeelden/naar_boven.py`](../code/voorbeelden/naar_boven.py).*
 
 ## Zelf een fout gooien met raise
 
@@ -51,7 +51,7 @@ if waarde > 1000:
 De functie stopt direct op de regel met `raise`.
 
 Elke keer dat die regel draait, ontstaat een nieuw fout-object, ook bij precies dezelfde tekst. Op de regel zelf heeft het geen naam. Wie hem vangt, geeft hem er een: `except Fout as e` (alleen binnen dat blok) of `pytest.raises(Fout) as excinfo` (`excinfo.value`, ook na het blok).
-*Zie: rondleiding deel C · `../code/voorbeelden/raise_demo.py bereik` · [`../code/voorbeelden/fout_is_een_object.py`](../code/voorbeelden/fout_is_een_object.py).*
+*Zie: rondleiding [deel C](../code/llm_client-c.md) · `../code/voorbeelden/raise_demo.py bereik` · [`../code/voorbeelden/fout_is_een_object.py`](../code/voorbeelden/fout_is_een_object.py).*
 
 ## Een eigen soort fout maken
 
@@ -64,7 +64,7 @@ class X(LLMError, TimeoutError): ...    # twee ouders: beide except-regels vange
 ```
 
 **De ouder bepaalt wie hem opvangt:** een `except` is een `isinstance`-vraag, dus hij vangt de soort die erachter staat én alles wat daarvan erft. Eén richting: de ouder vangt het kind, het kind niet de ouder. Kies dus een ouder die past bij wat de fout ís, en waarvan je wilt dat bestaande `except`-regels je fout meepakken.
-*Zie: `LLMError`, regel 14 · rondleiding deel C · `../code/voorbeelden/erven.py`.*
+*Zie: `LLMError`, regel 14 · rondleiding [deel C](../code/llm_client-c.md) · [`../code/voorbeelden/erven.py`](../code/voorbeelden/erven.py).*
 
 ## De stamboom van fouten en waarom nooit een kale except
 
@@ -96,4 +96,4 @@ Een `raise` ín een `except` verlaat het hele `try/except`-blok: de andere `exce
 | `raise X(...)` | "During handling ... another exception occurred" | vermijden: lijkt op een tweede, los probleem |
 | `raise X(...) from None` | alleen de nieuwe fout | zelden: als de oorzaak niets toevoegt |
 
-*Zie: `chat()`, regels 56–65 · rondleiding deel C · `../code/voorbeelden/raise_demo.py` en `raise_in_except.py`.*
+*Zie: `chat()`, regels 56–65 · rondleiding [deel C](../code/llm_client-c.md) · [`../code/voorbeelden/raise_demo.py`](../code/voorbeelden/raise_demo.py) en [`raise_in_except.py`](../code/voorbeelden/raise_in_except.py).*

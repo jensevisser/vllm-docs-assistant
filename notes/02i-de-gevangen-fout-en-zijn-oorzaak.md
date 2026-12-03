@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-In les 02h leerde je vastleggen dát er een fout komt, en welke melding hij heeft. Nu kijken we ín die fout. Een melding kan namelijk kloppen terwijl er iets heel anders misging, en dat wil je in bouwstap 2b kunnen betrappen.
+In [les 02h](02h-testen-dat-er-een-fout-komt.md) leerde je vastleggen dát er een fout komt, en welke melding hij heeft. Nu kijken we ín die fout. Een melding kan namelijk kloppen terwijl er iets heel anders misging, en dat wil je in bouwstap 2b kunnen betrappen.
 
 ```
   02h  testen dát er een fout komt                                (gelezen)
@@ -26,7 +26,7 @@ Wat je al weet:
 
 **Nieuwe begrippen (2):** de gevangen fout (`excinfo`) · de `where`-regels.
 
-De voorbeelden staan in [`code/voorbeelden/test_oorzaak_voorbeeld.py`](code/voorbeelden/test_oorzaak_voorbeeld.py). Weer de multimeter, met `lees()` uit 02h en twee broertjes. `lees_zonder_oorzaak()` gooit de oorzaak weg met `from None` (deel C). En `lees_te_breed()` heeft een `except` die alles vangt:
+De voorbeelden staan in [`code/voorbeelden/test_oorzaak_voorbeeld.py`](code/voorbeelden/test_oorzaak_voorbeeld.py). Weer de multimeter, met `lees()` uit 02h en twee broertjes. `lees_zonder_oorzaak()` gooit de oorzaak weg met `from None` ([deel C](code/llm_client-c.md)). En `lees_te_breed()` heeft een `except` die alles vangt:
 
 ```python
 def lees_te_breed(antwoord: str) -> float:
@@ -39,7 +39,7 @@ def lees_te_breed(antwoord: str) -> float:
 
 ## 2. Het probleem
 
-Je zag het al in les 02f, sectie 6: `chat()` meldde "geen geldige JSON", terwijl er gewoon een adres ontbrak. Een test met `match="geen geldige JSON"` was daar groen geweest. De melding klopte, de oorzaak niet.
+Je zag het al in [les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat): `chat()` meldde "geen geldige JSON", terwijl er gewoon een adres ontbrak. Een test met `match="geen geldige JSON"` was daar groen geweest. De melding klopte, de oorzaak niet.
 
 In het klein gebeurt hetzelfde met `lees_te_breed()`:
 
@@ -90,7 +90,7 @@ excinfo.value.__cause__ : ValueError("could not convert string to float: 'OVLD'"
 Wat je daar ziet:
 - `excinfo.type` is de soort fout die gevangen werd;
 - `excinfo.value` is de fout zelf, het object dat `raise` gooide; `str(...)` daarvan geeft de melding;
-- `excinfo.value.__cause__` is de oorzaak die `from e` eraan hing (deel C, sectie 4), hier de originele `ValueError` van `float()`.
+- `excinfo.value.__cause__` is de oorzaak die `from e` eraan hing ([deel C, sectie 4](code/llm_client-c.md#4-een-fout-vertalen-raise--from-e-nieuwe-constructie)), hier de originele `ValueError` van `float()`.
 
 Die twee lage streepjes aan beide kanten betekenen: dit is een naam van Python zelf, net als `__name__` uit [deel A](code/llm_client-a.md).
 
@@ -107,7 +107,7 @@ def test_oorzaak_is_bewaard() -> None:
     assert isinstance(excinfo.value.__cause__, ValueError)
 ```
 
-Let op: de `assert` staat ná het blok, niet erin. Daarbinnen zou hij nooit draaien (les 02h, sectie 6).
+Let op: de `assert` staat ná het blok, niet erin. Daarbinnen zou hij nooit draaien ([les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat)).
 
 Gooit de code de oorzaak weg, zoals `lees_zonder_oorzaak()` doet, dan wordt dezelfde test rood (echt gedraaid):
 
@@ -127,15 +127,15 @@ Lees het als een gesprek:
 - en die `None`? Van `MeetFout(...).__cause__`;
 - en die `MeetFout`? Van `excinfo.value`.
 
-De schuldige is de waarde die je niet verwachtte: die `None`. `__cause__` is leeg, er hangt dus geen oorzaak aan. Dat is de foutmodus "oorzaak weggegooid" uit les 02c, en nu betrapt door een test.
+De schuldige is de waarde die je niet verwachtte: die `None`. `__cause__` is leeg, er hangt dus geen oorzaak aan. Dat is de foutmodus "oorzaak weggegooid" uit [les 02c](02c-wat-er-mis-kan-gaan.md), en nu betrapt door een test.
 
-In les 02d, stap 2 zag je al zo'n regel, met één laagje. Hier zijn het er drie, en dan loont het om ze zo te lezen: van de uitkomst bovenaan terug naar het begin van de keten. Je hoeft geen `print` toe te voegen om te zien wat erin zat.
+In [les 02d, stap 2](02d-tests-en-pytest.md#stap-2--assert-de-controle) zag je al zo'n regel, met één laagje. Hier zijn het er drie, en dan loont het om ze zo te lezen: van de uitkomst bovenaan terug naar het begin van de keten. Je hoeft geen `print` toe te voegen om te zien wat erin zat.
 
 ### Stap 3 — Terug naar `chat()`: de nep-server laat het transport falen
 
-Hier komt niets nieuws bij, alleen een toepassing van wat je al hebt. Les 02e en 02f zeiden het allebei al in stap 5: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
+Hier komt niets nieuws bij, alleen een toepassing van wat je al hebt. [Les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md) zeiden het allebei al in stap 5: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
 
-Dat is gewoon de `raise` uit deel C, in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten, op station ③.
+Dat is gewoon de `raise` uit [deel C](code/llm_client-c.md), in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten, op station ③.
 
 Probeer maar (Ollama hoeft niet te draaien):
 
@@ -164,7 +164,7 @@ Traceback (most recent call last):
 src.llm_client.LLMError: Geen verbinding met Ollama op http://localhost:11434; draait de server?
 ```
 
-Dezelfde twee lagen als in les 02c, stap 4, maar nu zonder dat je een poort hoeft te zoeken waar niets luistert. In een test vang je de onderste laag met `pytest.raises(LLMError, ...)`, en de bovenste laag is dan `excinfo.value.__cause__`.
+Dezelfde twee lagen als in [les 02c, stap 4](02c-wat-er-mis-kan-gaan.md#stap-4--de-oorzaak-bewaren-en-een-foutmelding-van-onderen-lezen), maar nu zonder dat je een poort hoeft te zoeken waar niets luistert. In een test vang je de onderste laag met `pytest.raises(LLMError, ...)`, en de bovenste laag is dan `excinfo.value.__cause__`.
 
 Zie je trouwens het adres in de melding? `localhost:11434`, terwijl onze nep-client `http://nep-ollama` heeft. `chat()` zet zijn eigen parameter `base_url` in de melding, en die houdt zijn standaardwaarde als je een eigen client meegeeft.
 
@@ -174,11 +174,11 @@ In een test maakt dat niets uit, want we zoeken op `"Geen verbinding"`. Maar als
 
 **Controleer je de oorzaak?** Ja, als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan ligt vast dat de vertaling bij de goede schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`, dus daar valt geen oorzaak te controleren.
 
-**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is de een een soort van de ander (deel B).
+**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is de een een soort van de ander ([deel B](code/llm_client-b.md)).
 
-Dat verschil is gemeten. Achter dezelfde melding "geen geldige JSON" zit bij een kapotte body een `JSONDecodeError`, en bij de client zonder adres uit les 02f een gewone `ValueError`. Met `isinstance(..., ValueError)` zijn ze allebei goed, met `json.JSONDecodeError` alleen de echte JSON-fout.
+Dat verschil is gemeten. Achter dezelfde melding "geen geldige JSON" zit bij een kapotte body een `JSONDecodeError`, en bij de client zonder adres uit [les 02f](02f-httpx-van-dichtbij.md) een gewone `ValueError`. Met `isinstance(..., ValueError)` zijn ze allebei goed, met `json.JSONDecodeError` alleen de echte JSON-fout.
 
-**Waar staat de controle?** Ná het blok, altijd. In het blok draait hij nooit (les 02h, sectie 6).
+**Waar staat de controle?** Ná het blok, altijd. In het blok draait hij nooit ([les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat)).
 
 ## 6. Waar het misgaat
 
@@ -211,7 +211,7 @@ Lees de `where`-regels weer van boven naar beneden. De controle kreeg `False`, o
 
 De melding zei "Geen getal", de oorzaak zegt "verkeerd soort invoer". Pas met de controle op de oorzaak wordt de test rood om de goede reden.
 
-In `chat()` zit hetzelfde gat, alleen met `except ValueError` om het hele `try`-blok (les 02f, sectie 6). In bouwstap 2b repareren we dat, en een controle op de oorzaak is dan het meetpunt dat laat zien of het gat dicht is.
+In `chat()` zit hetzelfde gat, alleen met `except ValueError` om het hele `try`-blok ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)). In bouwstap 2b repareren we dat, en een controle op de oorzaak is dan het meetpunt dat laat zien of het gat dicht is.
 
 ## 7. Zelf proberen
 
@@ -248,10 +248,10 @@ Waar de vergelijking ophoudt: een instrument houdt zijn logboek zelf bij. In Pyt
 
 ## 10. Wat we hiermee gaan bouwen
 
-In bouwstap 2b krijgt elke schakel uit les 02e, stap 5 een eigen test in `tests/test_llm_client.py`, en ze volgen allemaal hetzelfde patroon. Een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5). Daaromheen `pytest.raises(LLMError, match=...)` met een stukje dat de schakel noemt. En na het blok de oorzaak.
+In bouwstap 2b krijgt elke schakel uit [les 02e, stap 5](02e-de-nep-server.md#stap-5--de-vijf-schakels-zijn-het-testplan) een eigen test in [`tests/test_llm_client.py`](../tests/test_llm_client.py), en ze volgen allemaal hetzelfde patroon. Een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5). Daaromheen `pytest.raises(LLMError, match=...)` met een stukje dat de schakel noemt. En na het blok de oorzaak.
 
 Schakel 1 doe ik voor, en daarbij leg ik `with` uit; de andere vier kun je zelf schrijven.
 
-Daarna komen de reparaties, elk met een test die eerst rood is: het lijst-antwoord (nu een `AttributeError`, les 02h, sectie 6), de `ReadError` die nu nog als kale httpx-fout naar boven komt (deel C, sectie 6), en de te ruime `except ValueError` (les 02f, sectie 6).
+Daarna komen de reparaties, elk met een test die eerst rood is: het lijst-antwoord (nu een `AttributeError`, [les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat)), de `ReadError` die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt)), en de te ruime `except ValueError` ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)).
 
 De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Daar heb je ander gereedschap voor nodig, dus die krijgt een eigen stap.

@@ -26,7 +26,7 @@
 
 Elk stukje klopte op zijn eigen plek, maar je hebt nooit gezien hoe ze aan elkaar vastzitten. Dat is wat deze les doet.
 
-**Waarom deze les nu:** les 02e liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet, en schrijf je zelf een spion.
+**Waarom deze les nu:** [les 02e](02e-de-nep-server.md) liet zien dát je een nep-server op de koppelplaats zet. Deze les laat zien waar die plek in httpx precies zit, en wat er langskomt. Daarna lees je bouwstap 2a, waar onze eerste test precies dat doet, en schrijf je zelf een spion.
 
 In bouwstap 2b gebruiken we de kaart opnieuw, om voor elke fout te weten waar hij ontstaat.
 
@@ -44,7 +44,7 @@ Een zijpad, les [02g](02g-httpx-post-of-eigen-client.md), gaat over één keuze 
 
 Tel de namen die je tot nu toe bent tegengekomen: `httpx.post`, `httpx.Client`, `base_url`, `timeout`, `json=`, `response`, `status_code`, `.text`, `.json()`, `raise_for_status()`, `httpx.Request`, `httpx.Response`, `ConnectError`, `TimeoutException`, `HTTPStatusError`, `TransportError`. Zestien namen, in zeven bestanden.
 
-Zonder kaart lijkt dat een losse woordenlijst. Je hebt de kaart nodig zodra je een spion wilt schrijven (les 02e, stap 4). Die moet het verzoek opvangen, maar *waar* bestaat dat verzoek op een gegeven moment als ding? En waar zet je de nep-server precies neer?
+Zonder kaart lijkt dat een losse woordenlijst. Je hebt de kaart nodig zodra je een spion wilt schrijven ([les 02e, stap 4](02e-de-nep-server.md#stap-4--stub-of-spion-antwoorden-of-ook-meekijken)). Die moet het verzoek opvangen, maar *waar* bestaat dat verzoek op een gegeven moment als ding? En waar zet je de nep-server precies neer?
 
 ## 3. Het idee in het kort
 
@@ -97,14 +97,14 @@ header  : application/json
 body    : b'{"model":"qwen3.5:9b","stream":false}'
 ```
 
-Dit is het **verzoek als object**, het eerste nieuwe begrip. Leg het naast les 02a, stap 2: daar was een HTTP-verzoek "methode, adres, headers en body". Hier staan ze alle vier, als onderdelen van één Python-object.
+Dit is het **verzoek als object**, het eerste nieuwe begrip. Leg het naast [les 02a, stap 2](02a-vraag-en-antwoord-over-http.md#stap-2--het-verzoek): daar was een HTTP-verzoek "methode, adres, headers en body". Hier staan ze alle vier, als onderdelen van één Python-object.
 
 Wat `json=payload` heeft gedaan, zie je nu ook:
 - de dict is JSON-tekst geworden (`false` met een kleine letter, zoals JSON het wil);
 - die tekst is omgezet naar **bytes**, het `b'...'` ervoor: de tekst zoals hij over de lijn gaat;
 - de header `Content-Type` is op `application/json` gezet, zodat Ollama weet hoe de body gelezen moet worden.
 
-Dit object is precies wat de spion in les 02e opvangt. `request` in `nep_ollama` is dit `httpx.Request`, met dezelfde `.method`, `.url` en `.content`.
+Dit object is precies wat de spion in [les 02e](02e-de-nep-server.md) opvangt. `request` in `nep_ollama` is dit `httpx.Request`, met dezelfde `.method`, `.url` en `.content`.
 
 #### Wat er allemaal in zit
 
@@ -170,7 +170,7 @@ Met `client.send(verzoek)` stuur je het verzoek uit stap 2 weg (echt gedraaid):
 
 Die regel print `nep_ollama` zelf. Het verzoek komt dus precies op station ③ aan, als het object uit stap 2.
 
-**Waarom `chat()` het verschil niet merkt.** Boven het transport is alles gelijk: dezelfde Client, hetzelfde verzoek, en terug altijd een `httpx.Response`. `chat()` praat alleen met de Client, nooit met het transport. Daarom werkt de koppelplaats uit les 02e: je verwisselt de onderste laag, en de rest weet van niets.
+**Waarom `chat()` het verschil niet merkt.** Boven het transport is alles gelijk: dezelfde Client, hetzelfde verzoek, en terug altijd een `httpx.Response`. `chat()` praat alleen met de Client, nooit met het transport. Daarom werkt de koppelplaats uit [les 02e](02e-de-nep-server.md): je verwisselt de onderste laag, en de rest weet van niets.
 
 ### Stap 4 — Terug: van antwoord naar dict (station ④ en ⑤)
 
@@ -183,12 +183,12 @@ text        : {"message":{"role":"assistant","content":"hallo"},"done":true}
 json()      : {'message': {'role': 'assistant', 'content': 'hallo'}, 'done': True}
 ```
 
-Dat is de tabel uit les 02a, stap 4. Op station ⑤ doet jouw code daar twee dingen mee, en die moet je allebei **zelf** vragen:
+Dat is de tabel uit [les 02a, stap 4](02a-vraag-en-antwoord-over-http.md#stap-4--json-de-taal-van-de-inhoud). Op station ⑤ doet jouw code daar twee dingen mee, en die moet je allebei **zelf** vragen:
 
-1. **`raise_for_status()`**: controleer de statuscode. httpx vindt een `404` uit zichzelf géén fout (les 02c); er kwam immers netjes een antwoord. Pas als je dit aanroept, wordt een statuscode die geen 2xx is een `HTTPStatusError`.
+1. **`raise_for_status()`**: controleer de statuscode. httpx vindt een `404` uit zichzelf géén fout ([les 02c](02c-wat-er-mis-kan-gaan.md)); er kwam immers netjes een antwoord. Pas als je dit aanroept, wordt een statuscode die geen 2xx is een `HTTPStatusError`.
 2. **`.json()`**: maak van de body-tekst weer een dict. Is de body geen geldige JSON, dan gaat het hier mis.
 
-Het eerste zie je zo (echt gedraaid, met de echte 404-tekst van Ollama uit les 02c):
+Het eerste zie je zo (echt gedraaid, met de echte 404-tekst van Ollama uit [les 02c](02c-wat-er-mis-kan-gaan.md)):
 
 ```
 status_code : 404
@@ -203,9 +203,9 @@ Let op de middelste regel: `.json()` werkt gewoon bij een 404. Je krijgt een dic
 
 ### Stap 5 — Waar elke fout ontstaat
 
-Nu de kaart er is, krijgt de tabel uit les 02c een derde kolom: het station.
+Nu de kaart er is, krijgt de tabel uit [les 02c](02c-wat-er-mis-kan-gaan.md) een derde kolom: het station.
 
-| Schakel (les 02c) | Station | Waar precies | Fout |
+| Schakel ([les 02c](02c-wat-er-mis-kan-gaan.md)) | Station | Waar precies | Fout |
 |---|---|---|---|
 | 1 verbinding | ③ transport | Ollama luistert niet | `httpx.ConnectError` |
 | 2 wachten | ③ transport | er komt te lang niets terug | `httpx.ReadTimeout` (familie `TimeoutException`) |
@@ -214,7 +214,7 @@ Nu de kaart er is, krijgt de tabel uit les 02c een derde kolom: het station.
 | 5 inhoud | ⑤ jouw code | onze eigen controle op `message.content` | `LLMError` (van ons) |
 
 Zo verdelen de fouten zich in twee groepen:
-- **Station ③: er komt geen antwoord.** De verbinding of het wachten faalt. Deze fouten maakt het transport, en ze horen allemaal bij één familie: `httpx.TransportError` (deel C). Ook het gat uit deel C, `ReadError`, zit hier: de verbinding valt weg midden in een antwoord.
+- **Station ③: er komt geen antwoord.** De verbinding of het wachten faalt. Deze fouten maakt het transport, en ze horen allemaal bij één familie: `httpx.TransportError` ([deel C](code/llm_client-c.md)). Ook het gat uit deel C, `ReadError`, zit hier: de verbinding valt weg midden in een antwoord.
 - **Station ⑤: er komt wel een antwoord, maar het deugt niet.** Deze fouten ontstaan pas in jouw code, op het moment dat je het antwoord controleert.
 
 Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig heeft. Voor schakel 3, 4 en 5 geeft hij een slecht antwoord terug. Voor schakel 1 en 2 geeft hij geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
@@ -223,9 +223,9 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 
 - **Een Client of `httpx.post`?** Wij gebruiken een Client: alleen daaraan kun je een transport meegeven, en adres en wachttijd staan op één plek. De hele afweging, met metingen, staat in het zijpad [02g](02g-httpx-post-of-eigen-client.md).
 - **`base_url`**: het adres dat de Client vóór elk pad plakt. Echt: `http://localhost:11434`. In een test: een verzonnen naam zoals `http://nep-ollama`; die wordt nooit opgezocht, maar moet er wel staan.
-- **`timeout`**: standaard 5 seconden (gecontroleerd: `Timeout(timeout=5.0)`). Wij zetten 120 s, vanwege de koude start (les 02b).
+- **`timeout`**: standaard 5 seconden (gecontroleerd: `Timeout(timeout=5.0)`). Wij zetten 120 s, vanwege de koude start ([les 02b](02b-streaming-en-timeouts.md)).
 - **`json=` of `data=`**: `json=` maakt JSON en zet de juiste header. `data=` doet iets anders, zie sectie 6.
-- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte (deel B, het `finally`-blok); in een test sluit de test hem zelf.
+- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte ([deel B](code/llm_client-b.md), het `finally`-blok); in een test sluit de test hem zelf.
 
 ## 6. Waar het misgaat
 
@@ -237,7 +237,7 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 | `KeyError: 'message'` op een plek waar je het niet verwacht | `raise_for_status()` vergeten: een 404 kwam door tot `.json()`, en die dict heeft alleen `error` | ⑤ |
 | ``RuntimeError: Cannot call `raise_for_status` as the request instance has not been set on this response.`` | in een test een `httpx.Response` met de hand gemaakt en `raise_for_status()` aangeroepen zonder Client ertussen; een Response weet dan niet bij welk verzoek hij hoort | ④ |
 
-De eerste twee rijen zijn dezelfde vergissing, maar ze geven een andere fout op een ander station. Het echte transport controleert het adres; de nep-server doet dat niet en antwoordt op alles. Ook dit is een grens van de nep-server (les 02e, stap 6): hij gedraagt zich niet in alles als het echte werk.
+De eerste twee rijen zijn dezelfde vergissing, maar ze geven een andere fout op een ander station. Het echte transport controleert het adres; de nep-server doet dat niet en antwoordt op alles. Ook dit is een grens van de nep-server ([les 02e, stap 6](02e-de-nep-server.md#stap-6--wat-een-nep-server-níet-bewijst)): hij gedraagt zich niet in alles als het echte werk.
 
 **Uitgewerkt voorbeeld: de eerste rij, en waarom `chat()` hem verkeerd meldt.** Bij een nep-client zonder `base_url` gooit httpx een `ValueError` (echt gedraaid). Dat heeft niets met JSON te maken: de oorzaak is een Client zonder adres, en de fout ontstaat op station ④.
 
@@ -253,7 +253,7 @@ Traceback (most recent call last):
 src.llm_client.LLMError: Antwoord is geen geldige JSON (stream per ongeluk aan?)
 ```
 
-De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, deel C), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel (les 02c, stap 4).
+De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, [deel C](code/llm_client-c.md)), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel ([les 02c, stap 4](02c-wat-er-mis-kan-gaan.md#stap-4--de-oorzaak-bewaren-en-een-foutmelding-van-onderen-lezen)).
 
 Dit is een van de vier bevindingen van 1 november ("`except ValueError` staat te ruim"). Met de kaart zie je waarom het ertoe doet: de melding stuurt je naar het verkeerde station. In bouwstap 2b zetten we die `except` alleen nog om `response.json()`.
 
@@ -269,7 +269,7 @@ Ollama hoeft niet te draaien. Je ziet de vijf stations uit stap 1 achter elkaar,
 1. Verander in het bestand `json=payload` (bij `build_request`) in `data=payload` en draai opnieuw. Let op de regels `header` en `body`.
 2. Haal bij `httpx.Client(...)` de regel met `base_url` weg. Let op bij welk station het misgaat: komt de regel `[transport] kreeg:` nog in beeld?
 
-Bij stap 2 (*Wat er allemaal in zit*) staat nog een proef: het volledige verzoek bekijken met `verzoek_van_binnen.py`.
+Bij stap 2 (*Wat er allemaal in zit*) staat nog een proef: het volledige verzoek bekijken met [`verzoek_van_binnen.py`](code/voorbeelden/verzoek_van_binnen.py).
 
 ## 8. Analogie
 

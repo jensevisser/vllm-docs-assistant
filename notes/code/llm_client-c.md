@@ -11,9 +11,9 @@
   4. resultaat teruggeven      (regels 69–95)   ← deel D
 ```
 
-**Wat je al weet:** hoe je met `try / except / finally` een fout opvangt, en dat een fout die niemand opvangt "naar boven" gaat, naar de aanroeper (`llm_client-b.md`). Waarom `chat()` elke fout vertaalt naar één eigen soort fout met een leesbare melding, en hoe je een gelaagde foutmelding leest (`../02c-wat-er-mis-kan-gaan.md`).
+**Wat je al weet:** hoe je met `try / except / finally` een fout opvangt, en dat een fout die niemand opvangt "naar boven" gaat, naar de aanroeper ([`llm_client-b.md`](llm_client-b.md)). Waarom `chat()` elke fout vertaalt naar één eigen soort fout met een leesbare melding, en hoe je een gelaagde foutmelding leest ([`../02c-wat-er-mis-kan-gaan.md`](../02c-wat-er-mis-kan-gaan.md)).
 
-**Waarom dit deel:** in deel B zag je dát `chat()` fouten opvangt. Maar opvangen alleen is niet genoeg: de meetlat moet straks óók weten dat het misging. Daarom gooit `chat()` in elke `except` zelf een nieuwe fout, `LLMError`. Hoe dat werkt, is dit deel.
+**Waarom dit deel:** in [deel B](llm_client-b.md) zag je dát `chat()` fouten opvangt. Maar opvangen alleen is niet genoeg: de meetlat moet straks óók weten dat het misging. Daarom gooit `chat()` in elke `except` zelf een nieuwe fout, `LLMError`. Hoe dat werkt, is dit deel.
 
 **Na dit deel kun je:**
 - zelf een fout gooien met `raise`, en uitleggen hoe dat verschilt van `return`;
@@ -52,7 +52,7 @@ Bij 230 komt de functie bij `return` en geeft de waarde terug. Bij 1500 komt hij
 
 De regel met `raise` doet twee dingen:
 1. `ValueError("...")` **maakt** een fout-object, net zoals `Meting(...)` een meting maakt. Er gebeurt nog niets.
-2. `raise` **gooit** het. Vanaf dat moment stopt de functie direct op die regel, en gaat de fout naar boven (deel B), tot iemand hem opvangt.
+2. `raise` **gooit** het. Vanaf dat moment stopt de functie direct op die regel, en gaat de fout naar boven ([deel B](llm_client-b.md)), tot iemand hem opvangt.
 
 **`return` tegenover `raise`:**
 
@@ -95,7 +95,7 @@ En `isinstance` zegt `True` voor de soort zelf *en* voor alles wat eronder in de
         └── LLMConnectError   ← except LLMTimeoutError vangt deze NIET
 ```
 
-De ouder vangt het kind; het kind vangt de ouder niet, en broers vangen elkaar niet. Echt gedraaid (`voorbeelden/erven.py`, deel 3):
+De ouder vangt het kind; het kind vangt de ouder niet, en broers vangen elkaar niet. Echt gedraaid ([`voorbeelden/erven.py`](voorbeelden/erven.py), deel 3):
 
 ```
 'except LLMError' vangt LLMTimeoutError
@@ -106,7 +106,7 @@ Het praktische gevolg zit in de toekomst. Voegen we later `class LLMTimeoutError
 
 **Vuistregel: kies als ouder de soort waarvan je wilt dat bestaande `except`-regels je nieuwe fout meepakken.**
 
-Alle vier de gevallen op een rij. Echte uitkomsten (`voorbeelden/erven.py`):
+Alle vier de gevallen op een rij. Echte uitkomsten ([`voorbeelden/erven.py`](voorbeelden/erven.py)):
 
 | Definitie | Gevolg |
 |---|---|
@@ -115,9 +115,9 @@ Alle vier de gevallen op een rij. Echte uitkomsten (`voorbeelden/erven.py`):
 | `class LLMTimeoutError(LLMError)` | een **familie**: `except LLMError` vangt alle leden, `except LLMTimeoutError` alleen de timeouts. |
 | `class X(LLMError, TimeoutError)` | twee ouders tegelijk: beide `except`-regels vangen hem. Kan, maar spaarzaam gebruiken. |
 
-Dit verklaart iets uit deel B: één `except httpx.TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout` op, omdat httpx ze allebei laat erven van `TimeoutException` (gecontroleerd). httpx heeft dus zelf zo'n familie van fouten.
+Dit verklaart iets uit [deel B](llm_client-b.md): één `except httpx.TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout` op, omdat httpx ze allebei laat erven van `TimeoutException` (gecontroleerd). httpx heeft dus zelf zo'n familie van fouten.
 
-Een familie is ook de knop uit les 02c ("één soort of één per schakel"), maar dan zonder te hoeven kiezen. Voor nu is één `LLMError` genoeg. Willen we later bijvoorbeeld bij een timeout opnieuw proberen, dan maken we er een familie van, en blijft `except LLMError` gewoon werken.
+Een familie is ook de knop uit [les 02c](../02c-wat-er-mis-kan-gaan.md) ("één soort of één per schakel"), maar dan zonder te hoeven kiezen. Voor nu is één `LLMError` genoeg. Willen we later bijvoorbeeld bij een timeout opnieuw proberen, dan maken we er een familie van, en blijft `except LLMError` gewoon werken.
 
 ### Twee grenzen
 
@@ -130,7 +130,7 @@ Nu komen sectie 2 en 3 samen. In een `except` vang je een technische fout op, en
 
 ### Een `raise` ín een `except`: waar gaat die heen?
 
-Een `except` vangt alleen fouten op die ontstaan **in zijn eigen `try`-deel**. Een `raise` in een `except`-deel verlaat daarom het hele `try/except`-blok. De andere `except`-regels van datzelfde blok kijken er niet naar. Wel draait `finally` nog, vlak voordat de fout de functie verlaat. Echt gedraaid (`voorbeelden/raise_in_except.py`):
+Een `except` vangt alleen fouten op die ontstaan **in zijn eigen `try`-deel**. Een `raise` in een `except`-deel verlaat daarom het hele `try/except`-blok. De andere `except`-regels van datzelfde blok kijken er niet naar. Wel draait `finally` nog, vlak voordat de fout de functie verlaat. Echt gedraaid ([`voorbeelden/raise_in_except.py`](voorbeelden/raise_in_except.py)):
 
 ```python
 def lees(tekst):
@@ -175,7 +175,7 @@ Traceback (most recent call last):
 MeetFout: Geen getal: 'OVLD'
 ```
 
-Onderaan staat de leesbare melding. Erboven staat de technische oorzaak, met de zin *"The above exception was the direct cause of the following exception"*: de fout hierboven was de directe oorzaak van de fout hieronder. Dat is precies de gelaagde foutmelding uit les 02c.
+Onderaan staat de leesbare melding. Erboven staat de technische oorzaak, met de zin *"The above exception was the direct cause of the following exception"*: de fout hierboven was de directe oorzaak van de fout hieronder. Dat is precies de gelaagde foutmelding uit [les 02c](../02c-wat-er-mis-kan-gaan.md).
 
 ### Wat er gebeurt zonder `from e`
 
@@ -202,7 +202,7 @@ class LLMError(Exception):
 
 Precies zoals `MeetFout` in sectie 3: een eigen soort fout, die erft van `Exception`.
 
-**Waarom een eigen soort, en niet gewoon `Exception`?** Les 02c, stap 3: de meetlat hoeft straks maar één soort te kennen. Met `except LLMError` vangt hij precies de fouten uit `chat()`, en niet per ongeluk een tikfout ergens anders in zijn eigen code.
+**Waarom een eigen soort, en niet gewoon `Exception`?** [Les 02c, stap 3](../02c-wat-er-mis-kan-gaan.md#stap-3--eén-eigen-soort-fout-llmerror): de meetlat hoeft straks maar één soort te kennen. Met `except LLMError` vangt hij precies de fouten uit `chat()`, en niet per ongeluk een tikfout ergens anders in zijn eigen code.
 
 ### Regels 56–65 — De vertalingen
 
@@ -220,7 +220,7 @@ Precies zoals `MeetFout` in sectie 3: een eigen soort fout, die erft van `Except
 ```
 
 Elke regel is nu te lezen:
-- **`except ... as e`** vangt één soort fout (deel B) en noemt hem `e`;
+- **`except ... as e`** vangt één soort fout ([deel B](llm_client-b.md)) en noemt hem `e`;
 - **`raise LLMError(...)`** gooit ons eigen fouttype, met een melding die per schakel zegt wat er waarschijnlijk mis is;
 - **`from e`** hangt de originele httpx-fout eraan als oorzaak.
 
@@ -237,13 +237,13 @@ Bij het schrijven van deze rondleiding heb ik nagekeken welke fouten van httpx p
 | `ReadError` | de verbinding valt weg terwijl het antwoord onderweg is | **nee** |
 | `RemoteProtocolError` | de server breekt het antwoord halverwege af | **nee** |
 
-Dat gebeurt bijvoorbeeld als Ollama herstart terwijl het een antwoord maakt. Geen van de vier `except`-regels past, dus de fout gaat langs `chat()` naar boven (deel B). Je krijgt dan geen `LLMError`, maar een kale httpx-fout.
+Dat gebeurt bijvoorbeeld als Ollama herstart terwijl het een antwoord maakt. Geen van de vier `except`-regels past, dus de fout gaat langs `chat()` naar boven ([deel B](llm_client-b.md)). Je krijgt dan geen `LLMError`, maar een kale httpx-fout.
 
 Erger: de meetlat vangt straks `LLMError` op, en deze fout gaat daar ook langs. De hele run stopt, in plaats van dat de fout bij die ene vraag wordt genoteerd.
 
 Met sectie 3 is te zien hoe dat komt, en hoe het op te lossen is. Allebei erven ze van `httpx.TransportError`, de familie "er ging iets mis met de verbinding", waar ook `ConnectError` en de timeouts bij horen.
 
-De oplossing is een extra `except httpx.TransportError` ná de specifieke regels, als vangnet voor de rest van die familie. Omdat Python de `except`-regels van boven naar beneden langsloopt (deel B), krijgen timeouts en `ConnectError` dan nog steeds hun eigen, specifieke melding.
+De oplossing is een extra `except httpx.TransportError` ná de specifieke regels, als vangnet voor de rest van die familie. Omdat Python de `except`-regels van boven naar beneden langsloopt ([deel B](llm_client-b.md)), krijgen timeouts en `ConnectError` dan nog steeds hun eigen, specifieke melding.
 
 Dat doen we in bouwstap 2, samen met een test die het gat eerst laat zien. Dit is precies waarom we testen: het gat zat er vanaf het begin in, en viel pas op toen we gericht gingen kijken.
 
@@ -260,7 +260,7 @@ uv run python notes/code/voorbeelden/raise_in_except.py
 uv run python notes/code/voorbeelden/erven.py
 ```
 
-Bij `raise_demo.py`: vergelijk vooral de zin tussen de twee fouten.
+Bij [`raise_demo.py`](voorbeelden/raise_demo.py): vergelijk vooral de zin tussen de twee fouten.
 
 **Een fout uitlokken in `chat()`:**
 

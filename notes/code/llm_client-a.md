@@ -10,13 +10,13 @@
                     dit bestand: src/llm_client.py
 ```
 
-**Wat je al weet:** wat een HTTP-verzoek en -antwoord zijn, en hoe JSON in Python een dict wordt (`../02a-vraag-en-antwoord-over-http.md`). Waarom we `"stream": false` sturen en een timeout zetten (`../02b-streaming-en-timeouts.md`). Welke fouten er kunnen optreden (`../02c-wat-er-mis-kan-gaan.md`).
+**Wat je al weet:** wat een HTTP-verzoek en -antwoord zijn, en hoe JSON in Python een dict wordt ([`../02a-vraag-en-antwoord-over-http.md`](../02a-vraag-en-antwoord-over-http.md)). Waarom we `"stream": false` sturen en een timeout zetten ([`../02b-streaming-en-timeouts.md`](../02b-streaming-en-timeouts.md)). Welke fouten er kunnen optreden ([`../02c-wat-er-mis-kan-gaan.md`](../02c-wat-er-mis-kan-gaan.md)).
 
 **Waarom deze rondleiding:** dit bestand bestaat al sinds het begin, maar we hebben het samen nog nooit doorgelopen. Voordat we het testen of veranderen, moet je weten wat er staat. Zo kun je straks elke wijziging in de diff lezen.
 
 **Na dit deel kun je:**
 - aanwijzen waar in het bestand wat gebeurt;
-- uitleggen hoe `chat()` het verzoek uit les 02a opbouwt en verstuurt;
+- uitleggen hoe `chat()` het verzoek uit [les 02a](../02a-vraag-en-antwoord-over-http.md) opbouwt en verstuurt;
 - de drie Python-constructies hieronder lezen en zelf gebruiken.
 
 **Python-constructies in dit deel (3):** logging · een functie met standaardwaarden en `*` · `x or y`.
@@ -31,7 +31,7 @@ Van boven naar beneden staan er vijf onderdelen:
 |---|---|---|
 | 1 | een korte beschrijving van het bestand | A |
 | 3–11 | voorbereiding: imports, de logger en het standaardadres van Ollama | A |
-| 14–15 | `LLMError`: ons eigen fouttype (les 02c) | C |
+| 14–15 | `LLMError`: ons eigen fouttype ([les 02c](../02c-wat-er-mis-kan-gaan.md)) | C |
 | 18–27 | `ChatResult`: het resultaat dat `chat()` teruggeeft | D |
 | 30–95 | de functie `chat()` zelf | A (begin), B, C en D (rest) |
 
@@ -75,7 +75,7 @@ import httpx
 logger = logging.getLogger(__name__)
 ```
 
-**Wat logging is.** In plaats van `print()` gebruikt code in `src/` een **logger** (CLAUDE.md §6). Een logger is een `print` met extra's: elk bericht krijgt een **niveau** (hoe belangrijk is het?) en een **naam** (waar komt het vandaan?). Wie het programma draait, bepaalt welke niveaus zichtbaar zijn. Zo hoef je de code niet aan te passen om meer of minder te zien.
+**Wat logging is.** In plaats van `print()` gebruikt code in `src/` een **logger** ([CLAUDE.md §6](../../CLAUDE.md#6-omgeving-harde-regels)). Een logger is een `print` met extra's: elk bericht krijgt een **niveau** (hoe belangrijk is het?) en een **naam** (waar komt het vandaan?). Wie het programma draait, bepaalt welke niveaus zichtbaar zijn. Zo hoef je de code niet aan te passen om meer of minder te zien.
 
 De niveaus die wij gebruiken, van minst tot meest belangrijk:
 
@@ -104,11 +104,11 @@ INFO:demo:dit is info
 WARNING:demo:dit is een waarschuwing
 ```
 
-Daarom staat `logging.basicConfig(level=logging.INFO)` straks vooraan in het commando waarmee je `chat()` uitprobeert (deel D).
+Daarom staat `logging.basicConfig(level=logging.INFO)` straks vooraan in het commando waarmee je `chat()` uitprobeert ([deel D](llm_client-d.md)).
 
-**Wat een module is.** In Python is elk `.py`-bestand een **module**: code die je vanuit ander Python-code kunt importeren. Bij `from src.llm_client import chat` laadt Python het bestand `src/llm_client.py`, en geeft het de naam `src.llm_client`: de `/` wordt een punt en `.py` valt weg.
+**Wat een module is.** In Python is elk `.py`-bestand een **module**: code die je vanuit ander Python-code kunt importeren. Bij `from src.llm_client import chat` laadt Python het bestand [`src/llm_client.py`](../../src/llm_client.py), en geeft het de naam `src.llm_client`: de `/` wordt een punt en `.py` valt weg.
 
-Dat het pad met `src.` kan beginnen, komt door het lege bestand `src/__init__.py`. Dat maakt van de map een **package**: een map met modules die bij elkaar horen.
+Dat het pad met `src.` kan beginnen, komt door het lege bestand [`src/__init__.py`](../../src/__init__.py). Dat maakt van de map een **package**: een map met modules die bij elkaar horen.
 
 **Wat `__name__` is.** Een speciale variabele die Python vult met de naam van de module. Voor dit bestand is dat `src.llm_client` (echt gecontroleerd). Daarom begint de logregel van `chat()` met `INFO:src.llm_client:...`, en weet je meteen uit welk bestand een bericht komt.
 
@@ -120,7 +120,7 @@ Dat het pad met `src.` kan beginnen, komt door het lege bestand `src/__init__.py
 OLLAMA_URL = "http://localhost:11434"
 ```
 
-Het adres uit les 02a. Een naam in HOOFDLETTERS is een afspraak voor "dit is een vaste waarde, verander hem niet tijdens het draaien". Hij staat bovenaan, zodat je hem op één plek vindt en aanpast.
+Het adres uit [les 02a](../02a-vraag-en-antwoord-over-http.md). Een naam in HOOFDLETTERS is een afspraak voor "dit is een vaste waarde, verander hem niet tijdens het draaien". Hij staat bovenaan, zodat je hem op één plek vindt en aanpast.
 
 ### Regels 30–38 — De ingang van `chat()` *(nieuwe constructie: standaardwaarden en `*`)*
 
@@ -141,9 +141,9 @@ Dit is de "ingang" van de functie: welke gegevens je meegeeft. Elke parameter he
 | Parameter | Betekenis | Verplicht? |
 |---|---|---|
 | `model` | welk model, bijv. `"qwen3.5:9b"` | ja |
-| `messages` | de berichten met rollen (les 01b): een lijst van dicts | ja |
+| `messages` | de berichten met rollen ([les 01b](../01b-wat-het-model-ziet.md)): een lijst van dicts | ja |
 | `options` | de knoppen voor het model, bijv. `{"temperature": 0.2}` (les 03) | nee, standaard `None` |
-| `timeout` | hoe lang we wachten (les 02b) | nee, standaard 120 s |
+| `timeout` | hoe lang we wachten ([les 02b](../02b-streaming-en-timeouts.md)) | nee, standaard 120 s |
 | `base_url` | het adres van Ollama | nee, standaard `OLLAMA_URL` |
 | `client` | een eigen verbinding, alleen voor tests | nee, standaard `None` |
 
@@ -231,8 +231,8 @@ In `chat()` zou `options: dict = {}` nu toevallig goed gaan, omdat `chat()` `opt
     }
 ```
 
-Dit is precies de body uit het `curl`-voorbeeld van les 02a, maar nu als Python-dict:
-- `"stream": False` staat er altijd, dus nooit NDJSON (les 02b);
+Dit is precies de body uit het `curl`-voorbeeld van [les 02a](../02a-vraag-en-antwoord-over-http.md), maar nu als Python-dict:
+- `"stream": False` staat er altijd, dus nooit NDJSON ([les 02b](../02b-streaming-en-timeouts.md));
 - `"think": False` staat er altijd: bij jouw model staat denken standaard aan, en dat willen we niet in de meting.
 
 `payload` is het gebruikelijke woord voor "de inhoud die we versturen".
@@ -269,11 +269,11 @@ Weer de `or`:
 - **normaal** is `client` leeg (`None`), en maakt `chat()` zelf een `httpx.Client`;
 - **in tests** geven we een eigen client mee die zich voordoet als Ollama (bouwstap 2), en dan wordt die gebruikt.
 
-Een **`httpx.Client`** is een verbinding met vaste instellingen. In les 02a gebruikten we `httpx.post(...)`, en daar moest je elke keer het volledige adres en de timeout opgeven. Een `Client` onthoudt ze:
+Een **`httpx.Client`** is een verbinding met vaste instellingen. In [les 02a](../02a-vraag-en-antwoord-over-http.md) gebruikten we `httpx.post(...)`, en daar moest je elke keer het volledige adres en de timeout opgeven. Een `Client` onthoudt ze:
 - met `base_url` hoef je daarna alleen nog het endpoint op te geven, `"/api/chat"`, en plakt httpx het adres ervoor;
 - de `timeout` geldt voor elk verzoek via deze client.
 
-Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 (deel B).
+Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 ([deel B](llm_client-b.md)).
 
 ### Regels 53 en 55 — Versturen en uitpakken
 
@@ -283,11 +283,11 @@ Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 (deel B).
         data = response.json()
 ```
 
-Dit ken je uit les 02a:
+Dit ken je uit [les 02a](../02a-vraag-en-antwoord-over-http.md):
 - `http.post("/api/chat", json=payload)` stuurt de `POST` naar `http://localhost:11434/api/chat`, met de payload als JSON-body;
 - `response.json()` maakt van de JSON-body een dict, `data`.
 
-Regel 54, `response.raise_for_status()`, en de regels eromheen (`try:` en `except`) zijn de foutafhandeling uit les 02c. Die komen in deel B en C.
+Regel 54, `response.raise_for_status()`, en de regels eromheen (`try:` en `except`) zijn de foutafhandeling uit [les 02c](../02c-wat-er-mis-kan-gaan.md). Die komen in [deel B](llm_client-b.md) en C.
 
 ## 4. Zelf proberen
 
@@ -314,7 +314,7 @@ Wil je zelf variëren: start `uv run python` en typ regel voor regel. Afsluiten 
 ## 5. Samenvatting
 
 - **Het bestand** heeft vijf onderdelen: beschrijving, voorbereiding (imports, logger, adres), `LLMError`, `ChatResult` en `chat()`.
-- **`chat()`** bouwt de body uit les 02a op als dict (`payload`), met altijd `stream` en `think` uit, en verstuurt hem met een `httpx.Client` naar `/api/chat`.
+- **`chat()`** bouwt de body uit [les 02a](../02a-vraag-en-antwoord-over-http.md) op als dict (`payload`), met altijd `stream` en `think` uit, en verstuurt hem met een `httpx.Client` naar `/api/chat`.
 - **Logging:** een `print` met niveau en naam; standaard alleen `warning` en erger zichtbaar, met `basicConfig(level=logging.INFO)` ook `info`.
 - **`*` in de parameters:** alles erna moet je bij naam meegeven; dat voorkomt verwisselingen.
 - **`x or y`:** geeft `x` als die iets bevat, anders `y`. Valkuil: `0` telt als niets.
@@ -323,8 +323,8 @@ Wil je zelf variëren: start `uv run python` en typ regel voor regel. Afsluiten 
 ## 6. Wat komt hierna
 
 De rest van `chat()`, in drie delen:
-- **deel B:** fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat;
-- **deel C:** fouten gooien en vertalen (`raise`, ons eigen `LLMError`, `raise ... from e`);
-- **deel D:** het resultaat (`ChatResult` met `@dataclass`), en daarna `chat()` zelf draaien.
+- **[deel B](llm_client-b.md):** fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat;
+- **[deel C](llm_client-c.md):** fouten gooien en vertalen (`raise`, ons eigen `LLMError`, `raise ... from e`);
+- **[deel D](llm_client-d.md):** het resultaat (`ChatResult` met `@dataclass`), en daarna `chat()` zelf draaien.
 
-Samen is dat de foutketen uit les 02c, nu in code.
+Samen is dat de foutketen uit [les 02c](../02c-wat-er-mis-kan-gaan.md), nu in code.
