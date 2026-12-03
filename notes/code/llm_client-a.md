@@ -174,7 +174,7 @@ De derde aanroep faalt: zonder naam weet Python niet dat `10` voor `nplc` bedoel
 
 **Waarom zo in `chat()`?** Bij `chat("qwen3.5:9b", berichten, None, 30, "http://...")` moet je onthouden welke positie wat betekent, en een verwisseling valt niet op. Met de `*` staat er `timeout=30`, en dat leest iedereen direct.
 
-**Waarom `options: dict | None = None` en niet `options: dict = {}`?** Een voorbeeld (echt gedraaid): een functie die een meting aan een logboek toevoegt, en een nieuw logboek moet beginnen als je er geen meegeeft.
+**Waarom `options: dict | None = None` en niet `options: dict = {}`?** Een voorbeeld (echt gedraaid): een functie die een meting aan een logboek toevoegt. Geef je geen logboek mee, dan moet hij een nieuw beginnen.
 
 ```python
 def log_meting(waarde, log=[]):
@@ -211,9 +211,9 @@ print(log_meting2(9.9))
 [9.9]
 ```
 
-Waarom werkt dit wel? De `def`-regel draait maar één keer, en bewaart `None` als standaard; daarop kun je niets schrijven. De regel `log = log or []` plakt de naam `log` bij elke aanroep op een **nieuw** lijstje, en de bewaarde `None` blijft `None`.
+Waarom werkt dit wel? De `def`-regel draait maar één keer, en bewaart `None` als standaard. Daarop kun je niets schrijven. De regel `log = log or []` plakt de naam `log` bij elke aanroep op een **nieuw** lijstje, en de bewaarde `None` blijft `None`.
 
-Het verschil tussen een naam op een ander ding plakken (`log = ...`) en op het ding zelf schrijven (`log.append(...)`) staat uitgelegd bij *Naam versus ding* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+Er is een verschil tussen een naam op een ander ding plakken (`log = ...`) en op het ding zelf schrijven (`log.append(...)`). Dat staat uitgelegd op het [Python-spiekbriefje, *Naam versus ding*](../naslag/python-spiekbriefje.md#naam-versus-ding-wat-het-is-gelijkteken-doet).
 
 Dit geldt voor alles wat je achteraf kunt veranderen: lijstjes, dicts en sets. Getallen en teksten zijn veilig als standaardwaarde (`timeout=120.0`).
 

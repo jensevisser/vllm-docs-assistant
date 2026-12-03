@@ -80,7 +80,7 @@ Binnen een functie loopt de code van boven naar beneden. Maar functies roepen el
 
 Gaat het mis in `niveau3()`, dan zoekt Python een passende `except`: eerst in `niveau3()` zelf, dan bij wie hem aanriep (`niveau2()`), dan `niveau1()`, enzovoort. **"Naar boven" betekent: terug naar de aanroeper**, niet omhoog in het bestand.
 
-- Elke laag zonder passende `except` stopt meteen; de regels daarna worden niet meer uitgevoerd.
+- Elke laag zonder passende `except` stopt meteen. De regels daarna worden niet meer uitgevoerd.
 - Vindt de fout in een laag wél een passende `except`, dan wordt hij daar opgevangen, en loopt het programma vanaf daar verder.
 - Vindt de fout nergens een passende `except`, dan stopt het hele programma met een traceback.
 
@@ -129,7 +129,7 @@ In ons project ziet de keten er straks zo uit:
 
 Wat er bij de `...` staat, is voor [deel C](llm_client-c.md). Nu gaat het om de vorm.
 
-**Het `try`-deel** bevat de drie regels uit [deel A](llm_client-a.md), plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit [les 02c](../02c-wat-er-mis-kan-gaan.md). `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout; zonder die regel zou httpx een `404` gewoon als antwoord teruggeven ([les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels)).
+**Het `try`-deel** bevat de drie regels uit [deel A](llm_client-a.md), plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit [les 02c](../02c-wat-er-mis-kan-gaan.md). `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout. Zonder die regel zou httpx een `404` gewoon als antwoord teruggeven ([les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels)).
 
 **Er zijn vier `except`-regels**, één per schakel. Python kijkt ze van boven naar beneden langs, en de eerste die past, wordt uitgevoerd:
 
@@ -165,4 +165,7 @@ Let op welke `print`-regels wél en níet verschijnen, en vergelijk de traceback
 
 ## 7. Wat komt in deel C
 
-Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In [deel C](llm_client-c.md) zie je hoe je zelf een fout gooit (`raise`), hoe je een eigen soort fout maakt, en hoe je een fout vertaalt naar een leesbare melding zonder de oorzaak kwijt te raken (`raise ... from e`).
+Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In [deel C](llm_client-c.md) zie je drie dingen:
+- hoe je zelf een fout gooit (`raise`);
+- hoe je een eigen soort fout maakt;
+- hoe je een fout vertaalt naar een leesbare melding, zonder de oorzaak kwijt te raken (`raise ... from e`).

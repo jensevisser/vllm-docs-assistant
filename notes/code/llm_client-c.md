@@ -11,7 +11,9 @@
   4. resultaat teruggeven      (regels 69–95)   ← deel D
 ```
 
-**Wat je al weet:** hoe je met `try / except / finally` een fout opvangt, en dat een fout die niemand opvangt "naar boven" gaat, naar de aanroeper ([`llm_client-b.md`](llm_client-b.md)). Waarom `chat()` elke fout vertaalt naar één eigen soort fout met een leesbare melding, en hoe je een gelaagde foutmelding leest ([`../02c-wat-er-mis-kan-gaan.md`](../02c-wat-er-mis-kan-gaan.md)).
+**Wat je al weet:**
+- hoe je met `try / except / finally` een fout opvangt, en dat een fout die niemand opvangt "naar boven" gaat, naar de aanroeper: [deel B](llm_client-b.md);
+- waarom `chat()` elke fout vertaalt naar één eigen soort fout met een leesbare melding, en hoe je een gelaagde foutmelding leest: [les 02c](../02c-wat-er-mis-kan-gaan.md).
 
 **Waarom dit deel:** in [deel B](llm_client-b.md) zag je dát `chat()` fouten opvangt. Maar opvangen alleen is niet genoeg: de meetlat moet straks óók weten dat het misging. Daarom gooit `chat()` in elke `except` zelf een nieuwe fout, `LLMError`. Hoe dat werkt, is dit deel.
 
@@ -95,14 +97,14 @@ En `isinstance` zegt `True` voor de soort zelf *en* voor alles wat eronder in de
         └── LLMConnectError   ← except LLMTimeoutError vangt deze NIET
 ```
 
-De ouder vangt het kind; het kind vangt de ouder niet, en broers vangen elkaar niet. Echt gedraaid ([`voorbeelden/erven.py`](voorbeelden/erven.py), deel 3):
+De ouder vangt het kind. Het kind vangt de ouder niet, en broers vangen elkaar niet. Echt gedraaid ([`voorbeelden/erven.py`](voorbeelden/erven.py), deel 3):
 
 ```
 'except LLMError' vangt LLMTimeoutError
 'except LLMTimeoutError' vangt hem NIET; 'except LLMError' wel -> LLMConnectError
 ```
 
-Het praktische gevolg zit in de toekomst. Voegen we later `class LLMTimeoutError(LLMError)` toe, dan vangt elke `except LLMError` die al in het project staat die nieuwe fout automatisch op, zonder dat je één bestaande regel aanpast. Had je `class LLMTimeoutError(Exception)` geschreven, dan glipt hij langs al die regels heen en klapt de meetlat eruit. Eén woord tussen de haakjes, heel ander gedrag.
+Het praktische gevolg zit in de toekomst. Voegen we later `class LLMTimeoutError(LLMError)` toe, dan vangt elke `except LLMError` die al in het project staat, die nieuwe fout automatisch op. Je hoeft geen enkele bestaande regel aan te passen. Had je `class LLMTimeoutError(Exception)` geschreven, dan glipt hij langs al die regels heen, en klapt de meetlat eruit. Eén woord tussen de haakjes, heel ander gedrag.
 
 **Vuistregel: kies als ouder de soort waarvan je wilt dat bestaande `except`-regels je nieuwe fout meepakken.**
 
@@ -115,7 +117,7 @@ Alle vier de gevallen op een rij. Echte uitkomsten ([`voorbeelden/erven.py`](voo
 | `class LLMTimeoutError(LLMError)` | een **familie**: `except LLMError` vangt alle leden, `except LLMTimeoutError` alleen de timeouts. |
 | `class X(LLMError, TimeoutError)` | twee ouders tegelijk: beide `except`-regels vangen hem. Kan, maar spaarzaam gebruiken. |
 
-Dit verklaart iets uit [deel B](llm_client-b.md): één `except httpx.TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout` op, omdat httpx ze allebei laat erven van `TimeoutException` (gecontroleerd). httpx heeft dus zelf zo'n familie van fouten.
+Dit verklaart iets uit [deel B](llm_client-b.md): één `except httpx.TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout` op. httpx laat ze namelijk allebei erven van `TimeoutException` (gecontroleerd). httpx heeft dus zelf zo'n familie van fouten.
 
 Een familie is ook de knop uit [les 02c](../02c-wat-er-mis-kan-gaan.md) ("één soort of één per schakel"), maar dan zonder te hoeven kiezen. Voor nu is één `LLMError` genoeg. Willen we later bijvoorbeeld bij een timeout opnieuw proberen, dan maken we er een familie van, en blijft `except LLMError` gewoon werken.
 
@@ -126,7 +128,7 @@ Een familie is ook de knop uit [les 02c](../02c-wat-er-mis-kan-gaan.md) ("één 
 
 ## 4. Een fout vertalen: `raise ... from e` *(nieuwe constructie)*
 
-Nu komen sectie 2 en 3 samen. In een `except` vang je een technische fout op, en gooi je een eigen fout met een melding die zegt wat er in de praktijk aan de hand is.
+Nu komen sectie 2 en 3 samen. In een `except` vang je een technische fout op. Daarna gooi je een eigen fout, met een melding die zegt wat er in de praktijk aan de hand is.
 
 ### Een `raise` ín een `except`: waar gaat die heen?
 
@@ -175,7 +177,7 @@ Traceback (most recent call last):
 MeetFout: Geen getal: 'OVLD'
 ```
 
-Onderaan staat de leesbare melding. Erboven staat de technische oorzaak, met de zin *"The above exception was the direct cause of the following exception"*: de fout hierboven was de directe oorzaak van de fout hieronder. Dat is precies de gelaagde foutmelding uit [les 02c](../02c-wat-er-mis-kan-gaan.md).
+Onderaan staat de leesbare melding. Erboven staat de technische oorzaak, met de zin *"The above exception was the direct cause of the following exception"*. Die betekent: de fout hierboven was de directe oorzaak van de fout hieronder. Dat is precies de gelaagde foutmelding uit [les 02c](../02c-wat-er-mis-kan-gaan.md).
 
 ### Wat er gebeurt zonder `from e`
 

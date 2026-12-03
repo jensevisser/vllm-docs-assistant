@@ -36,7 +36,7 @@ Open [`src/llm_client.py`](../../src/llm_client.py) er weer naast.
 
 Regel 69 staat ná het hele `try / except / finally`-blok. Je komt er alleen als er geen fout was: bij een fout is `chat()` al gestopt met een `LLMError` ([deel C](llm_client-c.md)). Een mislukte aanroep krijgt dus geen tijd.
 
-**Waarom zelf meten, als Ollama zelf `total_duration` meestuurt?** Aan het eind van Sprint 0 (les 05) praten we ook via de OpenAI-compatibele route, en die stuurt geen duur mee. Met een eigen stopwatch meten we op beide routes op dezelfde manier. Ollama's eigen tijden, zoals `load_duration`, gooien we niet weg; zie sectie 4.
+**Waarom zelf meten, als Ollama zelf `total_duration` meestuurt?** Aan het eind van Sprint 0 (les 05) praten we ook via de OpenAI-compatibele route. Die stuurt geen duur mee. Met een eigen stopwatch meten we op beide routes op dezelfde manier. Ollama's eigen tijden, zoals `load_duration`, gooien we niet weg. Zie sectie 4.
 
 ## 3. Schakel 5: de inhoud controleren (regels 71–73)
 
@@ -60,14 +60,14 @@ data                        ← dict (het hele antwoord)
                         └── "content" → 'hallo'       str
 ```
 
-Bij `data["eval_count"]` krijg je dus een getal, maar bij `data["message"]` een hele nieuwe dict. Daarom zijn er twee stappen nodig om bij de tekst te komen: eerst de doos `message` pakken, dan daarin `content`. En `isinstance(message, dict)` vraagt niets over de naam `message`, maar over het ding waar die naam naar wijst — zie *Naam versus ding* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+Bij `data["eval_count"]` krijg je dus een getal, maar bij `data["message"]` een hele nieuwe dict. Daarom zijn er twee stappen nodig om bij de tekst te komen: eerst de doos `message` pakken, dan daarin `content`. En `isinstance(message, dict)` vraagt niets over de naam `message`, maar over het ding waar die naam naar wijst. Zie het [Python-spiekbriefje, *Naam versus ding*](../naslag/python-spiekbriefje.md#naam-versus-ding-wat-het-is-gelijkteken-doet).
 
 - **`data.get("message")`** haalt het veld `message` op. Bestaat het niet, dan krijg je `None` in plaats van een fout. Met `data["message"]` zou je een `KeyError` krijgen, de fout uit [les 02a](../02a-vraag-en-antwoord-over-http.md).
 - **`isinstance(message, dict)`** vraagt: is `message` een dict? Bij een vreemd antwoord kan het `None` zijn, of iets anders.
 - **`"content" not in message`** vraagt: ontbreekt het veld `content` in dat dict?
-- Klopt één van beide niet, dan gooit `chat()` een `LLMError` ([deel C](llm_client-c.md)), met het hele antwoord in de melding, zodat je kunt zien wat er wél kwam.
+- Klopt één van beide niet, dan gooit `chat()` een `LLMError` ([deel C](llm_client-c.md)), met het hele antwoord in de melding. Zo zie je wat er wél kwam.
 
-**Waarom `or` en niet `and`?** Omdat dit een *afkeurregel* is: achter de `if` staat een `raise`. Voor afkeuren is één reden genoeg — geen dict, óf geen `content`. Zou je opschrijven dat alles in orde is, dan krijg je automatisch `and`:
+**Waarom `or` en niet `and`?** Omdat dit een *afkeurregel* is: achter de `if` staat een `raise`. Voor afkeuren is één reden genoeg: geen dict, óf geen `content`. Zou je opschrijven dat alles in orde is, dan krijg je automatisch `and`:
 
 ```python
 if isinstance(message, dict) and "content" in message:    # alles in orde
@@ -75,9 +75,9 @@ if isinstance(message, dict) and "content" in message:    # alles in orde
 
 Draai je een eis om, dan klapt `and` om naar `or`: *"niet (A en B)"* is hetzelfde als *"niet A of niet B"*. Net als bij een meetresultaat: afkeuren mag op één grond (buiten calibratie óf buiten tolerantie), goedkeuren vraagt beide.
 
-**De volgorde is niet vrij.** Bij `or` stopt Python zodra het linkerdeel `True` is; het rechterdeel wordt dan niet meer uitgevoerd. Dat is hier noodzaak, want met `message = None` geeft de rechterkant `TypeError: argument of type 'NoneType' is not iterable` (echt gedraaid).
+**De volgorde is niet vrij.** Bij `or` stopt Python zodra het linkerdeel `True` is. Het rechterdeel wordt dan niet meer uitgevoerd. Dat is hier noodzaak, want met `message = None` geeft de rechterkant `TypeError: argument of type 'NoneType' is not iterable` (echt gedraaid).
 
-De `isinstance`-controle staat dus links, als deurwachter. Dit heet **kortsluiting**; zie *and / or in een voorwaarde* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+De `isinstance`-controle staat dus links, als deurwachter. Dit heet **kortsluiting**. Zie het [Python-spiekbriefje, *and / or in een voorwaarde*](../naslag/python-spiekbriefje.md#and--or-in-een-voorwaarde-en-kortsluiting).
 
 Deze controle staat niet in het `try`-blok, omdat het hier geen fout van httpx is die vertaald moet worden. Het is onze eigen controle, en die gooit meteen zelf een `LLMError`.
 
@@ -113,7 +113,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'waarde'
 
 - **`@dataclass`** boven de class zegt: "dit is een dataclass, maak de rest zelf". Zonder dataclass had je zelf een `__init__` moeten schrijven, met `self.waarde = waarde` en `self.eenheid = eenheid`.
 
-  Dat **`@`-teken** hoort erbij. Het betekent: *pak wat hieronder staat, stop het in deze functie, en gebruik voortaan wat eruit komt.* `dataclass` is namelijk een gewone functie: hij krijgt je lege class binnen, bouwt er een `__init__` en een weergave bij, en geeft hem terug. Deze twee stukken doen precies hetzelfde (echt gedraaid; beide printen `(waarde=10)`):
+  Dat **`@`-teken** hoort erbij. Het betekent: *pak wat hieronder staat, stop het in deze functie, en gebruik voortaan wat eruit komt.* `dataclass` is namelijk een gewone functie. Hij krijgt je lege class binnen, bouwt er een `__init__` en een weergave bij, en geeft hem terug. Deze twee stukken doen precies hetzelfde (echt gedraaid, beide printen `(waarde=10)`):
 
   ```python
   @dataclass
@@ -125,7 +125,7 @@ dataclasses.FrozenInstanceError: cannot assign to field 'waarde'
   ZonderTeken = dataclass(ZonderTeken)
   ```
 
-  De vakterm is **decorator**. Bij `@dataclass(frozen=True)` zijn de haakjes de instellingen: eerst wordt `dataclass(frozen=True)` uitgevoerd, en de decorator die daaruit komt wordt op je class toegepast. Later kom je ook decorators van pytest tegen, bijvoorbeeld om één test met meerdere invoerwaarden te draaien; zie *Het @-teken* op het [Python-spiekbriefje](../naslag/python-spiekbriefje.md).
+  De vakterm is **decorator**. Bij `@dataclass(frozen=True)` zijn de haakjes de instellingen: eerst wordt `dataclass(frozen=True)` uitgevoerd. De decorator die daaruit komt, wordt op je class toegepast. Later kom je ook decorators van pytest tegen, bijvoorbeeld om één test met meerdere invoerwaarden te draaien. Zie het [Python-spiekbriefje, *Het @-teken*](../naslag/python-spiekbriefje.md#het--teken-een-decorator).
 - **`waarde: float`** en **`eenheid: str`** zijn de velden, met hun type.
 - **`frozen=True`** betekent: na het maken kun je de velden niet meer veranderen. Daarom faalt de laatste regel. Een meetresultaat pas je achteraf niet aan.
 
@@ -152,7 +152,7 @@ class ChatResult:
 | `seconds` | duur, met onze eigen stopwatch | 02b, sectie 2 |
 | `raw` | het complete, onvertaalde antwoord, bijv. voor `load_duration` | 02b |
 
-`str | None` betekent "een tekst, óf niets": niet elke backend stuurt elk veld mee, en dan wordt het `None` in plaats van dat het programma vastloopt.
+`str | None` betekent "een tekst, óf niets". Niet elke backend stuurt elk veld mee. Ontbreekt er een, dan wordt het `None`, in plaats van dat het programma vastloopt.
 
 **Waarom een eigen resultaat, en niet gewoon de dict van Ollama?** Op de OpenAI-compatibele route (les 05) heten dezelfde dingen anders: `usage.completion_tokens` in plaats van `eval_count`, `choices[0].message.content` in plaats van `message.content`.
 
@@ -191,8 +191,8 @@ Links staan onze namen, rechts die van Ollama. Dit is de **enige plek** in het p
     return result
 ```
 
-- **`logger.info(...)`** ([deel A](llm_client-a.md)) schrijft één regel per aanroep. Er staan `%s` en `%.2f` in plaats van een f-string met `{...}`. Dat is een afspraak bij logging: de logger vult de plekken zelf in, met de waarden die erachter staan, en alleen als het bericht ook echt getoond wordt. `%s` betekent "vul hier een waarde in", `%.2f` "een getal met 2 decimalen".
-- **Twee waarschuwingen:** bij een afgekapt antwoord ([les 01a](../01a-tokens-en-genereren.md)), en als het model toch heeft gedacht, wat niet zou mogen omdat we `think: false` sturen ([deel A](llm_client-a.md); wat "denken" bij een model is, komt in les 03).
+- **`logger.info(...)`** ([deel A](llm_client-a.md)) schrijft één regel per aanroep. Er staan `%s` en `%.2f` in plaats van een f-string met `{...}`. Dat is een afspraak bij logging. De logger vult de plekken zelf in, met de waarden die erachter staan. En alleen als het bericht ook echt getoond wordt. `%s` betekent "vul hier een waarde in", `%.2f` "een getal met 2 decimalen".
+- **Twee waarschuwingen:** bij een afgekapt antwoord ([les 01a](../01a-tokens-en-genereren.md)), en als het model toch heeft gedacht. Dat laatste zou niet mogen, want we sturen `think: false` ([deel A](llm_client-a.md)). Wat "denken" bij een model is, komt in les 03.
 - **`return result`** geeft het `ChatResult` terug aan wie `chat()` aanriep.
 
 ## 6. Zelf proberen: `chat()` draaien
@@ -215,7 +215,7 @@ print(r.tokens_in, r.tokens_out, round(r.seconds, 2), r.done_reason)
 3. een antwoord van één zin over vLLM;
 4. een regel met vier waarden: tokens in, tokens uit, de duur in seconden, en `stop`.
 
-De precieze getallen en de tekst staan pas vast als je het draait. Bij een test op 25 oktober kwam er `22 53 4.28 stop` uit; die 4,28 s was een koude start. Draai je het twee keer kort na elkaar, dan is de tweede keer veel sneller ([les 02b](../02b-streaming-en-timeouts.md)).
+De precieze getallen en de tekst staan pas vast als je het draait. Bij een test op 25 oktober kwam er `22 53 4.28 stop` uit. Die 4,28 s was een koude start. Draai je het twee keer kort na elkaar, dan is de tweede keer veel sneller ([les 02b](../02b-streaming-en-timeouts.md)).
 
 **Speelopdracht (optioneel):** zet aan het eind van het commando, vóór het laatste aanhalingsteken, de regel `r.content = 'iets anders'`. Draai het opnieuw. Let op welke foutmelding je onderaan krijgt, en vergelijk die met het `Meting`-voorbeeld in sectie 4.
 

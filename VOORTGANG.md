@@ -1,5 +1,5 @@
 # VOORTGANG
-Datum:          2026-12-02
+Datum:          2026-12-03
 Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02i gelezen (02g is een zijpad) · rondleiding `src/llm_client.py` deel A–D gelezen · bouwstap 2a af, inclusief mijn eigen spion-test · **bouwstap 2b: voorbereiding af** (`ruff format` en regelverwijzingen) · **de lessen voor 2b zijn gelezen; volgende: bouwplan 2b**
 Wat werkt:      repo op GitHub (`vllm-docs-assistant`, branch `sprint-0-ollama-api`, SSH) ·
                 `chat()` praat met Ollama via `/api/chat`, geeft een `ChatResult` terug en vertaalt fouten naar `LLMError` ·
@@ -11,6 +11,7 @@ Wat werkt:      repo op GitHub (`vllm-docs-assistant`, branch `sprint-0-ollama-a
                 alle lessen en rondleidingen doorgelicht op volgorde en ontbrekende kennis (27 november): volgorde klopt; verouderde uitvoer en verwijzingen hersteld ·
                 werkplek: Inter voor leestekst en JetBrains Mono voor code, in VSCodium en in het studieboek (`notes/naslag/werkplek-lettertypen.md`) ·
                 elke verwijzing in de stof is een klikbare link: `scripts/controleer_links.py` zoekt kapotte links en kale verwijzingen (2 december: 0 en 0). In de PDF springen links naar code naar Deel 5 ·
+                alle lessen en rondleidingen herschreven voor leesbaarheid (3 december): één gedachte per zin, hetzelfde woord voor hetzelfde ding (CLAUDE.md §2), zonder informatie te verliezen. `scripts/leesbaarheid.py` meet lange zinnen en vergelijkt een herschreven les met de vorige versie ·
                 FM-001 (Ollama kort stil in) en FM-002 (Chrome verkleint de hele PDF) vastgelegd
 Open / wankel:  vier bevindingen van 1 november zitten nog **niet** in de code; ze zijn voor bouwstap 2b: `AttributeError` als het antwoord een lijst is (op 27 november nagemeten) · `except ValueError` staat te ruim om `http.post` · `httpx.RequestError` is beter dan `TransportError` als vangnet (vangt ook `DecodingError`); `ReadError` komt nu nog als kale httpx-fout naar boven (nagemeten) · de waarschuwing bij `done_reason=length` noemt altijd `num_predict`, maar een vol venster geeft hetzelfde ·
                 nieuw (27 november): de melding bij geen verbinding noemt de parameter `base_url` (standaard `localhost:11434`), ook als er een eigen client met een ander adres is meegegeven; meenemen in 2b ·
