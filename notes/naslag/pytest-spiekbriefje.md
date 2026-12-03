@@ -123,7 +123,7 @@ Met alleen een stub blijft een test groen als je code het verkeerde verzoek stuu
 
 ## Testen dat er een fout komt: pytest.raises
 
-Een test voor een foutpad slaagt als de soort fout komt die je noemt, en faalt als er geen fout komt of een fout van een andere soort.
+Een test die een fout verwacht, is groen als de soort fout komt die je noemt, en rood als er geen fout komt of een fout van een andere soort.
 
 ```python
 with pytest.raises(LLMError):                             # groen als LLMError (of een kind ervan) komt

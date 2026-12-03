@@ -1,6 +1,6 @@
 # Les 02i — De gevangen fout en zijn oorzaak
 
-**Kernregel: de melding zegt wat je code dácht dat er misging, de oorzaak zegt wat er écht gebeurde; een fouttest is pas af als hij ook naar de oorzaak kijkt.**
+**Kernregel: de melding zegt wat je code dácht dat er misging, de oorzaak wat er écht gebeurde; een test die een fout verwacht, is pas af als hij ook naar de oorzaak kijkt.**
 
 ## 1. Inleiding
 
@@ -49,19 +49,21 @@ def test_alleen_de_melding() -> None:
         lees_te_breed(None)
 ```
 
-Groen (echt gedraaid). Juiste soort, juiste melding. Maar `lees_te_breed(None)` gaat helemaal niet mis op een tekst die geen getal is. `float(None)` geeft een `TypeError`: het verkeerde soort invoer. De te brede `except` plakt daar toch het etiket "Geen getal" op.
+Groen (echt gedraaid). Juiste soort, juiste melding. Maar bij `lees_te_breed(None)` is er geen tekst die geen getal is: er is helemaal geen tekst. `float(None)` geeft een `TypeError`, omdat `None` de verkeerde soort invoer is. De te brede `except` plakt daar toch het etiket "Geen getal" op.
 
 Met alleen `pytest.raises` en `match` zie je dat niet. Daarvoor moet je ín de gevangen fout kijken.
 
 ## 3. Het idee in het kort
 
-Geef het vangnet een naam, met `as excinfo`. Na het blok zit de gevangen fout daarin, en kun je hem bekijken zoals elk ander object: zijn soort, zijn melding, en de oorzaak die `from e` eraan hing. Die oorzaak controleer je met een gewone `assert`, ná het blok. Wordt die rood, dan laat pytest in `where`-regels zien waar elke waarde vandaan kwam, zodat je de schuldige vindt zonder een `print` toe te voegen.
+Geef het vangnet een naam, met `as excinfo`. Na het blok zit de gevangen fout daarin, en kun je hem bekijken zoals elk ander object: zijn soort, zijn melding, en de oorzaak die `from e` eraan hing.
+
+Die oorzaak controleer je met een gewone `assert`, ná het blok. Wordt die rood, dan laat pytest in `where`-regels zien waar elke waarde vandaan kwam. Zo vind je de schuldige zonder een `print` toe te voegen.
 
 ## 4. Hoe het werkt, stap voor stap
 
 ### Stap 1 — De gevangen fout bekijken: `excinfo`
 
-Soms wil je meer weten dan "juiste soort, juiste tekst". Dan geef je het vangnet een naam:
+Soms wil je meer weten dan "juiste soort, juiste tekst". Dan geef je het vangnet een naam, met `as excinfo`:
 
 ```python
 def test_bekijk_de_fout() -> None:
@@ -73,7 +75,9 @@ def test_bekijk_de_fout() -> None:
     print("excinfo.value.__cause__ :", repr(excinfo.value.__cause__))
 ```
 
-Met `as excinfo` (*exception info*) krijgt het vangnet een naam, en na het blok zit de gevangen fout daarin. Dat is het eerste nieuwe begrip, de **gevangen fout**. pytest slikt `print` normaal in; met `-s` laat hij het wel zien (echt gedraaid):
+`excinfo` staat voor *exception info*. Na het blok zit de gevangen fout daarin. Dat is het eerste nieuwe begrip, de **gevangen fout**.
+
+pytest slikt `print` normaal in. Met `-s` laat hij het wel zien (echt gedraaid):
 
 ```bash
 uv run pytest notes/code/voorbeelden/test_oorzaak_voorbeeld.py -k bekijk -s -q
@@ -119,7 +123,7 @@ E        +    where None = MeetFout("Geen getal: 'OVLD'").__cause__
 E        +      where MeetFout("Geen getal: 'OVLD'") = <ExceptionInfo MeetFout("Geen getal: 'OVLD'") tblen=2>.value
 ```
 
-Die `where`-regels, het tweede nieuwe begrip, zijn pytests manier om te laten zien waar een waarde vandaan kwam. *Where* is Engels voor "waarbij". pytest vervangt je regel code stukje voor stukje door de waarden die eruit kwamen, en elke stap dieper springt één plek verder in. Het plusje vooraan betekent alleen: hoort bij de regel erboven.
+Die `where`-regels zijn het tweede nieuwe begrip. Zo laat pytest zien waar een waarde vandaan kwam (*where* is Engels voor "waarbij"). pytest vervangt je regel code stukje voor stukje door de waarden die eruit kwamen. Elke stap dieper springt één plek verder in. Het plusje vooraan betekent alleen: hoort bij de regel erboven.
 
 Lees het als een gesprek:
 - `assert False`: de controle kreeg `False`;
@@ -135,7 +139,7 @@ In [les 02d, stap 2](02d-tests-en-pytest.md#stap-2--assert-de-controle) zag je a
 
 Hier komt niets nieuws bij, alleen een toepassing van wat je al hebt. [Les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md) zeiden het allebei al in stap 5: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
 
-Dat is gewoon de `raise` uit [deel C](code/llm_client-c.md), in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten, op station ③.
+Dat is gewoon de `raise` uit [deel C](code/llm_client-c.md), in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten. Dat gebeurt op station ③, het transport ([les 02f, stap 1](02f-httpx-van-dichtbij.md#stap-1--de-kaart)).
 
 Probeer maar (Ollama hoeft niet te draaien):
 
@@ -174,9 +178,9 @@ In een test maakt dat niets uit, want we zoeken op `"Geen verbinding"`. Maar als
 
 **Controleer je de oorzaak?** Ja, als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan ligt vast dat de vertaling bij de goede schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`, dus daar valt geen oorzaak te controleren.
 
-**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is de een een soort van de ander ([deel B](code/llm_client-b.md)).
+**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is een `JSONDecodeError` een soort `ValueError` ([deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)).
 
-Dat verschil is gemeten. Achter dezelfde melding "geen geldige JSON" zit bij een kapotte body een `JSONDecodeError`, en bij de client zonder adres uit [les 02f](02f-httpx-van-dichtbij.md) een gewone `ValueError`. Met `isinstance(..., ValueError)` zijn ze allebei goed, met `json.JSONDecodeError` alleen de echte JSON-fout.
+Dat verschil is gemeten. Achter dezelfde melding "geen geldige JSON" zit bij een kapotte body een `JSONDecodeError`, en bij de client zonder adres uit [les 02f](02f-httpx-van-dichtbij.md) een gewone `ValueError`. Met `isinstance(..., ValueError)` keurt de test ze allebei goed. Met `json.JSONDecodeError` alleen de echte JSON-fout.
 
 **Waar staat de controle?** Ná het blok, altijd. In het blok draait hij nooit ([les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat)).
 
@@ -198,7 +202,7 @@ def controleer_ook_de_oorzaak() -> None:
     assert isinstance(excinfo.value.__cause__, ValueError)
 ```
 
-Hernoemd naar `test_ook_de_oorzaak` en gedraaid (echt gedraaid):
+Hernoem hem naar `test_ook_de_oorzaak` en draai hem (echt gedraaid):
 
 ```
 E       assert False
@@ -248,10 +252,16 @@ Waar de vergelijking ophoudt: een instrument houdt zijn logboek zelf bij. In Pyt
 
 ## 10. Wat we hiermee gaan bouwen
 
-In bouwstap 2b krijgt elke schakel uit [les 02e, stap 5](02e-de-nep-server.md#stap-5--de-vijf-schakels-zijn-het-testplan) een eigen test in [`tests/test_llm_client.py`](../tests/test_llm_client.py), en ze volgen allemaal hetzelfde patroon. Een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5). Daaromheen `pytest.raises(LLMError, match=...)` met een stukje dat de schakel noemt. En na het blok de oorzaak.
+In bouwstap 2b krijgt elke schakel uit [les 02e, stap 5](02e-de-nep-server.md#stap-5--de-vijf-schakels-zijn-het-testplan) een eigen test in [`tests/test_llm_client.py`](../tests/test_llm_client.py). Ze volgen allemaal hetzelfde patroon:
+- een nep-server die het transport laat falen (schakel 1 en 2) of een slecht antwoord geeft (3 tot en met 5);
+- daaromheen `pytest.raises(LLMError, match=...)`, met een stukje dat de schakel noemt;
+- na het blok een controle op de oorzaak.
 
 Schakel 1 doe ik voor, en daarbij leg ik `with` uit; de andere vier kun je zelf schrijven.
 
-Daarna komen de reparaties, elk met een test die eerst rood is: het lijst-antwoord (nu een `AttributeError`, [les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat)), de `ReadError` die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt)), en de te ruime `except ValueError` ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)).
+Daarna komen de reparaties, elk met een test die eerst rood is:
+- het lijst-antwoord, dat nu een `AttributeError` geeft ([les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat));
+- de `ReadError`, die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt));
+- de te ruime `except ValueError` ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)).
 
 De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Daar heb je ander gereedschap voor nodig, dus die krijgt een eigen stap.

@@ -1,10 +1,10 @@
 # Les 02h — Testen dát er een fout komt
 
-**Kernregel: een test voor een foutpad slaagt als de soort fout komt die je noemt, en faalt als er geen fout komt of een fout van een andere soort.**
+**Kernregel: een test die een fout verwacht, is groen als de soort fout komt die je noemt, en rood als er geen fout komt of een fout van een andere soort.**
 
 ## 1. Inleiding
 
-Tot nu toe was een test geslaagd als er niets misging. In bouwstap 2b draaien we dat om: daar is een fout juist het goede antwoord. Geen verbinding met Ollama? Dan hoort `chat()` een `LLMError` te geven, en een test moet dat kunnen vastleggen.
+Tot nu toe was een test groen als er niets misging. In bouwstap 2b draaien we dat om: daar is een fout juist het goede antwoord. Geen verbinding met Ollama? Dan hoort `chat()` een `LLMError` te geven, en een test moet dat kunnen vastleggen.
 
 ```
   02c  wat er mis kan gaan (vijf schakels)
@@ -34,9 +34,9 @@ Wat nog ontbreekt, is een manier om tegen pytest te zeggen: hier verwacht ik een
 
 In het vervolg, les [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md), kijk je ín de gevangen fout: wat zit erin, en waar kwam hij vandaan?
 
-Er zit ook een nieuw stukje Python in, `with`. Dat bewaar ik voor de bouwuitleg van 2b; hier lees je het gewoon als vaste zinsbouw (stap 1).
+Er zit ook een nieuw stukje Python in: `with`. Hoe dat precies werkt, komt in de bouwuitleg van 2b. Hier lees je het gewoon als vaste zinsbouw (stap 1).
 
-Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is de multimeter uit [deel C](code/llm_client-c.md) weer: `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
+Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is weer de multimeter uit [deel C](code/llm_client-c.md): `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
 
 ```python
 def lees(antwoord: str) -> float:
@@ -69,7 +69,7 @@ FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_naief - t...
 1 failed in 0.03s
 ```
 
-Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`: de fout gaat naar boven ([deel B](code/llm_client-b.md)), de test stopt, en pytest schrijft een `F` op ([les 02d, stap 5](02d-tests-en-pytest.md#stap-5--de-uitslag-lezen-punt-f-en-e)).
+Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`. De fout gaat naar boven ([deel B](code/llm_client-b.md)), de test stopt, en pytest schrijft een `F` op ([les 02d, stap 5](02d-tests-en-pytest.md#stap-5--de-uitslag-lezen-punt-f-en-e)).
 
 Tweede idee: dan vang ik de fout zelf op.
 
@@ -91,13 +91,17 @@ def test_met_try_zonder_fout() -> None:
         pass
 ```
 
-Ook groen. En daar zit het probleem: deze test controleert helemaal niets. Komt er een fout, dan vang je hem. Komt er geen, dan gebeurt er ook niets. Als iemand `lees()` morgen "repareert" door bij een fout gewoon `0.0` terug te geven, blijft deze test vrolijk groen. Dat is precies de test uit [les 02d](02d-tests-en-pytest.md) die nooit rood kan worden.
+Ook groen. En daar zit het probleem: deze test controleert helemaal niets. Komt er een fout, dan vang je hem. Komt er geen, dan gebeurt er ook niets.
+
+Als iemand `lees()` morgen "repareert" door bij een fout gewoon `0.0` terug te geven, blijft deze test vrolijk groen. Dat is precies de test uit [les 02d](02d-tests-en-pytest.md) die nooit rood kan worden.
 
 Wat je wilt, is het omgekeerde: groen als de fout komt, rood als hij uitblijft.
 
 ## 3. Het idee in het kort
 
-pytest heeft daar een kant-en-klaar stuk gereedschap voor: `pytest.raises`. Je zet het om de regel die de fout moet geven, en zegt erbij welke soort je verwacht. Komt die fout, dan vangt pytest hem op en is de test groen. Komt er geen fout, of een fout van een andere soort, dan is hij rood. Met een tweede argument controleer je ook welke melding de fout heeft, en juist de melding houdt onze vijf schakels uit elkaar.
+pytest heeft daar een kant-en-klaar stuk gereedschap voor: `pytest.raises`. Je zet het om de regel die de fout moet geven, en zegt erbij welke soort je verwacht. Komt die fout, dan vangt pytest hem op en is de test groen. Komt er geen fout, of een fout van een andere soort, dan is hij rood.
+
+Met een tweede argument controleer je ook de melding van de fout. En juist die melding houdt onze vijf schakels uit elkaar.
 
 ## 4. Hoe het werkt, stap voor stap
 
@@ -109,7 +113,7 @@ def test_ovld_geeft_meetfout() -> None:
         lees("OVLD")
 ```
 
-Lees het zo: *"in het blok hieronder moet een `MeetFout` vallen."* De regel met `with` zet een vangnet klaar, het ingesprongen stuk eronder is waar de fout moet vallen, en na dat blok kijkt pytest of er iets in het net ligt. Hoe `with` precies werkt, komt in de bouwuitleg.
+Lees het zo: *"in het blok hieronder moet een `MeetFout` vallen."* De regel met `with` hangt een vangnet op. Het ingesprongen stuk eronder is de plek waar de fout moet vallen. Na dat blok kijkt pytest of er iets in het net ligt. Hoe `with` precies werkt, komt in de bouwuitleg.
 
 Dat is het eerste nieuwe begrip, de **verwachte fout**. Er kunnen drie dingen gebeuren:
 
@@ -158,17 +162,21 @@ E           TypeError: float() argument must be a string or a real number, not '
 FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_andere_fout
 ```
 
-Rood, en terecht. `float(None)` geeft geen `ValueError` maar een `TypeError`, en `lees()` vangt alleen `ValueError`. Die `TypeError` komt dus ongemoeid uit `lees()`, het net van `pytest.raises(MeetFout)` laat hem door, en de test valt om. Je test heeft een gat in `lees()` gevonden: niet elk onzin-antwoord wordt een `MeetFout`.
+Rood, en terecht. `float(None)` geeft geen `ValueError` maar een `TypeError`, en `lees()` vangt alleen `ValueError`. Die `TypeError` komt dus ongemoeid uit `lees()`. Het net van `pytest.raises(MeetFout)` laat hem door, en de test valt om.
 
-Let op wat er níet staat: nergens "MeetFout verwacht". pytest vergelijkt hier niets, hij laat de andere fout gewoon door. Dat het de verkeerde soort is, lees je zelf af aan de onderste `E`-regel: daar staat `TypeError`, en jij had om `MeetFout` gevraagd. Bij de tweede rij zei pytest het nog zelf (`DID NOT RAISE`); hier moet jij het zien.
+Je test heeft een gat in `lees()` gevonden: niet elk onzin-antwoord wordt een `MeetFout`.
 
-De regel uit [deel C](code/llm_client-c.md) geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
+Let op wat er níet staat: nergens "MeetFout verwacht". pytest vergelijkt hier niets; hij laat de andere fout gewoon door. Dat het de verkeerde soort is, zie je zelf aan de onderste `E`-regel: daar staat `TypeError`, en jij vroeg om `MeetFout`. Bij de tweede rij zei pytest het nog zelf (`DID NOT RAISE`). Hier moet jij het zien.
+
+De regel uit [deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt) geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
 
 Eigenlijk is `pytest.raises` dus een `except` met één controle extra: als er níets te vangen viel, is dát de fout.
 
 ### Stap 2 — Welke melding: `match`
 
-Nu wordt het interessant voor ons project. Alle vijf schakels geven dezelfde soort fout, `LLMError`; dat was een bewuste keuze in les [02c](02c-wat-er-mis-kan-gaan.md), stap 3. Maar het betekent ook dat `pytest.raises(LLMError)` bij elke schakel groen is. Je test voor schakel 1 merkt niets als `chat()` per ongeluk de timeout-melding geeft. Wat de schakels uit elkaar houdt, is de **melding**.
+Nu wordt het interessant voor ons project. Alle vijf schakels geven dezelfde soort fout, `LLMError`. Dat was een bewuste keuze in les [02c](02c-wat-er-mis-kan-gaan.md), stap 3.
+
+Maar daardoor is `pytest.raises(LLMError)` bij elke schakel groen. Je test voor schakel 1 merkt niets als `chat()` per ongeluk de timeout-melding geeft. Wat de schakels uit elkaar houdt, is de **melding**.
 
 Daarvoor heeft `pytest.raises` een tweede argument, `match`:
 
@@ -208,7 +216,7 @@ Drie van die tekens kom je in onze meldingen tegen:
 | `?` | het teken ervoor mag ontbreken | `draait de server?` |
 | `.` | elk willekeurig teken | `Timeout na 120.0 s`, `message.content` |
 
-Het patroon van hierboven zoekt dus naar `... 'OVLD' bereik overschreden` (met of zonder die laatste `n`), zonder haakjes eromheen. De echte melding heeft wel haakjes. Geen match.
+Voor pytest staat er dus: zoek `Geen getal: 'OVLD' bereik overschreden`, en de `n` aan het eind mag ook ontbreken. Haakjes zoekt hij niet. De echte melding heeft ze wel. Geen match.
 
 De punt is op een andere manier verraderlijk. Die past op elk teken, dus ook op een echte punt. `match="120.0"` is groen, maar was ook groen geweest bij `120x0`. Kapot gaat er niets van; het patroon is alleen ruimer dan je denkt.
 
@@ -216,13 +224,13 @@ Je hebt twee nette uitwegen.
 
 De eerste, en meestal de beste: neem een stukje zonder speciale tekens, zoals `match="Geen getal"`. Dat is genoeg om de schakel vast te leggen, en als je later de rest van de melding herschrijft, breekt je test niet.
 
-De tweede, als je echt de hele melding wilt vastleggen: `re.escape(melding)`. `re` is de module van Python voor zoekpatronen (`import re`), en `escape` zet een `\` voor elk speciaal teken, zodat het weer een gewoon teken wordt. Echt gedraaid:
+De tweede, als je echt de hele melding wilt vastleggen: `re.escape(melding)`. `re` is de module van Python voor zoekpatronen (`import re`). `escape` zet een `\` voor elk speciaal teken, zodat het weer een gewoon teken wordt. Echt gedraaid:
 
 ```
 Geen\ getal:\ 'OVLD'\ \(bereik\ overschreden\?\)
 ```
 
-Zie je de `\` voor de haakjes en het vraagteken? Meer regex heb je voor onze tests niet nodig.
+Zie je de `\` voor de haakjes en het vraagteken? Voor de spaties zet hij er ook een; dat kan geen kwaad. Meer regex heb je voor onze tests niet nodig.
 
 ## 5. Knoppen en keuzes
 
@@ -230,7 +238,7 @@ Zie je de `\` voor de haakjes en het vraagteken? Meer regex heb je voor onze tes
 
 **Hoeveel van de melding leg je vast?** Een stukje dat de schakel noemt, zonder `( )` of `?`: `"Geen verbinding"`, `"Timeout na"`, `"HTTP 404"`, `"geen geldige JSON"`. Dan ligt de schakel vast en is de rest van de tekst vrij. Doet de exacte tekst er wél toe, gebruik dan `re.escape`.
 
-**Wat zet je in het blok?** Alleen de aanroep die de fout moet geven. De voorbereiding, zoals straks het maken van een nep-client, komt ervóór; de controles komen erna. Anders kan een fout uit een voorbereidende regel voor de verwachte fout doorgaan, en regels ná de fout draaien sowieso nooit.
+**Wat zet je in het blok?** Alleen de aanroep die de fout moet geven. De voorbereiding, zoals straks het maken van een nep-client, komt ervóór. De controles komen erna. Twee redenen: anders kan een fout in de voorbereiding worden aangezien voor de verwachte fout, en regels ná de fout draaien sowieso nooit.
 
 ## 6. Waar het misgaat
 
@@ -250,11 +258,11 @@ def test_te_breed() -> None:
         lees(None)
 ```
 
-Klinkt goed, maar het is dezelfde `lees(None)` als in stap 1, en die geeft helemaal geen `MeetFout`. `float(None)` geeft een `TypeError`, en die vangt `lees()` niet op, want daar staat alleen `except ValueError`. Omdat `TypeError`, net als bijna elke fout, van `Exception` afstamt (rondleiding [deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)), vangt `pytest.raises(Exception)` hem toch.
+Klinkt goed, maar het is dezelfde `lees(None)` als in stap 1. Die geeft geen `MeetFout`, maar een `TypeError` die `lees()` niet opvangt. Alleen: bijna elke fout stamt af van `Exception`, ook `TypeError` (rondleiding [deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)). Dus vangt `pytest.raises(Exception)` hem toch.
 
 Groen dus, om een reden die niets met de bedoeling te maken heeft. Zet er `MeetFout` neer in plaats van `Exception`, en je hebt precies de rode test uit stap 1, met de `TypeError` onderaan. Dat is wat er echt aan de hand is.
 
-In ons project ligt precies dezelfde val klaar. Een van de bevindingen van 1 november: als Ollama een lijst terugstuurt in plaats van een dict, struikelt `chat()` over `data.get(...)`. Vandaag nagemeten met een nep-server die `[1, 2]` terugstuurt:
+In ons project ligt precies dezelfde val klaar. Een van de bevindingen van 1 november: als Ollama een lijst terugstuurt in plaats van een dict, struikelt `chat()` over `data.get(...)`. Nagemeten met een nep-server die `[1, 2]` terugstuurt:
 
 ```
 AttributeError: 'list' object has no attribute 'get'
@@ -271,7 +279,7 @@ def test_assert_na_de_fout() -> None:
         assert False, "deze regel wordt nooit bereikt"
 ```
 
-`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit ([deel C](code/llm_client-c.md): een `raise` verlaat het blok), dus de regel eronder komt nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in [les 02i](02i-de-gevangen-fout-en-zijn-oorzaak.md).
+`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit, want een `raise` verlaat het blok ([deel C, sectie 2](code/llm_client-c.md#2-zelf-een-fout-gooien-raise-nieuwe-constructie)). De regel eronder komt dus nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in [les 02i](02i-de-gevangen-fout-en-zijn-oorzaak.md).
 
 ## 7. Zelf proberen
 
@@ -296,7 +304,7 @@ Waar de vergelijking ophoudt: een overbereiktest belast het instrument, en de re
 
 ## 9. Samenvatting
 
-**Kern:** een test voor een foutpad slaagt als de soort fout komt die je noemt, en faalt als er geen fout komt of een fout van een andere soort. `pytest.raises(Soort)` zet een vangnet om de aanroep, en met `match` controleer je de melding. `match` is een zoekpatroon, dus `( )`, `?` en `.` doen daar iets anders dan je verwacht.
+**Kern:** een test die een fout verwacht, is groen als de soort fout komt die je noemt, en rood als er geen fout komt of een fout van een andere soort. `pytest.raises(Soort)` zet een vangnet om de aanroep, en met `match` controleer je de melding. `match` is een zoekpatroon, dus `( )`, `?` en `.` doen daar iets anders dan je verwacht.
 
 **Begrippen:**
 - **Verwachte fout** (`pytest.raises`): een test die groen is als in het blok de genoemde soort fout komt (of een kind ervan), en rood bij geen fout (`DID NOT RAISE`) of een fout van een andere soort (die gaat gewoon naar boven).
