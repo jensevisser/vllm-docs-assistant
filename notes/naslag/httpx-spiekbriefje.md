@@ -107,6 +107,8 @@ Terminal 2 eindigt na 3 s met `httpx.ReadTimeout`, want niemand antwoordt.
 
 Alles van station ③ valt onder `httpx.RequestError` (dat is ook `DecodingError`).
 
+Station ③ in een traceback: de regel met `_transports/` en `handle_request`. Echt: `httpx/_transports/default.py`; in een test: `httpx/_transports/mock.py`, met daaronder je eigen nep-server. Zo zag de rode test in [bouwstap 2b, deel 1](../code/tests-llm_client-b1.md#3-kan-hij-rood-worden) eruit.
+
 ## `httpx.post` of een eigen Client
 
 **`httpx.post()` is een Client voor één verzoek: maken, posten, weggooien. Wil je iets instellen (adres, wachttijd, transport) of de verbinding hergebruiken, dan maak je de Client zelf.**

@@ -34,7 +34,7 @@ Wat nog ontbreekt, is een manier om tegen pytest te zeggen: hier verwacht ik een
 
 In het vervolg, les [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md), kijk je ín de gevangen fout: wat zit erin, en waar kwam hij vandaan?
 
-Er zit ook een nieuw stukje Python in: `with`. Hoe dat precies werkt, komt in de bouwuitleg van 2b. Hier lees je het gewoon als vaste zinsbouw (stap 1).
+Er zit ook een nieuw stukje Python in: `with`. Hoe dat precies werkt, komt in de [bouwuitleg van 2b, deel 1](code/tests-llm_client-b1.md#4-wat-with-doet-nieuwe-constructie), en uitgebreider in het zijpad [`with` van binnen](code/with-van-binnen.md). Hier lees je het gewoon als vaste zinsbouw (stap 1).
 
 Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is weer de multimeter uit [deel C](code/llm_client-c.md): `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
 

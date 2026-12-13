@@ -20,6 +20,7 @@ Fouten (`try`, `except`, `raise`) staan op een eigen spiekbriefje: [python-foute
 - [Het @-teken: een decorator](#het--teken-een-decorator)
 - [Twee klokken: `perf_counter` tegenover `time.time`](#twee-klokken-hoe-lang-perf_counter-tegenover-wanneer-timetime)
 - [Een functie als argument (callback)](#een-functie-als-argument-callback)
+- [with: werk vooraf en achteraf (context manager)](#with-werk-vooraf-en-achteraf-context-manager)
 - [Kleine bekenden](#kleine-bekenden)
 - [Docstring: beschrijving bij een functie of class](#docstring-beschrijving-bij-een-functie-of-class)
 
@@ -331,6 +332,29 @@ Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimete
 Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
 De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
 *Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py), regels 29–33 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · [`../code/voorbeelden/functie_als_argument.py`](../code/voorbeelden/functie_als_argument.py).*
+
+## with: werk vooraf en achteraf (context manager)
+
+`with` laat een object iets doen bij het ingaan van een blok en iets bij het verlaten, en dat verlaten gebeurt altijd, ook na een fout.
+
+```python
+with iets as naam:      # 1. ingaan:   naam = iets.__enter__()
+    blok                # 2. het blok; bij een fout meteen naar 3
+                        # 3. verlaten: iets.__exit__(soort, fout, traceback), altijd
+```
+
+| `__exit__` krijgt | `__exit__` geeft terug | Gevolg |
+|---|---|---|
+| `None, None, None` (geen fout) | maakt niet uit | Python gaat verder na het blok |
+| de soort, de fout en de traceback | `True` | fout afgehandeld; Python gaat verder na het blok |
+| de soort, de fout en de traceback | `False` of niets | de fout gaat gewoon naar boven |
+
+Een object met `__enter__` en `__exit__` heet een **context manager**. Twee soorten gebruik:
+- **opruimen**: `with httpx.Client() as client:` sluit de client na het blok, ook na een fout (`client.is_closed` is dan `True`). Hetzelfde als `try / finally`, maar één keer geschreven. Ook `with open(...) as f:`.
+- **een fout keuren**: `pytest.raises` beslist in zijn `__exit__`: geen fout → `DID NOT RAISE`, andere soort → `False`, de juiste → in `excinfo` en `True`. Daarom is `excinfo` pas ná het blok gevuld.
+
+Valkuil: een `__exit__` die altijd `True` geeft, slikt elke fout in.
+*Zie: het idee in [`../code/tests-llm_client-b1.md`](../code/tests-llm_client-b1.md), sectie 4 · van binnen in het zijpad [`../code/with-van-binnen.md`](../code/with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
 
 ## Kleine bekenden
 

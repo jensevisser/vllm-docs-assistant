@@ -3,8 +3,9 @@
 import json
 
 import httpx
+import pytest
 
-from src.llm_client import ChatResult, chat
+from src.llm_client import ChatResult, LLMError, chat
 
 # Een echt antwoord van Ollama, overgenomen uit les 02a.
 ANTWOORD_OK = {
@@ -71,3 +72,86 @@ def test_chat_verstuurt_juiste_verzoek() -> None:
     body = json.loads(echt_ontvangen.content)
     assert body["stream"] is False
     assert body["think"] is False
+
+
+def test_schakel_1_geen_verbinding() -> None:
+    """Schakel 1: geen verbinding wordt een LLMError, met de ConnectError als oorzaak."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("[Errno 111] Connection refused", request=request)
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="Geen verbinding") as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert isinstance(excinfo.value.__cause__, httpx.ConnectError)
+
+
+def test_schakel_2_Het_duurt_te_lang_voor_er_antwoord_komt() -> None:
+    """Schakel 2: Wachttijd vor de server is verstreken en geeft een LLMError, met de ReadTimeout als oorzaak."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="Timeout na") as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert isinstance(excinfo.value.__cause__, httpx.ReadTimeout)
+
+
+def test_schakel_3_model_bestaat_niet() -> None:
+    """Schakel 3: Model bestaat niet(404), kapot verzoek (400) of fout in Ollama (5xx)"""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(404, json={"error": "model 'bestaatniet' not found"})
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="HTTP") as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert isinstance(excinfo.value.__cause__, httpx.HTTPStatusError)
+
+
+def test_schakel_4_body_geen_geldige_json() -> None:
+    """Schakel 4: De body is geen geldige JSON, bijvoorbeeld door streaming."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="dit is geen json")
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="Antwoord is geen geldige JSON") as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert isinstance(excinfo.value.__cause__, json.JSONDecodeError)
+
+
+def test_schakel_5_Geldige_json_zonder_veld_message_punt_content() -> None:
+    """Schakel 5: Geldige JSON, maar het verwachte veld 'message.content' ontbreekt."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"done": True})
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="Onverwacht antwoord, geen message.content:"):
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
