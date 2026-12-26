@@ -75,7 +75,7 @@ Dit is de hele reis van één aanroep `http.post("/api/chat", json=payload)` in 
   ④ Client        geeft het antwoord terug            een httpx.Response
         │
         ▼
-  ⑤ jouw code     raise_for_status(), .json()         weer een dict
+  ⑤ jouw code     raise_for_status(), .json()         weer een dict (bij een object)
 ```
 
 Drie dingen om vast te houden:
@@ -192,7 +192,7 @@ json()      : {'message': {'role': 'assistant', 'content': 'hallo'}, 'done': Tru
 Dat is de tabel uit [les 02a, stap 4](02a-vraag-en-antwoord-over-http.md#stap-4--json-de-taal-van-de-inhoud). Op station ⑤ doet jouw code daar twee dingen mee, en die moet je allebei **zelf** vragen:
 
 1. **`raise_for_status()`**: controleer de statuscode. httpx vindt een `404` uit zichzelf géén fout ([les 02c](02c-wat-er-mis-kan-gaan.md)). Er kwam immers netjes een antwoord. Pas als je dit aanroept, wordt een statuscode die geen 2xx is een `HTTPStatusError`.
-2. **`.json()`**: maak van de body-tekst weer een dict. Is de body geen geldige JSON, dan gaat het hier mis.
+2. **`.json()`**: maak van de body-tekst weer Python: bij een JSON-object een dict. Is de body geen geldige JSON, dan gaat het hier mis.
 
 Het eerste zie je zo (echt gedraaid, met de echte 404-tekst van Ollama uit [les 02c](02c-wat-er-mis-kan-gaan.md)):
 
@@ -300,7 +300,7 @@ Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het trans
 - **Het verzoek als object** (`httpx.Request`): methode, URL, headers en body (als bytes) in één Python-object, plus `extensions` met de timeout, die níet naar de server gaat. Bestaat al voordat er iets verstuurd is; dit is wat de spion opvangt.
 - **De twee lagen**: de **Client** maakt verzoeken, onthoudt adres en wachttijd, en geeft antwoorden terug. Het **transport** brengt het verzoek echt weg. Echt: `HTTPTransport`. In een test: `MockTransport`.
 
-**De vijf stations:** ① dict → ② `httpx.Request` → ③ transport → ④ `httpx.Response` → ⑤ `raise_for_status()` en `.json()` → dict.
+**De vijf stations:** ① dict → ② `httpx.Request` → ③ transport → ④ `httpx.Response` → ⑤ `raise_for_status()` en `.json()` → dict (bij een JSON-object).
 
 **Knoppen:** Client of `httpx.post` (zijpad 02g) · `base_url` · `timeout` (standaard 5 s) · `json=` of `data=` · de Client sluiten.
 

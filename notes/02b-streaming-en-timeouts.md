@@ -14,7 +14,7 @@
 ```
 
 **Wat je al weet:**
-- een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body een dict: [les 02a](02a-vraag-en-antwoord-over-http.md);
+- een verzoek en een antwoord bestaan uit een statuscode, headers en een body met JSON, en `response.json()` maakt van de body Python, bij Ollama een dict: [les 02a](02a-vraag-en-antwoord-over-http.md);
 - het model maakt zijn antwoord token voor token: [les 01a](01a-tokens-en-genereren.md).
 
 **Waarom dit nu:** in het `curl`-commando van [les 02a](02a-vraag-en-antwoord-over-http.md) stond `"stream": false`, en die regel hebben we toen genegeerd. Laat je hem weg, dan breekt `response.json()`. En de meetlat moet weten hoe lang hij op een antwoord mag wachten. Anders hangt hij, of geeft hij vals alarm.
@@ -86,7 +86,7 @@ Het voordeel van zo'n bestand: je kunt er één regel achter plakken zonder de r
 
 ### Stap 3 — Waarom `response.json()` erop vastloopt
 
-`response.json()` verwacht **één** JSON-object in de body. Het begint te lezen, vindt netjes het eerste object `{...}`, en dan staat er nóg iets: een nieuwe regel met een tweede object. Dat mag niet in één JSON-document. Vandaar de melding:
+`response.json()` verwacht **één** JSON-waarde in de body, bij Ollama één object. Het begint te lezen, vindt netjes het eerste object `{...}`, en dan staat er nóg iets: een nieuwe regel met een tweede object. Dat mag niet in één JSON-document. Vandaar de melding:
 
 ```
 Extra data: line 2 column 1 (char 128)

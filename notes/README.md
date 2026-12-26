@@ -23,6 +23,7 @@
 - [`src/llm_client.py` — deel D](code/llm_client-d.md): de stopwatch, de inhoud controleren, `ChatResult` met `@dataclass`, en `chat()` zelf draaien.
 - [Bouwstap 2a — onze eerste test, regel voor regel](code/tests-llm_client-a.md): een functie als argument, de nep-server vóór httpx met `httpx.MockTransport`, de zeven `assert`-regels, en `pythonpath`. Lees eerst [les 02d](02d-tests-en-pytest.md), [02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Sectie 6: zelf een spion schrijven.
 - [Bouwstap 2b, deel 1 — schakel 1 in een test](code/tests-llm_client-b1.md): de eerste fouttest, hem één keer rood zien, en wat `with` doet in een paar zinnen. Lees eerst [les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md). Sectie 6: zelf schakel 2–5 schrijven.
+- [Bouwstap 2b, deel 3 — schakel 5 strenger](code/tests-llm_client-b3.md): waarom Python een verkeerd type niet tegenhoudt (de type hint als etiket), een test die rood is omdat de fout er nog in zit, en de controle op de grens. Sectie 9: zelf `content: null` repareren.
 
 - [Zijpad: `with` van binnen](code/with-van-binnen.md): bij bouwstap 2b, deel 1; `__enter__` en `__exit__`, een eigen mini-`pytest.raises`, en waarom `excinfo` pas na het blok gevuld is.
 - [Zijpad: `sys.argv`](code/sys-argv.md): woorden meegeven op de opdrachtregel, waarom `[0]` het bestand zelf is, en wanneer je `argparse` wilt. Geen projectcode; komt uit de voorbeeldbestanden.

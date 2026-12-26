@@ -133,7 +133,7 @@ Twee verschillen om op te letten: JSON schrijft `true`, `false` en `null` met kl
 
 **Let op het woord "object".** Een *JSON-object* is alleen tekst in de vorm `{"naam": waarde}`, zonder gedrag of methodes. De naam komt van *JavaScript Object Notation*. In Python heet hetzelfde een dict.
 
-Een *Python-object* is iets anders: een waarde die in je programma leeft, met een type en vaak met methodes. Het `response` hieronder is zo'n Python-object, en `response.json()` vertaalt de JSON-tekst naar een Python-dict.
+Een *Python-object* is iets anders: een waarde die in je programma leeft, met een type en vaak met methodes. Het `response` hieronder is zo'n Python-object, en `response.json()` vertaalt de JSON-tekst naar Python. Is de JSON een object, zoals het antwoord van Ollama, dan wordt dat een dict.
 
 Waarom JSON? Omdat elke programmeertaal het kan lezen en schrijven. Ollama is in de taal Go geschreven, onze code in Python. JSON is de gemeenschappelijke taal ertussen.
 
@@ -159,7 +159,7 @@ hallo
 Wat hier gebeurt:
 1. `httpx.post(...)` verstuurt het verzoek. Met `json=` geef je de body mee als gewone Python-dict. httpx zet die om naar JSON-tekst, en zet de header `Content-Type` goed.
 2. httpx geeft het antwoord terug als een Python-object, dat we `response` noemen. Dat object ís het HTTP-antwoord uit stap 3.
-3. `response.json()` is een methode van dat object, net zoals `"hallo".upper()` een methode van een tekst is. Hij zet de JSON-body om naar een dict.
+3. `response.json()` is een methode van dat object, net zoals `"hallo".upper()` een methode van een tekst is. Hij zet de JSON-body om naar Python. Ollama stuurt een JSON-object, dus je krijgt een dict.
 4. `data["message"]` geeft `{"role":"assistant","content":"hallo"}`, en daarvan pak je `["content"]`.
 
 Het antwoord-object heeft voor elk deel uit stap 3 een eigen onderdeel:
@@ -169,9 +169,9 @@ Het antwoord-object heeft voor elk deel uit stap 3 een eigen onderdeel:
 | `response.status_code` | statuscode | `200` |
 | `response.headers["content-type"]` | een header | `application/json; charset=utf-8` |
 | `response.text` | body als ruwe tekst (`str`) | `{"model":"qwen3.5:9b",...}` |
-| `response.json()` | body omgezet naar een `dict` | `{'model': 'qwen3.5:9b', ...}` |
+| `response.json()` | body omgezet naar Python; bij een JSON-object een `dict` | `{'model': 'qwen3.5:9b', ...}` |
 
-`.text` en `.json()` bevatten dezelfde inhoud: de eerste als één lange tekst, de tweede als dict waaruit je velden kunt pakken.
+`.text` en `.json()` bevatten dezelfde inhoud: de eerste als één lange tekst, de tweede, bij een JSON-object, als dict waaruit je velden kunt pakken.
 
 ## 5. Knoppen en keuzes
 

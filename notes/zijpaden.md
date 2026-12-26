@@ -15,6 +15,10 @@ Afspraak: [CLAUDE.md §0](../CLAUDE.md#0-flow). Een punt dat het lezen echt blok
 
 - Is de uitsluiting van `notes/` in ruff ook geldig bij format-on-save in VSCodium? Nog niet gecontroleerd. Controle: open [`formatteren.py`](code/voorbeelden/formatteren.py), druk op Ctrl+S en kijk met `git status` of het bestand veranderd is.
 
+## Code
+
+- Pydantic om het antwoord van de backend in één keer te keuren, in plaats van een `isinstance` per veld. Overwegen bij bouwstap 6, als een tweede route hetzelfde `ChatResult` vult. Aanleiding: [bouwstap 2b, deel 3, sectie 6](code/tests-llm_client-b3.md#6-wat-deze-controle-bewust-niet-doet).
+
 ## Stof
 
 - Een eigen spiekbriefje voor regex, pas als we regex zelf gebruiken (waarschijnlijk bij chunken of documentverwerking). Wat de tests nodig hebben, staat op het [pytest-spiekbriefje](naslag/pytest-spiekbriefje.md#testen-dat-er-een-fout-komt-pytestraises).

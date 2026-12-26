@@ -1,11 +1,12 @@
 # VOORTGANG
-Datum:          2026-12-13
-Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02i gelezen · rondleiding `src/llm_client.py` A–D gelezen · bouwstap 2a af · bouwstap 2b: deelstap 1–2 van 7 af (schakel 2–5 zelf geschreven) · zijpad "`with` van binnen" ligt klaar
+Datum:          2026-12-26
+Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02i gelezen · rondleiding `src/llm_client.py` A–D gelezen · bouwstap 2a af · bouwstap 2b: deelstap 1–3 van 7 af (schakel 2–5 en de controle op `content: null` zelf geschreven) · zijpad "`with` van binnen" ligt klaar
 Wat werkt:      `chat()` praat met Ollama via `/api/chat`, geeft een `ChatResult` terug en vertaalt fouten naar `LLMError` ·
-                `tests/test_llm_client.py`: zeven tests tegen een nep-server (`httpx.MockTransport`), groen in 0,03 s zonder Ollama. Een stub, een spion (zelf geschreven) en per faalschakel een test met `pytest.raises` (soort, melding, oorzaak); elke fouttest één keer rood gezien ·
+                `tests/test_llm_client.py`: negen tests tegen een nep-server (`httpx.MockTransport`), groen in 0,04 s zonder Ollama. Een stub, een spion (zelf geschreven) en per faalschakel een test met `pytest.raises` (soort, melding, oorzaak); elke fouttest één keer rood gezien ·
+                schakel 5 keurt op de grens in drie stappen, elk met een eigen melding: een JSON-object, met `message.content`, en die is tekst ·
                 gereedschap: ruff format-on-save · de hook houdt `pdf/studieboek.pdf` bij (mislukt het, dan staat er `pdf/VEROUDERD.txt`) · `scripts/controleer_links.py` moet 0 en 0 geven · repo op GitHub, branch `sprint-0-ollama-api`
-Open / wankel:  voor 2b, nog niet in de code: een lijst als antwoord geeft een kale `AttributeError` · `content: null` komt erdoor · `except ValueError` staat te ruim om `http.post` · vangnet `httpx.RequestError` ontbreekt (`ReadError` komt kaal naar boven) · de melding bij geen verbinding noemt de parameter `base_url`, niet het adres van de echte client · `"truncate": false` staat nog niet in de payload · de waarschuwing bij `done_reason=length` noemt alleen `num_predict`, maar een vol venster geeft hetzelfde · schakel 5 controleert nog niet dat er géén oorzaak is ·
-                na 2b: de regelnummers in rondleiding A–D en op de spiekbriefjes bijwerken; deel C, sectie 6 noemt nog `TransportError` als vangnet ·
+Open / wankel:  voor 2b, nog niet in de code: `except ValueError` staat te ruim om `http.post` · vangnet `httpx.RequestError` ontbreekt (`ReadError` komt kaal naar boven) · de melding bij geen verbinding noemt de parameter `base_url`, niet het adres van de echte client · `"truncate": false` staat nog niet in de payload · de waarschuwing bij `done_reason=length` noemt alleen `num_predict`, maar een vol venster geeft hetzelfde ·
+                na 2b: de regelnummers in rondleiding A–D en op de spiekbriefjes bijwerken; deel C, sectie 6 noemt nog `TransportError` als vangnet; Python-spiekbriefje in groepen ordenen en de begripsblokken (ook op het fouten- en pytest-spiekbriefje) met hun kernregel laten beginnen ·
                 "denken" (`think`) komt in les 03 · `/v1` negeert bij Ollama `truncate`, `num_ctx` en `think: false`; dat raakt "één aanroep-interface" (CLAUDE.md §6): besluit bij les 05, vóór bouwstap 6 ·
                 zijpaden staan in `notes/zijpaden.md`
 Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de leesvolgorde in `notes/README.md` ·
@@ -16,13 +17,13 @@ Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de le
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood ·
                 uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
-Volgende stap:  deelstap 3 van 2b: schakel 5 strenger. Eerst twee tests die rood zijn: een lijst als antwoord (geeft nu een kale `AttributeError`) en `content: null` (komt er nu doorheen). Daarna de reparatie in `chat()`. Daarbij uitleggen dat Python type hints niet controleert (`data` heet een dict, maar kan een lijst zijn).
+Volgende stap:  deelstap 4 van 2b: elke `except` op zijn eigen schakel. Eerst een test die rood is: `ReadError` (de verbinding valt weg) komt nu kaal uit `chat()`. Dan het vangnet `httpx.RequestError` na de specifieke `except`s, en `except ValueError` alleen om `response.json()`. Bouwuitleg in `notes/code/tests-llm_client-b4.md`.
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)
                 2b. ~~voorbereiding: `ruff format` en regelverwijzingen~~ — af (27 november 2026). Deelstappen (bouwuitleg in `notes/code/tests-llm_client-b*.md`):
                     1–2. ~~tests voor de vijf faalschakels met `pytest.raises`~~ — af (13 december 2026)
-                    3. schakel 5 strenger: lijst-antwoord en `content: null`, eerst rood
+                    3. ~~schakel 5 strenger: lijst-antwoord en `content: null`, eerst rood~~ — af (26 december 2026)
                     4. elke `except` op zijn eigen schakel: vangnet `httpx.RequestError` (vangt ook `ReadError`) na de specifieke `except`s, `except ValueError` alleen om `response.json()`; rondleiding deel C, sectie 6 bijwerken
                     5. de melding noemt de echte client (`http.base_url`, `http.timeout`); de `match` van schakel 1 en 2 strenger
                     6. `"truncate": false` in de payload, met een `assert` in de spion (kan ik zelf)

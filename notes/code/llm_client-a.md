@@ -285,7 +285,7 @@ Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 ([deel B](llm_cli
 
 Dit ken je uit [les 02a](../02a-vraag-en-antwoord-over-http.md):
 - `http.post("/api/chat", json=payload)` stuurt de `POST` naar `http://localhost:11434/api/chat`, met de payload als JSON-body;
-- `response.json()` maakt van de JSON-body een dict, `data`.
+- `response.json()` maakt van de JSON-body Python, `data`. Ollama stuurt een JSON-object, dus `data` is een dict.
 
 Regel 54, `response.raise_for_status()`, en de regels eromheen (`try:` en `except`) zijn de foutafhandeling uit [les 02c](../02c-wat-er-mis-kan-gaan.md). Die komen in [deel B](llm_client-b.md) en C.
 

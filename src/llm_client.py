@@ -68,9 +68,17 @@ def chat(
             http.close()
     seconds = time.perf_counter() - start
 
+    if not isinstance(data, dict):
+        raise LLMError(f"Onverwacht antwoord, geen JSON-object: {data}")
+
     message = data.get("message")
     if not isinstance(message, dict) or "content" not in message:
         raise LLMError(f"Onverwacht antwoord, geen message.content: {data}")
+
+    if not isinstance(message["content"], str):
+        raise LLMError(
+            f"Onverwacht antwoord, de waarde van de message.content is geen string: {data}"
+        )
 
     result = ChatResult(
         content=message["content"],

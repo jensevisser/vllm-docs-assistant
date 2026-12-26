@@ -17,10 +17,12 @@ Fouten (`try`, `except`, `raise`) staan op een eigen spiekbriefje: [python-foute
 - [Hoe lang een object leeft, en wie erbij kan](#hoe-lang-een-object-leeft-en-wie-erbij-kan)
 - [Overerving: een class bouwen op een andere class](#overerving-een-class-bouwen-op-een-andere-class)
 - [Dataclass: een paar gegevens bij elkaar houden](#dataclass-een-paar-gegevens-bij-elkaar-houden)
+- [Type hint: een etiket, geen keuring](#type-hint-een-etiket-geen-keuring)
 - [Het @-teken: een decorator](#het--teken-een-decorator)
 - [Twee klokken: `perf_counter` tegenover `time.time`](#twee-klokken-hoe-lang-perf_counter-tegenover-wanneer-timetime)
 - [Een functie als argument (callback)](#een-functie-als-argument-callback)
 - [with: werk vooraf en achteraf (context manager)](#with-werk-vooraf-en-achteraf-context-manager)
+- [Hoofdletter of niet: list, None, ChatResult](#hoofdletter-of-niet-list-none-chatresult)
 - [Kleine bekenden](#kleine-bekenden)
 - [Docstring: beschrijving bij een functie of class](#docstring-beschrijving-bij-een-functie-of-class)
 
@@ -273,6 +275,25 @@ m.waarde = 9.9                    # dataclasses.FrozenInstanceError
 Python maakt zelf de `__init__` en de weergave bij `print`.
 *Zie: `ChatResult`, regels 18–27 · rondleiding [deel D](../code/llm_client-d.md) · [`../code/voorbeelden/meting_dataclass.py`](../code/voorbeelden/meting_dataclass.py).*
 
+## Type hint: een etiket, geen keuring
+
+Python leest een type hint, maar houdt een verkeerd type niet tegen; gegevens van buiten controleer je zelf, één keer, op de grens.
+
+```python
+def dubbel(x: float) -> float:
+    return x * 2
+
+dubbel("5")                           # '55': geen fout, wel een fout antwoord
+Meting(waarde=None, eenheid=["V"])    # een dataclass keurt ook niets
+response.json()                       # etiket Any: dict, list, str, getal, bool of None
+
+if not isinstance(data, dict):        # de grens: één keer keuren, daarna mag je erop rekenen
+    raise LLMError(f"Onverwacht antwoord, geen JSON-object: {data}")
+```
+
+De fout van een verkeerd type komt pas waar de waarde gebruikt wordt, vaak ver van waar hij binnenkwam. Een type checker (mypy, pyright) leest de etiketten vóór het draaien; die zit niet in ons project, en bij `Any` ziet hij niets. Voor veel velden tegelijk: Pydantic.
+*Zie: `chat()`, regel 71–72 · bouwstap [2b, deel 3](../code/tests-llm_client-b3.md) · [`../code/voorbeelden/type_hint_is_een_etiket.py`](../code/voorbeelden/type_hint_is_een_etiket.py).*
+
 ## Het @-teken: een decorator
 
 ```python
@@ -355,6 +376,26 @@ Een object met `__enter__` en `__exit__` heet een **context manager**. Twee soor
 
 Valkuil: een `__exit__` die altijd `True` geeft, slikt elke fout in.
 *Zie: het idee in [`../code/tests-llm_client-b1.md`](../code/tests-llm_client-b1.md), sectie 4 · van binnen in het zijpad [`../code/with-van-binnen.md`](../code/with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
+
+## Hoofdletter of niet: list, None, ChatResult
+
+Python is hoofdlettergevoelig: ingebouwde typen schrijf je klein, classes met een hoofdletter.
+
+| Soort | Zo schrijf je het | Voorbeelden |
+|---|---|---|
+| ingebouwd type | klein | `list`, `dict`, `str`, `int`, `float`, `bool`, `tuple`, `set` |
+| vaste waarde | hoofdletter | `None`, `True`, `False` |
+| class uit een library of van jezelf | elk woord een hoofdletter | `ChatResult`, `LLMError`, `httpx.Response`, pandas' `DataFrame` |
+
+```python
+type([1, 2])      # <class 'list'>
+List              # NameError: name 'List' is not defined
+```
+
+`List` met een hoofdletter is `typing.List`: de oude schrijfwijze voor type hints (`List[str]`), sinds Python 3.9 vervangen door `list[str]`. Je ziet hem nog in oudere code en tutorials.
+
+JSON heeft eigen namen: object → `dict`, array → `list`, string → `str`, number → `int` of `float`, `true`/`false` → `True`/`False`, `null` → `None`.
+*Zie: `chat()`, regel 32 (`list[dict[str, str]]`) · les [02a, stap 4](../02a-vraag-en-antwoord-over-http.md#stap-4--json-de-taal-van-de-inhoud) · [`../code/voorbeelden/json_vormen.py`](../code/voorbeelden/json_vormen.py).*
 
 ## Kleine bekenden
 

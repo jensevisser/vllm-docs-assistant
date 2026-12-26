@@ -152,6 +152,47 @@ def test_schakel_5_Geldige_json_zonder_veld_message_punt_content() -> None:
         transport=httpx.MockTransport(nep_ollama),
         base_url="http://nep-ollama",
     )
-    with pytest.raises(LLMError, match="Onverwacht antwoord, geen message.content:"):
+    with pytest.raises(
+        LLMError, match="Onverwacht antwoord, geen message.content:"
+    ) as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    assert excinfo.value.__cause__ is None
+    client.close()
+
+
+def test_schakel_5_antwoord_is_een_lijst() -> None:
+    """Schakel 5: geldige JSON, maar een lijst in plaats van een object, wordt een LLMError."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=[ANTWOORD_OK])
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="geen JSON-object") as excinfo:
         chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
     client.close()
+
+    assert excinfo.value.__cause__ is None
+
+
+def test_schakel_5_antwoord_is_geen_str() -> None:
+    """Schakel 5: geldige JSON, met message.content, maar hier staat geen string in."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"message": {"role": "assistant", "content": None}}
+        )
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(
+        LLMError, match="de waarde van de message.content is geen string:"
+    ) as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert excinfo.value.__cause__ is None

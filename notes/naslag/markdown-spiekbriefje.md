@@ -101,7 +101,8 @@ Verborgen tekst, bijv. een lange foutmelding.
 | tabel wordt niet getoond | streepjesregel `\|---\|---\|` ontbreekt |
 | subpunt staat niet ingesprongen | te weinig spaties → 2 (bij genummerd: 3) |
 | de rest van het bestand is één codeblok | sluitende ` ``` ` vergeten |
-| een `\|` in een tabelcel breekt de tabel | schrijf `\|` |
 | link naar een bestand doet niets | pad klopt niet vanaf het bestand waar de link in staat |
 | `---` wordt een dikke kop | er staat tekst direct boven → lege regel ertussen |
 | twee regels plakken aan elkaar | één Enter is geen nieuwe regel → lege regel of `\` aan het eind |
+
+**Een `|` ín een tabelcel** breekt de tabel. Schrijf daar `\|`; in het resultaat zie je alleen `|`. Deze regel staat daarom buiten de tabel: erin zou de backslash verdwijnen.

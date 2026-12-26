@@ -3,6 +3,15 @@
 **httpx maakt van jouw dict een verzoek, laat het onderste laagje (het transport) dat wegbrengen, en geeft het antwoord terug als object. In een test vervang je alleen dat onderste laagje.**
 De uitleg staat in les [02f](../02f-httpx-van-dichtbij.md); het voorbeeld in [`../code/voorbeelden/httpx_van_dichtbij.py`](../code/voorbeelden/httpx_van_dichtbij.py).
 
+**Inhoud**
+- [De vijf stations](#de-vijf-stations)
+- [De Client](#de-client)
+- [Heen: `httpx.Request`](#heen-httpxrequest)
+- [Terug: `httpx.Response`](#terug-httpxresponse)
+- [Fouten per station](#fouten-per-station)
+- [`httpx.post` of een eigen Client](#httpxpost-of-een-eigen-client)
+- [Valkuilen](#valkuilen)
+
 ## De vijf stations
 
 ```
@@ -10,7 +19,7 @@ De uitleg staat in les [02f](../02f-httpx-van-dichtbij.md); het voorbeeld in [`.
 ② Client      httpx.Request           http.post("/api/chat", json=payload)
 ③ transport   echt: HTTPTransport  ·  test: MockTransport(nep_ollama)
 ④ Client      httpx.Response
-⑤ jouw code   raise_for_status(), .json()  →  dict
+⑤ jouw code   raise_for_status(), .json()  →  dict (als er een object komt)
 ```
 
 `post` = `build_request` (②) + `send` (③ en ④).
@@ -34,9 +43,11 @@ http.close()                            # wie hem maakt, sluit hem
 **Alles wat naar de server gaat (methode, adres, headers, body als bytes), plus `extensions`: de timeout voor het transport, die níet meegaat.**
 In een spion-test controleer je `.method`, `.url.path` en `json.loads(.content)`.
 
+**Minimaal:** de methode en de url. **Optioneel:** de rest, zoals `json=` en `headers=`. Wij maken hem niet zelf: dat doet `http.post(...)`, en die vult de standaardheaders en de timeout in.
+
 | Onderdeel | Voorbeeld | Mee naar de server? |
 |---|---|---|
-| `request.method` | `POST` | ja |
+| `request.method`: de opdracht aan de server | `GET` (geef me wat op dit adres staat) · `POST` (verwerk wat ik meestuur); op allebei komt een Response terug | ja |
 | `request.url` · `.url.path` · `.url.host` · `.url.port` | `http://localhost:11434/api/chat` · `/api/chat` · `localhost` · `11434` | pad en host:poort wel; `http://` niet |
 | `request.headers` | zie hieronder | ja |
 | `request.content` | `b'{"model":"qwen3.5:9b",...}'` (bytes; `json.loads` maakt er een dict van) | ja |
@@ -88,12 +99,37 @@ Terminal 2 eindigt na 3 s met `httpx.ReadTimeout`, want niemand antwoordt.
 
 ## Terug: `httpx.Response`
 
-| Onderdeel | Voorbeeld |
+**Alles wat de server terugstuurt (statuscode, headers, body), plus het verzoek waar het een antwoord op is. De body lees je op drie manieren: als bytes, als tekst of als Python-waarde.**
+
+**Minimaal:** de statuscode. **Optioneel:** de rest, zoals `json=`, `text=`, `content=` en `headers=`. Zonder body is `.content` leeg (`b''`) en geeft `.json()` een `JSONDecodeError`.
+`chat()` vraagt meer dan httpx: een JSON-object met daarin `message.content`. Het kleinste antwoord dat hij goedkeurt: `httpx.Response(200, json={"message": {"content": "hallo"}})`.
+
+| Onderdeel | Voorbeeld (nep-server) |
 |---|---|
 | `response.status_code` | `200`, `404` |
-| `response.text` | de body als tekst |
-| `response.json()` | de body als dict; geen geldige JSON → `ValueError` (van Python, niet van httpx) |
+| `response.headers` | `{'content-length': '43', 'content-type': 'application/json'}` |
+| `response.content` | `b'{"message":{"content":"hallo"},"done":true}'` (bytes, zoals ze binnenkwamen) |
+| `response.text` | dezelfde body als tekst (`str`) |
+| `response.json()` | dezelfde body als Python-waarde: een dict bij een object, een list bij een array, enzovoort; geen geldige JSON → `ValueError` (van Python, niet van httpx) |
+| `response.request` | `<Request('POST', 'http://nep-ollama/api/chat')>`: het verzoek waar dit het antwoord op is |
 | `response.raise_for_status()` | niets bij 2xx, anders `httpx.HTTPStatusError`. **httpx doet dit niet uit zichzelf** |
+
+**Bij een statusfout** zit het antwoord in de fout: `e.response.status_code` en `e.response.text`. Zo maakt `chat()` de melding van schakel 3.
+
+**Zelf maken**, zoals in een nep-server:
+
+| Je schrijft | `content-type` | body |
+|---|---|---|
+| `httpx.Response(200)` | geen | `b''` |
+| `httpx.Response(200, json={"a": 1})` | `application/json` | `b'{"a":1}'` |
+| `httpx.Response(200, text="hallo")` | `text/plain; charset=utf-8` | `b'hallo'` |
+| `httpx.Response(200, content=b"null")` | geen | `b'null'` |
+| `httpx.Response(200, json=None)` | geen | `b''`: géén JSON `null`, maar een lege body |
+
+`.request` en `raise_for_status()` werken pas als de Response door een Client is gegaan. Op een met de hand gemaakte Response geven ze een `RuntimeError`.
+Alles op een rij: [`../code/voorbeelden/antwoord_van_binnen.py`](../code/voorbeelden/antwoord_van_binnen.py).
+
+**JSON of JSON-object:** JSON is de taal, een object `{ }` is één van de zes vormen. Geldige JSON kan dus ook een array, tekst, getal, `true`/`false` of `null` zijn; controleer met `isinstance(data, dict)` als je een object nodig hebt. *Zie: [`../code/voorbeelden/json_vormen.py`](../code/voorbeelden/json_vormen.py) · bouwstap [2b, deel 3, sectie 2](../code/tests-llm_client-b3.md#2-het-probleem-twee-gaten-in-schakel-5).*
 
 ## Fouten per station
 
