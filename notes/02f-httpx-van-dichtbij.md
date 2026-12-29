@@ -263,6 +263,8 @@ De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres
 
 Dit is een van de vier bevindingen van 1 november ("`except ValueError` staat te ruim"). Met de kaart zie je waarom het ertoe doet: de melding stuurt je naar het verkeerde station. In bouwstap 2b zetten we die `except` alleen nog om `response.json()`.
 
+> **Dit gat is dicht** sinds [bouwstap 2b, deel 4](code/tests-llm_client-b4.md#9-zelf-schrijven-gat-2-de-te-ruime-except-valueerror). Geef je `chat()` nu een client zonder `base_url`, dan krijg je de `ValueError` zelf te zien.
+
 ## 7. Zelf proberen
 
 ```bash

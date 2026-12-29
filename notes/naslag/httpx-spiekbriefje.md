@@ -9,6 +9,7 @@ De uitleg staat in les [02f](../02f-httpx-van-dichtbij.md); het voorbeeld in [`.
 - [Heen: `httpx.Request`](#heen-httpxrequest)
 - [Terug: `httpx.Response`](#terug-httpxresponse)
 - [Fouten per station](#fouten-per-station)
+- [De stamboom van httpx-fouten](#de-stamboom-van-httpx-fouten)
 - [`httpx.post` of een eigen Client](#httpxpost-of-een-eigen-client)
 - [Valkuilen](#valkuilen)
 
@@ -97,6 +98,8 @@ Zelf opvangen, in twee terminals:
 
 Terminal 2 eindigt na 3 s met `httpx.ReadTimeout`, want niemand antwoordt.
 
+Meeluisteren met de echte Ollama: `socat -v TCP-LISTEN:18080,bind=127.0.0.1,reuseaddr,fork TCP:localhost:11434`, en geef `chat()` dan `base_url='http://localhost:18080'`. Je ziet verzoek (`>`) en antwoord (`<`) langskomen. Stoppen met Ctrl+C. Uitleg: [zijpad `socat`, stap 4](../code/zijpad__socat.md#stap-4--ertussen-zitten).
+
 ## Terug: `httpx.Response`
 
 **Alles wat de server terugstuurt (statuscode, headers, body), plus het verzoek waar het een antwoord op is. De body lees je op drie manieren: als bytes, als tekst of als Python-waarde.**
@@ -144,6 +147,39 @@ Alles op een rij: [`../code/voorbeelden/antwoord_van_binnen.py`](../code/voorbee
 Alles van station ③ valt onder `httpx.RequestError` (dat is ook `DecodingError`).
 
 Station ③ in een traceback: de regel met `_transports/` en `handle_request`. Echt: `httpx/_transports/default.py`; in een test: `httpx/_transports/mock.py`, met daaronder je eigen nep-server. Zo zag de rode test in [bouwstap 2b, deel 1](../code/tests-llm_client-b1.md#3-kan-hij-rood-worden) eruit.
+
+## De stamboom van httpx-fouten
+
+**Een `except` vangt de soort die erachter staat, plus alles wat er in de boom onder hangt. Hoe hoger je gaat zitten, hoe meer je vangt.** "Eigen except" betekent: in `chat()`.
+
+```
+HTTPError
+ ├─ RequestError                 ← het vangnet in chat(): deze, en alles eronder
+ │   ├─ TransportError
+ │   │   ├─ TimeoutException     ← eigen except
+ │   │   │   ├─ ConnectTimeout       verbinden duurt te lang
+ │   │   │   ├─ ReadTimeout          het antwoord blijft uit
+ │   │   │   ├─ WriteTimeout         versturen duurt te lang
+ │   │   │   └─ PoolTimeout          geen vrije verbinding in de Client
+ │   │   ├─ NetworkError
+ │   │   │   ├─ ConnectError     ← eigen except: niemand luistert, of naam onbekend
+ │   │   │   ├─ ReadError            lijn hard verbroken tijdens het lezen
+ │   │   │   ├─ WriteError           idem, tijdens het versturen
+ │   │   │   └─ CloseError           idem, tijdens het sluiten
+ │   │   ├─ ProtocolError
+ │   │   │   ├─ RemoteProtocolError  de server hing te vroeg op, of sprak geen goede HTTP
+ │   │   │   └─ LocalProtocolError   wijzelf spraken geen goede HTTP
+ │   │   ├─ ProxyError               een proxy ertussen weigert
+ │   │   └─ UnsupportedProtocol      http:// vergeten
+ │   ├─ DecodingError                de body is niet uit te pakken (kapotte gzip)
+ │   └─ TooManyRedirects             steeds doorverwezen
+ └─ HTTPStatusError              ← eigen except: statuscode 4xx of 5xx
+```
+
+**Valt hierbuiten:** `InvalidURL` (bijv. poort `abc`) hangt direct onder `Exception`, dus het vangnet mist hem. Geen geldige JSON is ook geen httpx-fout, maar een `ValueError` van Python.
+
+De boom komt uit httpx 0.28.1 zelf. De weg omhoog van één soort: `httpx.ReadError.__mro__`. Officieel: [httpx, *Exceptions*](https://www.python-httpx.org/exceptions/).
+*Zie: bouwstap [2b, deel 4, sectie 4](../code/tests-llm_client-b4.md#4-de-reparatie-een-vangnet) · de stamboom van Python: [Python fouten](python-fouten-spiekbriefje.md#de-soorten-die-je-tegenkomt).*
 
 ## `httpx.post` of een eigen Client
 

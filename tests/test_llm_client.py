@@ -196,3 +196,40 @@ def test_schakel_5_antwoord_is_geen_str() -> None:
     client.close()
 
     assert excinfo.value.__cause__ is None
+
+
+def test_vangnet_verbinding_valt_weg() -> None:
+    """Vangnet: valt de verbinding weg, dan wordt dat een LLMError, met de ReadError als oorzaak."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadError("[Errno 104] Connection reset by peer", request=request)
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(LLMError, match="Verzoek aan Ollama mislukt") as excinfo:
+        chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
+    client.close()
+
+    assert isinstance(excinfo.value.__cause__, httpx.ReadError)
+
+
+def test_fout_in_eigen_verzoek_blijft_value_error() -> None:
+    """Een fout in ons eigen verzoek (temperature=nan) blijft een kale ValueError, geen LLMError."""
+
+    def nep_ollama(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=ANTWOORD_OK)
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(nep_ollama),
+        base_url="http://nep-ollama",
+    )
+    with pytest.raises(ValueError, match="not JSON compliant"):
+        chat(
+            "qwen3.5:9b",
+            [{"role": "user", "content": "zeg hallo"}],
+            {"temperature": float("nan")},
+            client=client,
+        )
+    client.close()

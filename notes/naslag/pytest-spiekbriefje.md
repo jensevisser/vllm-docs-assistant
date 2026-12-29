@@ -31,6 +31,7 @@ uv run pytest -x              # stop bij de eerste fout
 uv run pytest -k chatresult   # alleen tests met dit stuk in de naam
 uv run pytest tests/test_llm_client.py::test_geldig_antwoord_wordt_chatresult   # precies één
 uv run pytest -q              # korte uitvoer
+uv run pytest --tb=short      # bij rood: per stap alleen de regel waar het misging
 uv run pytest -s              # laat print-regels uit de tests zien
 ```
 

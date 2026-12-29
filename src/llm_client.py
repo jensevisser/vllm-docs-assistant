@@ -52,7 +52,6 @@ def chat(
     try:
         response = http.post("/api/chat", json=payload)
         response.raise_for_status()
-        data = response.json()
     except httpx.TimeoutException as e:
         raise LLMError(f"Timeout na {timeout} s (koude start? model te groot?)") from e
     except httpx.ConnectError as e:
@@ -61,11 +60,15 @@ def chat(
         ) from e
     except httpx.HTTPStatusError as e:
         raise LLMError(f"HTTP {e.response.status_code}: {e.response.text}") from e
-    except ValueError as e:
-        raise LLMError("Antwoord is geen geldige JSON (stream per ongeluk aan?)") from e
+    except httpx.RequestError as e:
+        raise LLMError(f"Verzoek aan Ollama mislukt ({type(e).__name__}: {e})") from e
     finally:
         if client is None:
             http.close()
+    try:
+        data = response.json()
+    except ValueError as e:
+        raise LLMError("Antwoord is geen geldige JSON (stream per ongeluk aan?)") from e
     seconds = time.perf_counter() - start
 
     if not isinstance(data, dict):

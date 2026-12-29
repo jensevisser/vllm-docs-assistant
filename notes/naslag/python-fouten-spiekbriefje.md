@@ -8,6 +8,7 @@ Fouten opvangen, gooien en vertalen. De rest van Python staat op [python-spiekbr
 - [Zelf een fout gooien met raise](#zelf-een-fout-gooien-met-raise)
 - [Een eigen soort fout maken](#een-eigen-soort-fout-maken)
 - [De stamboom van fouten en waarom nooit een kale except](#de-stamboom-van-fouten-en-waarom-nooit-een-kale-except)
+- [De soorten die je tegenkomt](#de-soorten-die-je-tegenkomt)
 - [Een fout vertalen met raise from](#een-fout-vertalen-met-raise-from)
 
 ## Een fout opvangen met try, except en finally
@@ -21,8 +22,9 @@ finally:
     opruimen()                    # draait altijd, ook na een fout
 ```
 
-Meerdere `except`-regels: Python kijkt ze van boven naar beneden langs; de eerste die past, wint.
-*Zie: `chat()`, regels 52–68 · rondleiding [deel B](../code/llm_client-b.md).*
+Meerdere `except`-regels: Python kijkt ze van boven naar beneden langs; de eerste die past, wint. Dus: specifiek boven, het vangnet (een brede soort, zoals `httpx.RequestError`) onderaan. Andersom komen de specifieke nooit aan de beurt, zonder waarschuwing.
+Houd het `try`-blok smal: alleen de regels waar die fout vandaan mag komen. Anders krijgt een andere fout dezelfde melding.
+*Zie: `chat()`, regels 52–68 · rondleiding [deel B](../code/llm_client-b.md) · bouwstap [2b, deel 4](../code/tests-llm_client-b4.md) · [`../code/voorbeelden/welke_except_vangt.py`](../code/voorbeelden/welke_except_vangt.py).*
 
 ## Waar een fout naartoe gaat (naar boven)
 
@@ -78,6 +80,34 @@ BaseException             ← stamvader: een fout moet hiervan afstammen, anders
 ```
 
 Alles naast `Exception` zijn stopsignalen, geen fouten. **Nooit** een kale `except:` of `except BaseException:`: die vangt ook Ctrl+C en `sys.exit()`, en dan stopt je programma niet meer. Alle gewone fouten opvangen = `except Exception:`.
+
+## De soorten die je tegenkomt
+
+**De naam van de fout zegt wat voor soort probleem het is, de tekst erachter zegt welk geval.** Dit is de tak onder `Exception`, ingekort tot wat in dit project langskomt.
+
+```
+Exception
+ ├─ ValueError                   juiste type, onbruikbare waarde: float("OVLD")
+ │   ├─ JSONDecodeError              geen geldige JSON: json.loads("zomaar")
+ │   └─ UnicodeError                 bytes zijn geen leesbare tekst
+ ├─ TypeError                    verkeerd type: None["content"]
+ ├─ LookupError
+ │   ├─ KeyError                     sleutel zit niet in de dict: {}["message"]
+ │   └─ IndexError                   plek bestaat niet in de list: [][0]
+ ├─ OSError                      het besturingssysteem zegt nee, met een errno
+ │   ├─ FileNotFoundError            bestand bestaat niet (errno 2)
+ │   ├─ PermissionError              mag niet (errno 13)
+ │   ├─ TimeoutError                 duurde te lang
+ │   └─ ConnectionError
+ │       ├─ ConnectionRefusedError   er luistert niemand (errno 111)
+ │       └─ ConnectionResetError     lijn hard verbroken (errno 104)
+ ├─ AssertionError               een assert klopt niet: een rode test
+ ├─ httpx.HTTPError              alles van httpx, met een eigen stamboom
+ └─ LLMError                     onze eigen soort
+```
+
+De fouten van httpx zijn géén `OSError`, ook al staat `[Errno 111]` in de tekst. `except ConnectionError` vangt dus geen `httpx.ConnectError`.
+*Zie: de tak van httpx op het [httpx-spiekbriefje](httpx-spiekbriefje.md#de-stamboom-van-httpx-fouten) · officieel en compleet: [Python, *Exception hierarchy*](https://docs.python.org/3.12/library/exceptions.html#exception-hierarchy).*
 
 ## Een fout vertalen met raise from
 

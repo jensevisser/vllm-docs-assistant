@@ -264,4 +264,6 @@ Daarna komen de reparaties, elk met een test die eerst rood is:
 - de `ReadError`, die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt));
 - de te ruime `except ValueError` ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)).
 
+> **Alle drie zijn dicht:** het lijst-antwoord sinds [bouwstap 2b, deel 3](code/tests-llm_client-b3.md), de andere twee sinds [deel 4](code/tests-llm_client-b4.md).
+
 De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Daar heb je ander gereedschap voor nodig, dus die krijgt een eigen stap.
