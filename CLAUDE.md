@@ -43,7 +43,7 @@ Het doel is niet zoveel mogelijk lesstof, maar steeds iets werkends bouwen en be
 
 ## 3. Lessen
 
-Bij een nieuw onderwerp schrijf je een les als bestand `notes/NN-onderwerp.md` (bijv. `notes/03-embeddings.md`), zodat ik hem rustig in VSCodium lees en later terugvind. In de chat noem je alleen het bestand en in één of twee zinnen waar het over gaat. Dan wacht je.
+Bij een nieuw onderwerp schrijf je een les als bestand `notes/NN-onderwerp.md` (bijv. `notes/02d-tests-en-pytest.md`), zodat ik hem rustig in VSCodium lees en later terugvind. In de chat noem je alleen het bestand en in één of twee zinnen waar het over gaat. Dan wacht je.
 
 Opbouw van elke les, in deze volgorde:
 
@@ -85,7 +85,9 @@ Regels:
 
    Daarna wacht je tot ik het gedraaid heb. Kleine logische tussenstappen (een dependency toevoegen, een map aanmaken) hebben geen apart akkoord nodig.
 
-   **Waar de uitleg staat:** de uitleg van een bouwstap schrijf je in een .md-bestand in `notes/code/` (bijv. `notes/code/llm_client-c.md`), in het rustige tempo van de lessen, zodat ik hem in mijn eigen tempo lees en later terugvind. De regels over tempo, omvang en splitsen uit §3 gelden daar net zo goed: is het onderwerp nieuw, dan komt er eerst een les (§3) en blijft de bouwuitleg bij de code plus één nieuwe Python-constructie, uitgelegd tot het niveau dat de volgende stap nodig heeft. Het binnenwerk wordt een zijpad (zoals `notes/code/with-van-binnen.md`). In de chat alleen: welk bestand, hoe ik het draai en wat ik hoor te zien. Code die ik nog niet ken (bijv. eerder geschreven door jou) krijgt eerst een rondleiding, blok voor blok, voordat we hem wijzigen. Nieuwe Python-constructies komen ook op het passende Python-spiekbriefje in `notes/naslag/`. Losse voorbeelden die een les of rondleiding noemt, staan als bestand in `notes/code/voorbeelden/` (niet in de scratchpad: die wordt gewist).
+   **Waar de uitleg staat:** de uitleg van een bouwstap schrijf je in een .md-bestand in `notes/code/` (bijv. `notes/code/llm_client-c.md`), in het rustige tempo van de lessen, zodat ik hem in mijn eigen tempo lees en later terugvind. De regels over tempo, omvang en splitsen uit §3 gelden daar net zo goed: is het onderwerp nieuw, dan komt er eerst een les (§3) en blijft de bouwuitleg bij de code plus één nieuwe Python-constructie, uitgelegd tot het niveau dat de volgende stap nodig heeft. Het binnenwerk wordt een zijpad (zoals `notes/code/zijpad__with-van-binnen.md`). In de chat alleen: welk bestand, hoe ik het draai en wat ik hoor te zien. Code die ik nog niet ken (bijv. eerder geschreven door jou) krijgt eerst een rondleiding, blok voor blok, voordat we hem wijzigen. Nieuwe Python-constructies komen ook op het passende Python-spiekbriefje in `notes/naslag/`. Losse voorbeelden die een les of rondleiding noemt, staan als bestand in `notes/code/voorbeelden/` (niet in de scratchpad: die wordt gewist).
+
+   **Stof die bij de code blijft:** rondleidingen en spiekbriefjes noemen een stuk code bij naam (bijv. "het `finally`-blok in `chat()`"), niet met een regelnummer. Dicht een bouwstap een gat dat een les beschrijft, dan komt daar in dezelfde commit één regel bij: "dicht sinds …".
 4. **Draaien en meten.** Ik draai het. Bij een wijziging aan de pipeline meten we vóór en na met dezelfde evaluatieset.
 5. **Commit.** Stel een commitbericht voor en commit na mijn akkoord.
 
