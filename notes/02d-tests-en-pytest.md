@@ -21,7 +21,7 @@
 ```
 
 **Wat je al weet:**
-- de hele `chat()` uit de rondleiding: het verzoek opbouwen en versturen ([deel A](code/llm_client-a.md)), fouten opvangen ([deel B](code/llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/llm_client-c.md)), en het antwoord omzetten naar een `ChatResult` ([deel D](code/llm_client-d.md));
+- de hele `chat()` uit de rondleiding: het verzoek opbouwen en versturen ([deel A](code/rondleiding__llm_client-a.md)), fouten opvangen ([deel B](code/rondleiding__llm_client-b.md)), fouten gooien en vertalen naar `LLMError` ([deel C](code/rondleiding__llm_client-c.md)), en het antwoord omzetten naar een `ChatResult` ([deel D](code/rondleiding__llm_client-d.md));
 - de vijf schakels die kunnen falen: les [02c](02c-wat-er-mis-kan-gaan.md), sectie 4;
 - dat een float niet precies is wat hij lijkt: het [Python-spiekbriefje](naslag/python-spiekbriefje.md). Dat komt hier terug.
 
@@ -36,7 +36,7 @@ Aan alle vier de delen van `chat()` komen we in bouwstap 2b.
 
 Elke wijziging kan iets anders breken. En met de hand ga je dat niet elke keer controleren.
 
-Eén opmerking over de volgorde. De eerste test staat al in de repo (bouwstap 2a); hij is geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat. De theorie staat nu hier en in [les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Lees dus eerst deze drie lessen, en daarna [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md).
+Eén opmerking over de volgorde. De eerste test staat al in de repo (bouwstap 2a); hij is geschreven vóór deze les bestond. De uitleg daarbij is daarna herschreven, zodat die alleen nog over onze eigen test gaat. De theorie staat nu hier en in [les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Lees dus eerst deze drie lessen, en daarna [`code/bouwstap__2a-eerste-test.md`](code/bouwstap__2a-eerste-test.md).
 
 **Na deze les kun je:**
 - een testbestand lezen, draaien en de foutmelding van pytest van onder naar boven lezen;
@@ -214,7 +214,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 ```
 
-`testpaths = ["tests"]` zegt: zoek alleen in `tests/`. Daarom draait `uv run pytest` alleen onze projecttests, en niet de voorbeeldbestanden in `notes/`. Die haal je er met de hand bij, zoals hierboven. Wat `pythonpath` doet, staat in de [bouwuitleg, sectie 4](code/tests-llm_client-a.md#4-waarom-pytest-src-eerst-niet-kon-vinden).
+`testpaths = ["tests"]` zegt: zoek alleen in `tests/`. Daarom draait `uv run pytest` alleen onze projecttests, en niet de voorbeeldbestanden in `notes/`. Die haal je er met de hand bij, zoals hierboven. Wat `pythonpath` doet, staat in de [bouwuitleg, sectie 4](code/bouwstap__2a-eerste-test.md#4-waarom-pytest-src-eerst-niet-kon-vinden).
 
 ### Stap 5 — De uitslag lezen: punt, F en E
 

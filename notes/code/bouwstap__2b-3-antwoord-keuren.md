@@ -23,10 +23,10 @@ Dus eerst de test, die rood is omdat de fout er nog in zit. Dan de reparatie, en
 
 **Wat je al weet:**
 - de vijf schakels: [les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels);
-- de controle van schakel 5, met `.get`, `isinstance` en kortsluiting: [rondleiding deel D, sectie 3](llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173);
+- de controle van schakel 5, met `.get`, `isinstance` en kortsluiting: [rondleiding deel D, sectie 3](rondleiding__llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173);
 - welk JSON welk Python-type wordt: [les 02a, stap 4](../02a-vraag-en-antwoord-over-http.md#stap-4--json-de-taal-van-de-inhoud);
 - de twee soorten rood bij `pytest.raises`: [les 02h, stap 1](../02h-testen-dat-er-een-fout-komt.md#stap-1--een-verwachte-fout-pytestraises);
-- de vorm van een fouttest: [deel 1](tests-llm_client-b1.md).
+- de vorm van een fouttest: [deel 1](bouwstap__2b-1-geen-verbinding.md).
 
 **Na dit deel kun je:**
 - uitleggen waarom Python een verkeerd type niet tegenhoudt;
@@ -65,7 +65,7 @@ Dat zijn twee verschillende gaten.
 >
 > `chat()` wil een object, want alleen een object heeft velden met een naam, zoals `message`. Een `list` heeft alleen plaatsen: `[0]`, `[1]`. Alle zeven gevallen op een rij staan in [`voorbeelden/json_vormen.py`](voorbeelden/json_vormen.py).
 
-De meetlat vangt straks alleen `LLMError` op. Die `AttributeError` glipt daar langs, en de hele run stopt. Dat is hetzelfde probleem als de `ReadError` uit [deel C, sectie 6](llm_client-c.md#6-wat-chat-nog-níet-opvangt).
+De meetlat vangt straks alleen `LLMError` op. Die `AttributeError` glipt daar langs, en de hele run stopt. Dat is hetzelfde probleem als de `ReadError` uit [deel C, sectie 6](rondleiding__llm_client-c.md#6-wat-chat-nog-níet-opvangt).
 
 **Gat 2: stil falen.** De onderste twee komen er gewoon doorheen. `chat()` geeft een `ChatResult` terug met `None` of `42` als tekst. Pas later gaat het mis, ergens anders. Bijvoorbeeld als de meetlat in de tekst wil zoeken. Dat is precies het stille falen uit [les 02c, stap 5](../02c-wat-er-mis-kan-gaan.md#stap-5--luid-falen-nooit-stil): de fout komt ver van de plek waar hij ontstond.
 
@@ -107,7 +107,7 @@ De uitvoer (echt gedraaid):
 
 Stuk 1 is het venijnigst. Tekst keer twee is in Python gewoon de tekst twee keer. Er komt dus geen fout, maar een fout antwoord: `'55'` in plaats van `10.0`.
 
-Stuk 2 is de `Meting` uit [rondleiding deel D, sectie 4](llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie). Een dataclass maakt het object, met wat je erin stopt. De typen naast de velden zijn ook daar alleen etiketten.
+Stuk 2 is de `Meting` uit [rondleiding deel D, sectie 4](rondleiding__llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie). Een dataclass maakt het object, met wat je erin stopt. De typen naast de velden zijn ook daar alleen etiketten.
 
 Stuk 3 laat zien waar de fout dan wél komt: pas als iemand de waarde gebruikt. Niet bij het maken van de `Meting`, maar een paar regels verder, in `dubbel`.
 
@@ -137,7 +137,7 @@ def test_schakel_5_antwoord_is_een_lijst() -> None:                             
     assert excinfo.value.__cause__ is None                                       # regel 177
 ```
 
-Het patroon ken je uit [deel 1](tests-llm_client-b1.md#2-de-test). Drie dingen zijn nieuw.
+Het patroon ken je uit [deel 1](bouwstap__2b-1-geen-verbinding.md#2-de-test). Drie dingen zijn nieuw.
 
 **De nep-server (regel 167)** geeft `[ANTWOORD_OK]`. Dat is het goede antwoord, maar verpakt in een array: `[ ... ]`. De statuscode is 200 en de JSON is geldig, dus schakel 3 en 4 laten het door. Het komt precies bij schakel 5 aan.
 
@@ -184,7 +184,7 @@ En het is rood om de goede reden. Het is precies gat 1 uit sectie 2, op de regel
         raise LLMError(f"Onverwacht antwoord, geen message.content: {data}")
 ```
 
-Twee regels erbij: 71 en 72. Ze hebben dezelfde vorm als de controle eronder ([deel D, sectie 3](llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173)). Klopt het type niet, dan een `LLMError`, met het hele antwoord in de melding. Zo zie je wat er wél kwam.
+Twee regels erbij: 71 en 72. Ze hebben dezelfde vorm als de controle eronder ([deel D, sectie 3](rondleiding__llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173)). Klopt het type niet, dan een `LLMError`, met het hele antwoord in de melding. Zo zie je wat er wél kwam.
 
 **Waarom een eigen controle?** Met kortsluiting kon het ook in de regel eronder. Maar twee meldingen zeggen meer dan één. "Geen JSON-object" en "geen message.content" wijzen naar een ander probleem.
 
@@ -192,7 +192,7 @@ Twee regels erbij: 71 en 72. Ze hebben dezelfde vorm als de controle eronder ([d
 
 Vóór de grens kan `data` alles zijn. Na de grens is het een dict, en elke regel eronder mag daarop rekenen. Ook het etiket `raw: dict` van `ChatResult` klopt nu echt.
 
-Het is niet in het `try`-blok gezet, om dezelfde reden als in [deel D, sectie 3](llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173): dit is geen fout van httpx die vertaald moet worden. Het is onze eigen controle.
+Het is niet in het `try`-blok gezet, om dezelfde reden als in [deel D, sectie 3](rondleiding__llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173): dit is geen fout van httpx die vertaald moet worden. Het is onze eigen controle.
 
 Na de reparatie (echt gedraaid):
 
@@ -260,7 +260,7 @@ Het mechanisme heb je nu één keer gezien: eerst de test, rood om de goede rede
 
 **Eerst rood.** Draai de test vóór je `chat()` aanraakt. Hij hoort rood te zijn, maar anders dan de lijst-test in sectie 4. Let op de regel die met `Failed:` of `E` begint, en zoek hem op in de tabel van [les 02h, stap 1](../02h-testen-dat-er-een-fout-komt.md#stap-1--een-verwachte-fout-pytestraises).
 
-**Dan de reparatie, op regel 75.** De controle vraagt nu: staat `content` erin? Hij moet vragen: is `content` tekst? Een hint: `message.get("content")` geeft `None` als het veld ontbreekt, en `None` is geen tekst. Eén vraag kan dus `"content" not in message` helemaal vervangen. Let op de volgorde van de kortsluiting ([deel D, sectie 3](llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173)).
+**Dan de reparatie, op regel 75.** De controle vraagt nu: staat `content` erin? Hij moet vragen: is `content` tekst? Een hint: `message.get("content")` geeft `None` als het veld ontbreekt, en `None` is geen tekst. Eén vraag kan dus `"content" not in message` helemaal vervangen. Let op de volgorde van de kortsluiting ([deel D, sectie 3](rondleiding__llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173)).
 
 De melding mag blijven zoals hij is. Het hele antwoord staat erin, dus je ziet zelf of het veld ontbrak of `None` was.
 

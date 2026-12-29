@@ -22,10 +22,10 @@ In deel 3 keurden we het antwoord strenger. Nu gaan we een stukje terug in de ke
 We werken weer in dezelfde volgorde: eerst een test die rood is, dan de reparatie. Gat 1 doe ik voor, gat 2 is voor jou.
 
 **Wat je al weet:**
-- Python loopt de `except`-regels van boven naar beneden langs, en de eerste die past, wint: [rondleiding deel B, sectie 4](llm_client-b.md#4-in-onze-code-regels-5268);
-- een `except` vangt een soort én alles wat ervan erft: [deel C, sectie 3](llm_client-c.md#3-een-eigen-soort-fout-maken-nieuwe-constructie);
+- Python loopt de `except`-regels van boven naar beneden langs, en de eerste die past, wint: [rondleiding deel B, sectie 4](rondleiding__llm_client-b.md#4-in-onze-code-regels-5268);
+- een `except` vangt een soort én alles wat ervan erft: [deel C, sectie 3](rondleiding__llm_client-c.md#3-een-eigen-soort-fout-maken-nieuwe-constructie);
 - op welk station een fout ontstaat: [les 02f, stap 5](../02f-httpx-van-dichtbij.md#stap-5--waar-elke-fout-ontstaat);
-- eerst rood, dan repareren: [deel 3](tests-llm_client-b3.md#4-de-test-eerst-rood).
+- eerst rood, dan repareren: [deel 3](bouwstap__2b-3-antwoord-keuren.md#4-de-test-eerst-rood).
 
 **Na dit deel kun je:**
 - uitleggen wat een vangnet is, en waarom het onderaan hoort;
@@ -47,7 +47,7 @@ Ik heb `chat()` een paar storingen voorgeschoteld. De eerste twee met een echt s
 | `base_url="localhost:11434"`, dus `http://` vergeten | kale `UnsupportedProtocol` |
 | `temperature` is geen geldig getal | `LLMError: Antwoord is geen geldige JSON (stream per ongeluk aan?)` |
 
-**Gat 1: er glipt iets langs.** De bovenste drie komen kaal naar boven. Dat is het gat uit [deel C, sectie 6](llm_client-c.md#6-wat-chat-nog-níet-opvangt). De meetlat vangt straks alleen `LLMError`. Herstart Ollama bij vraag 17, dan stopt de hele run.
+**Gat 1: er glipt iets langs.** De bovenste drie komen kaal naar boven. Dat is het gat uit [deel C, sectie 6](rondleiding__llm_client-c.md#6-wat-chat-nog-níet-opvangt). De meetlat vangt straks alleen `LLMError`. Herstart Ollama bij vraag 17, dan stopt de hele run.
 
 **Gat 2: de verkeerde melding.** De onderste rij is wél een `LLMError`, maar hij liegt. Er is helemaal geen antwoord. Er is zelfs nog niets verstuurd.
 
@@ -157,7 +157,7 @@ Links krijgt elke fout zijn eigen melding, en het net vangt de rest. Rechts vang
 
 ## 6. Knoppen en keuzes
 
-**`RequestError` of `TransportError`?** In [deel C](llm_client-c.md) stond eerst `TransportError`. Die zit één tak lager en mist `DecodingError`: een antwoord dat ingepakt binnenkomt en niet uit te pakken is. Zo'n antwoord past ook bij "verzoek mislukt". Daarom een tak hoger.
+**`RequestError` of `TransportError`?** In [deel C](rondleiding__llm_client-c.md) stond eerst `TransportError`. Die zit één tak lager en mist `DecodingError`: een antwoord dat ingepakt binnenkomt en niet uit te pakken is. Zo'n antwoord past ook bij "verzoek mislukt". Daarom een tak hoger.
 
 **Waarom niet meteen `except Exception`?** Dan vang je ook je eigen tikfouten. Een `NameError` in `chat()` wordt dan "Verzoek aan Ollama mislukt", en de meetlat gaat vrolijk door met de volgende vraag. Het net hoort zo breed te zijn als httpx, niet breder.
 

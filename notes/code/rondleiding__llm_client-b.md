@@ -13,7 +13,7 @@
   4. resultaat teruggeven      (regels 69–95, en ChatResult op regel 18)  ← deel D
 ```
 
-**Wat je al weet:** hoe `chat()` het verzoek opbouwt en verstuurt ([`llm_client-a.md`](llm_client-a.md)). De foutketen van vijf schakels uit [les 02c](../02c-wat-er-mis-kan-gaan.md) (`../02c-wat-er-mis-kan-gaan.md`): verbinding, wachten, statuscode, JSON lezen en inhoud.
+**Wat je al weet:** hoe `chat()` het verzoek opbouwt en verstuurt ([`rondleiding__llm_client-a.md`](rondleiding__llm_client-a.md)). De foutketen van vijf schakels uit [les 02c](../02c-wat-er-mis-kan-gaan.md) (`../02c-wat-er-mis-kan-gaan.md`): verbinding, wachten, statuscode, JSON lezen en inhoud.
 
 **Waarom dit deel:** [les 02c](../02c-wat-er-mis-kan-gaan.md) vertelde wát `chat()` doet als het misgaat. Nu zie je hóé het opvangen van een fout in Python werkt, en waar dat in `chat()` staat.
 
@@ -127,9 +127,9 @@ In ons project ziet de keten er straks zo uit:
             http.close()
 ```
 
-Wat er bij de `...` staat, is voor [deel C](llm_client-c.md). Nu gaat het om de vorm.
+Wat er bij de `...` staat, is voor [deel C](rondleiding__llm_client-c.md). Nu gaat het om de vorm.
 
-**Het `try`-deel** bevat de drie regels uit [deel A](llm_client-a.md), plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit [les 02c](../02c-wat-er-mis-kan-gaan.md). `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout. Zonder die regel zou httpx een `404` gewoon als antwoord teruggeven ([les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels)).
+**Het `try`-deel** bevat de drie regels uit [deel A](rondleiding__llm_client-a.md), plus `raise_for_status()`. Samen zijn dat de schakels 1 tot en met 4 uit [les 02c](../02c-wat-er-mis-kan-gaan.md). `raise_for_status()` maakt van een statuscode die geen 2xx is (bijv. een `404`) een fout. Zonder die regel zou httpx een `404` gewoon als antwoord teruggeven ([les 02c, stap 2](../02c-wat-er-mis-kan-gaan.md#stap-2--de-foutketen-vijf-schakels)).
 
 **Er zijn vier `except`-regels**, één per schakel. Python kijkt ze van boven naar beneden langs, en de eerste die past, wordt uitgevoerd:
 
@@ -140,9 +140,9 @@ Wat er bij de `...` staat, is voor [deel C](llm_client-c.md). Nu gaat het om de 
 | `httpx.HTTPStatusError` | 3: statuscode is geen 2xx |
 | `ValueError` | 4: geen geldige JSON. De JSON-fout uit [les 02b](../02b-streaming-en-timeouts.md) (`JSONDecodeError`) is een soort `ValueError` (gecontroleerd) |
 
-Hoe het kan dat één `except` meerdere fouten opvangt (`TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout`), zie je in [deel C](llm_client-c.md).
+Hoe het kan dat één `except` meerdere fouten opvangt (`TimeoutException` vangt zowel `ReadTimeout` als `ConnectTimeout`), zie je in [deel C](rondleiding__llm_client-c.md).
 
-**Het `finally`-deel** sluit de verbinding. Een `httpx.Client` moet je sluiten als je klaar bent ([deel A](llm_client-a.md)). Omdat het in `finally` staat, gebeurt dat **ook** als er een fout optrad. Anders bleef er bij elke mislukte aanroep een verbinding openstaan.
+**Het `finally`-deel** sluit de verbinding. Een `httpx.Client` moet je sluiten als je klaar bent ([deel A](rondleiding__llm_client-a.md)). Omdat het in `finally` staat, gebeurt dat **ook** als er een fout optrad. Anders bleef er bij elke mislukte aanroep een verbinding openstaan.
 
 Waarom `if client is None`? Alleen een client die `chat()` **zelf** heeft gemaakt, sluit `chat()` ook zelf. Een client die je meegeeft (in de tests) is van jou, en die sluit je zelf. Het principe: wie hem opent, sluit hem.
 
@@ -165,7 +165,7 @@ Let op welke `print`-regels wél en níet verschijnen, en vergelijk de traceback
 
 ## 7. Wat komt in deel C
 
-Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In [deel C](llm_client-c.md) zie je drie dingen:
+Wat er bij de `...` in de `except`-regels staat: daar gooit `chat()` zelf een nieuwe fout, `LLMError`. In [deel C](rondleiding__llm_client-c.md) zie je drie dingen:
 - hoe je zelf een fout gooit (`raise`);
 - hoe je een eigen soort fout maakt;
 - hoe je een fout vertaalt naar een leesbare melding, zonder de oorzaak kwijt te raken (`raise ... from e`).

@@ -34,18 +34,23 @@ TITEL = "vllm-docs-assistant — studieboek"
 
 def delen() -> list[tuple[str, list[Path]]]:
     """De stof in leesvolgorde. Lege of ontbrekende bestanden vallen af."""
+    # In notes/code/ begint elke naam met de soort, bijv. bouwstap__2b-4-vangnet.md.
+    uitleg = sorted((WORTEL / "notes/code").glob("*.md"))
+    rondleidingen = [p for p in uitleg if p.name.startswith("rondleiding__")]
+    bouwstappen = [p for p in uitleg if p.name.startswith("bouwstap__")]
+    # De rest, dus ook een bestand zonder soort: zo valt er nooit stil iets weg.
+    zijpaden = [p for p in uitleg if p not in rondleidingen + bouwstappen]
     rauw = [
         # Voorop, zodat je buiten de deur ziet waar je staat en wat de volgende stap is.
         ("Deel 0 — Waar we staan", [WORTEL / "VOORTGANG.md"]),
         ("Deel 1 — Lessen", sorted((WORTEL / "notes").glob("[0-9]*.md"))),
+        ("Deel 2 — Rondleidingen door de code", rondleidingen),
+        ("Deel 3 — Bouwstappen", bouwstappen),
+        ("Deel 4 — Zijpaden", zijpaden),
+        ("Deel 5 — Spiekbriefjes", sorted((WORTEL / "notes/naslag").glob("*.md"))),
+        ("Deel 6 — Foutmodi", [WORTEL / "FAILURE_MODES.md"]),
         (
-            "Deel 2 — Rondleidingen door de code",
-            sorted((WORTEL / "notes/code").glob("*.md")),
-        ),
-        ("Deel 3 — Spiekbriefjes", sorted((WORTEL / "notes/naslag").glob("*.md"))),
-        ("Deel 4 — Foutmodi", [WORTEL / "FAILURE_MODES.md"]),
-        (
-            "Deel 5 — De code zelf",
+            "Deel 7 — De code zelf",
             [
                 *sorted((WORTEL / "src").glob("*.py")),
                 *sorted((WORTEL / "tests").glob("*.py")),
@@ -54,7 +59,7 @@ def delen() -> list[tuple[str, list[Path]]]:
         ),
         # Achteraan: naslag over de werkwijze, niet om te studeren.
         (
-            "Deel 6 — Afspraken en overzicht",
+            "Deel 8 — Afspraken en overzicht",
             [WORTEL / "CLAUDE.md", WORTEL / "README.md"],
         ),
     ]

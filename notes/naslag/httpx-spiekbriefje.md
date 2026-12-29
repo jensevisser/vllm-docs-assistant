@@ -132,7 +132,7 @@ Meeluisteren met de echte Ollama: `socat -v TCP-LISTEN:18080,bind=127.0.0.1,reus
 `.request` en `raise_for_status()` werken pas als de Response door een Client is gegaan. Op een met de hand gemaakte Response geven ze een `RuntimeError`.
 Alles op een rij: [`../code/voorbeelden/antwoord_van_binnen.py`](../code/voorbeelden/antwoord_van_binnen.py).
 
-**JSON of JSON-object:** JSON is de taal, een object `{ }` is één van de zes vormen. Geldige JSON kan dus ook een array, tekst, getal, `true`/`false` of `null` zijn; controleer met `isinstance(data, dict)` als je een object nodig hebt. *Zie: [`../code/voorbeelden/json_vormen.py`](../code/voorbeelden/json_vormen.py) · bouwstap [2b, deel 3, sectie 2](../code/tests-llm_client-b3.md#2-het-probleem-twee-gaten-in-schakel-5).*
+**JSON of JSON-object:** JSON is de taal, een object `{ }` is één van de zes vormen. Geldige JSON kan dus ook een array, tekst, getal, `true`/`false` of `null` zijn; controleer met `isinstance(data, dict)` als je een object nodig hebt. *Zie: [`../code/voorbeelden/json_vormen.py`](../code/voorbeelden/json_vormen.py) · bouwstap [2b, deel 3, sectie 2](../code/bouwstap__2b-3-antwoord-keuren.md#2-het-probleem-twee-gaten-in-schakel-5).*
 
 ## Fouten per station
 
@@ -146,7 +146,7 @@ Alles op een rij: [`../code/voorbeelden/antwoord_van_binnen.py`](../code/voorbee
 
 Alles van station ③ valt onder `httpx.RequestError` (dat is ook `DecodingError`).
 
-Station ③ in een traceback: de regel met `_transports/` en `handle_request`. Echt: `httpx/_transports/default.py`; in een test: `httpx/_transports/mock.py`, met daaronder je eigen nep-server. Zo zag de rode test in [bouwstap 2b, deel 1](../code/tests-llm_client-b1.md#3-kan-hij-rood-worden) eruit.
+Station ③ in een traceback: de regel met `_transports/` en `handle_request`. Echt: `httpx/_transports/default.py`; in een test: `httpx/_transports/mock.py`, met daaronder je eigen nep-server. Zo zag de rode test in [bouwstap 2b, deel 1](../code/bouwstap__2b-1-geen-verbinding.md#3-kan-hij-rood-worden) eruit.
 
 ## De stamboom van httpx-fouten
 
@@ -179,7 +179,7 @@ HTTPError
 **Valt hierbuiten:** `InvalidURL` (bijv. poort `abc`) hangt direct onder `Exception`, dus het vangnet mist hem. Geen geldige JSON is ook geen httpx-fout, maar een `ValueError` van Python.
 
 De boom komt uit httpx 0.28.1 zelf. De weg omhoog van één soort: `httpx.ReadError.__mro__`. Officieel: [httpx, *Exceptions*](https://www.python-httpx.org/exceptions/).
-*Zie: bouwstap [2b, deel 4, sectie 4](../code/tests-llm_client-b4.md#4-de-reparatie-een-vangnet) · de stamboom van Python: [Python fouten](python-fouten-spiekbriefje.md#de-soorten-die-je-tegenkomt).*
+*Zie: bouwstap [2b, deel 4, sectie 4](../code/bouwstap__2b-4-vangnet.md#4-de-reparatie-een-vangnet) · de stamboom van Python: [Python fouten](python-fouten-spiekbriefje.md#de-soorten-die-je-tegenkomt).*
 
 ## `httpx.post` of een eigen Client
 

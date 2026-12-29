@@ -18,7 +18,7 @@ Afspraak: [CLAUDE.md §0](../CLAUDE.md#0-flow). Een punt dat het lezen echt blok
 
 ## Code
 
-- Pydantic om het antwoord van de backend in één keer te keuren, in plaats van een `isinstance` per veld. Overwegen bij bouwstap 6, als een tweede route hetzelfde `ChatResult` vult. Aanleiding: [bouwstap 2b, deel 3, sectie 6](code/tests-llm_client-b3.md#6-wat-deze-controle-bewust-niet-doet).
+- Pydantic om het antwoord van de backend in één keer te keuren, in plaats van een `isinstance` per veld. Overwegen bij bouwstap 6, als een tweede route hetzelfde `ChatResult` vult. Aanleiding: [bouwstap 2b, deel 3, sectie 6](code/bouwstap__2b-3-antwoord-keuren.md#6-wat-deze-controle-bewust-niet-doet).
 
 ## Stof
 

@@ -156,7 +156,7 @@ Maar de fout is niet weg, alleen onzichtbaar. Vraag 17 heeft dan geen antwoord. 
 | Een `404` valt pas op als `KeyError: 'message'` | `raise_for_status()` vergeten; schakel 3 overgeslagen |
 | Script loopt door, maar antwoorden ontbreken in de resultaten | fouten ingeslikt in plaats van gemeld |
 | Melding wijst naar de verkeerde schakel, bijv. "geen geldige JSON" terwijl de oorzaak elders lag | een te brede vangst: één `except` die ook fouten van andere schakels pakt (uitgewerkt in les [02f](02f-httpx-van-dichtbij.md), sectie 6) |
-| Een timeout krijgt een algemene melding in plaats van "Timeout na ..." | een algemene `except` staat bóven de specifieke; Python neemt de eerste die past (rondleiding [deel B](code/llm_client-b.md), sectie 4) |
+| Een timeout krijgt een algemene melding in plaats van "Timeout na ..." | een algemene `except` staat bóven de specifieke; Python neemt de eerste die past (rondleiding [deel B](code/rondleiding__llm_client-b.md), sectie 4) |
 | Alleen "Errno 111" en je weet niet wat te doen | technische fout niet vertaald naar een leesbare melding |
 | Leesbare melding, maar de technische oorzaak is weg | eigen fout gemaakt zonder de originele als oorzaak te bewaren |
 
@@ -196,4 +196,4 @@ De tabel in stap 2 is ons testplan. In bouwstap 2 schrijven we tests met een **n
 
 Zo bootsen we alle vijf schakels na, ook schakel 4 en 5, die de echte Ollama bijna nooit laat zien. En we controleren dat `chat()` telkens een `LLMError` met de juiste melding geeft. Zo'n test werkt zonder dat Ollama draait.
 
-Eerst gaan we terug naar bouwstap 1. Jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, [deel A](code/llm_client-a.md) tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.
+Eerst gaan we terug naar bouwstap 1. Jij draait de `ChatResult`-versie van `chat()`, en ik leg de code rustig uit (de rondleiding, [deel A](code/rondleiding__llm_client-a.md) tot en met D). Vóór de tests zelf komen er nog drie lessen: [02d](02d-tests-en-pytest.md) over tests, [02e](02e-de-nep-server.md) over de nep-server en [02f](02f-httpx-van-dichtbij.md) over waar die in httpx inhaakt.

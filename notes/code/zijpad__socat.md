@@ -4,7 +4,7 @@
 
 ## 1. Inleiding
 
-**Waar dit vandaan komt:** uit [bouwstap 2b, deel 4, sectie 8](tests-llm_client-b4.md#8-zelf-proberen). Daar liet je met `socat` een verbinding wegvallen. Hier kijken we wat dat ding nog meer kan. Je hebt dit niet nodig voor de volgende bouwstap.
+**Waar dit vandaan komt:** uit [bouwstap 2b, deel 4, sectie 8](bouwstap__2b-4-vangnet.md#8-zelf-proberen). Daar liet je met `socat` een verbinding wegvallen. Hier kijken we wat dat ding nog meer kan. Je hebt dit niet nodig voor de volgende bouwstap.
 
 **Wat je al weet:**
 - wat een server, een client en een poortnummer zijn: les [02a, stap 1](../02a-vraag-en-antwoord-over-http.md#stap-1--server-en-client);

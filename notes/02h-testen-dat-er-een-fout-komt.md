@@ -20,8 +20,8 @@ Tot nu toe was een test groen als er niets misging. In bouwstap 2b draaien we da
 Je hebt al bijna alles wat je nodig hebt:
 - hoe een test werkt, en dat een test die nooit rood kan worden niets bewijst: les [02d](02d-tests-en-pytest.md), stap 6;
 - het testplan, met per schakel een eigen nep-antwoord; bij schakel 1 en 2 gooit de nep-server zelf een fout: les [02e](02e-de-nep-server.md), stap 5;
-- `try / except`, en dat een fout naar boven gaat: rondleiding [deel B](code/llm_client-b.md);
-- `raise`, een eigen fouttype en `from e`: rondleiding [deel C](code/llm_client-c.md).
+- `try / except`, en dat een fout naar boven gaat: rondleiding [deel B](code/rondleiding__llm_client-b.md);
+- `raise`, een eigen fouttype en `from e`: rondleiding [deel C](code/rondleiding__llm_client-c.md).
 
 Wat nog ontbreekt, is een manier om tegen pytest te zeggen: hier verwacht ik een fout.
 
@@ -34,9 +34,9 @@ Wat nog ontbreekt, is een manier om tegen pytest te zeggen: hier verwacht ik een
 
 In het vervolg, les [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md), kijk je ín de gevangen fout: wat zit erin, en waar kwam hij vandaan?
 
-Er zit ook een nieuw stukje Python in: `with`. Hoe dat precies werkt, komt in de [bouwuitleg van 2b, deel 1](code/tests-llm_client-b1.md#4-wat-with-doet-nieuwe-constructie), en uitgebreider in het zijpad [`with` van binnen](code/zijpad__with-van-binnen.md). Hier lees je het gewoon als vaste zinsbouw (stap 1).
+Er zit ook een nieuw stukje Python in: `with`. Hoe dat precies werkt, komt in de [bouwuitleg van 2b, deel 1](code/bouwstap__2b-1-geen-verbinding.md#4-wat-with-doet-nieuwe-constructie), en uitgebreider in het zijpad [`with` van binnen](code/zijpad__with-van-binnen.md). Hier lees je het gewoon als vaste zinsbouw (stap 1).
 
-Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is weer de multimeter uit [deel C](code/llm_client-c.md): `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
+Alle voorbeelden staan in [`code/voorbeelden/test_fout_verwacht_voorbeeld.py`](code/voorbeelden/test_fout_verwacht_voorbeeld.py). Het is weer de multimeter uit [deel C](code/rondleiding__llm_client-c.md): `lees("OVLD")` moet een `MeetFout` geven, want "OVLD" is geen getal.
 
 ```python
 def lees(antwoord: str) -> float:
@@ -69,7 +69,7 @@ FAILED notes/code/voorbeelden/test_fout_verwacht_voorbeeld.py::test_naief - t...
 1 failed in 0.03s
 ```
 
-Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`. De fout gaat naar boven ([deel B](code/llm_client-b.md)), de test stopt, en pytest schrijft een `F` op ([les 02d, stap 5](02d-tests-en-pytest.md#stap-5--de-uitslag-lezen-punt-f-en-e)).
+Rood. Terwijl `lees()` precies doet wat hij moet doen. De test komt niet eens bij de `assert`. De fout gaat naar boven ([deel B](code/rondleiding__llm_client-b.md)), de test stopt, en pytest schrijft een `F` op ([les 02d, stap 5](02d-tests-en-pytest.md#stap-5--de-uitslag-lezen-punt-f-en-e)).
 
 Tweede idee: dan vang ik de fout zelf op.
 
@@ -137,7 +137,7 @@ E       Failed: DID NOT RAISE MeetFout
 
 En de derde rij, een andere soort fout. "Andere" gaat hier over de soort: de naam tussen de haakjes. Wat er in de melding staat, komt pas in stap 2.
 
-`pytest.raises` vangt alleen de soort die je noemt, net als `except` (rondleiding [deel B, sectie 2](code/llm_client-b.md#2-een-fout-opvangen-try--except--finally-nieuwe-constructie)). Elke andere soort valt door het net heen en gaat gewoon naar boven, alsof er geen net hing. De test stopt en wordt rood, net als bij het eerste idee uit sectie 2.
+`pytest.raises` vangt alleen de soort die je noemt, net als `except` (rondleiding [deel B, sectie 2](code/rondleiding__llm_client-b.md#2-een-fout-opvangen-try--except--finally-nieuwe-constructie)). Elke andere soort valt door het net heen en gaat gewoon naar boven, alsof er geen net hing. De test stopt en wordt rood, net als bij het eerste idee uit sectie 2.
 
 Wanneer gebeurt dat? Als je code iets anders doet dan je dacht. Stel, je gaat ervan uit dat `lees()` van elk onzin-antwoord een `MeetFout` maakt, dus ook van `None`:
 
@@ -168,7 +168,7 @@ Je test heeft een gat in `lees()` gevonden: niet elk onzin-antwoord wordt een `M
 
 Let op wat er níet staat: nergens "MeetFout verwacht". pytest vergelijkt hier niets; hij laat de andere fout gewoon door. Dat het de verkeerde soort is, zie je zelf aan de onderste `E`-regel: daar staat `TypeError`, en jij vroeg om `MeetFout`. Bij de tweede rij zei pytest het nog zelf (`DID NOT RAISE`). Hier moet jij het zien.
 
-De regel uit [deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt) geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
+De regel uit [deel C, de stamboom](code/rondleiding__llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt) geldt ook: noem je een ouder, dan vang je de kinderen mee. Hangen we ooit een `LLMTimeoutError` onder `LLMError`, dan vangt `pytest.raises(LLMError)` die gewoon.
 
 Eigenlijk is `pytest.raises` dus een `except` met één controle extra: als er níets te vangen viel, is dát de fout.
 
@@ -258,7 +258,7 @@ def test_te_breed() -> None:
         lees(None)
 ```
 
-Klinkt goed, maar het is dezelfde `lees(None)` als in stap 1. Die geeft geen `MeetFout`, maar een `TypeError` die `lees()` niet opvangt. Alleen: bijna elke fout stamt af van `Exception`, ook `TypeError` (rondleiding [deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)). Dus vangt `pytest.raises(Exception)` hem toch.
+Klinkt goed, maar het is dezelfde `lees(None)` als in stap 1. Die geeft geen `MeetFout`, maar een `TypeError` die `lees()` niet opvangt. Alleen: bijna elke fout stamt af van `Exception`, ook `TypeError` (rondleiding [deel C, de stamboom](code/rondleiding__llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)). Dus vangt `pytest.raises(Exception)` hem toch.
 
 Groen dus, om een reden die niets met de bedoeling te maken heeft. Zet er `MeetFout` neer in plaats van `Exception`, en je hebt precies de rode test uit stap 1, met de `TypeError` onderaan. Dat is wat er echt aan de hand is.
 
@@ -279,7 +279,7 @@ def test_assert_na_de_fout() -> None:
         assert False, "deze regel wordt nooit bereikt"
 ```
 
-`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit, want een `raise` verlaat het blok ([deel C, sectie 2](code/llm_client-c.md#2-zelf-een-fout-gooien-raise-nieuwe-constructie)). De regel eronder komt dus nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in [les 02i](02i-de-gevangen-fout-en-zijn-oorzaak.md).
+`assert False` faalt altijd, en toch is de test groen. De fout van `lees()` springt meteen het blok uit, want een `raise` verlaat het blok ([deel C, sectie 2](code/rondleiding__llm_client-c.md#2-zelf-een-fout-gooien-raise-nieuwe-constructie)). De regel eronder komt dus nooit aan de beurt. Controles horen ná het blok. Hoe je daar nog bij de gevangen fout komt, zie je in [les 02i](02i-de-gevangen-fout-en-zijn-oorzaak.md).
 
 ## 7. Zelf proberen
 

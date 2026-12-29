@@ -1,6 +1,6 @@
 # pytest — spiekbriefje
 
-Tests schrijven en draaien. De theorie staat in les [02d](../02d-tests-en-pytest.md) en [02e](../02e-de-nep-server.md), onze eigen test in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md).
+Tests schrijven en draaien. De theorie staat in les [02d](../02d-tests-en-pytest.md) en [02e](../02e-de-nep-server.md), onze eigen test in [`../code/bouwstap__2a-eerste-test.md`](../code/bouwstap__2a-eerste-test.md).
 
 **Inhoud**
 - [Namen: wat pytest vindt](#namen-wat-pytest-vindt)
@@ -107,7 +107,7 @@ In de nep-server is het verzoek te lezen: `request.method`, `request.url`, `requ
 Gebruik een **echt gemeten** antwoord als nep-antwoord; verzin er geen.
 **`raise` of `return`?** Doe wat de echte server en het netwerk doen. Komt er niets terug (geen verbinding, timeout), dan `raise httpx.ConnectError(..., request=request)`. Komt er wél een antwoord, ook een slecht (404, geen JSON), dan `return httpx.Response(...)`: de fout maakt je eigen code (`raise_for_status()`, `.json()`). `raise httpx.Response(...)` geeft `TypeError: exceptions must derive from BaseException`.
 **`json=None` is geen JSON `null`:** httpx leest het als "geen JSON meegegeven" en stuurt een lege body (`b''`), en dat is geen geldige JSON. Wil je echt `null` sturen, gebruik dan `content=b"null"`.
-*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py) · bouwstap [2b, deel 3, sectie 8](../code/tests-llm_client-b3.md#8-zelf-proberen) (de speelopdracht).*
+*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py) · bouwstap [2b, deel 3, sectie 8](../code/bouwstap__2b-3-antwoord-keuren.md#8-zelf-proberen) (de speelopdracht).*
 
 **Stub of spion.** Een stub geeft alleen een antwoord terug en test dus de terugweg. Een spion bewaart ook wat hij binnenkrijgt, zodat de test na de aanroep kan controleren wat er *verstuurd* is:
 
@@ -159,7 +159,7 @@ assert excinfo.value.__cause__ is None    # zelf gegooid, zonder from (schakel 5
 Valkuilen: `pytest.raises(Exception)` is groen bij elke fout, ook bij een `TypeError` door een tikfout · een `assert` in het blok, na de regel die de fout geeft, draait nooit · zet alleen de aanroep in het blok, de voorbereiding ervoor · een fouttest is vaak meteen groen; zet de `except` in de code even uit om hem één keer rood te zien · een fouttest is ook groen als je code álles afkeurt; daarom hoort er altijd een test met een goed antwoord naast.
 
 Van binnen: het oordeel valt in `__exit__` van `pytest.raises`, bij het verlaten van het blok. Zie [Python-spiekbriefje, *with*](python-spiekbriefje.md#with-werk-vooraf-en-achteraf-context-manager).
-*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) (`pytest.raises`, `match`) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md) (`excinfo`, de oorzaak) · bouwstap [2b, deel 1](../code/tests-llm_client-b1.md) (de test voor schakel 1) en [deel 3](../code/tests-llm_client-b3.md) (eerst rood, dan repareren) · [`../code/voorbeelden/test_fout_verwacht_voorbeeld.py`](../code/voorbeelden/test_fout_verwacht_voorbeeld.py) en [`test_oorzaak_voorbeeld.py`](../code/voorbeelden/test_oorzaak_voorbeeld.py).*
+*Zie: les [02h](../02h-testen-dat-er-een-fout-komt.md) (`pytest.raises`, `match`) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md) (`excinfo`, de oorzaak) · bouwstap [2b, deel 1](../code/bouwstap__2b-1-geen-verbinding.md) (de test voor schakel 1) en [deel 3](../code/bouwstap__2b-3-antwoord-keuren.md) (eerst rood, dan repareren) · [`../code/voorbeelden/test_fout_verwacht_voorbeeld.py`](../code/voorbeelden/test_fout_verwacht_voorbeeld.py) en [`test_oorzaak_voorbeeld.py`](../code/voorbeelden/test_oorzaak_voorbeeld.py).*
 
 ## src niet gevonden
 

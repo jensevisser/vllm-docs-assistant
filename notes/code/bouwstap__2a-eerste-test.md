@@ -13,7 +13,7 @@
 - wat een test is, wat `assert` doet, en hoe pytest tests vindt en draait: les [02d](../02d-tests-en-pytest.md);
 - waarom we een nep-server gebruiken in plaats van de echte Ollama, en dat de parameter `client` van `chat()` de koppelplaats is: les [02e](../02e-de-nep-server.md);
 - de vijf stations van httpx, en dat de nep-server op station ③ het transport vervangt: les [02f](../02f-httpx-van-dichtbij.md);
-- hoe `chat()` het verzoek opbouwt en het antwoord omzet naar een `ChatResult`: rondleiding [deel A](llm_client-a.md) en [deel D](llm_client-d.md).
+- hoe `chat()` het verzoek opbouwt en het antwoord omzet naar een `ChatResult`: rondleiding [deel A](rondleiding__llm_client-a.md) en [deel D](rondleiding__llm_client-d.md).
 
 **Wat dit bestand toevoegt:** de les gaf het idee, hier staat de uitvoering. Hoe je een nep-server vóór `httpx` zet, hoe onze test eruitziet, en waarom pytest `src` eerst niet kon vinden.
 
@@ -94,7 +94,7 @@ client = httpx.Client(
 - **`base_url="http://nep-ollama"`** moet erbij, ook al gaat er niets het netwerk op. `chat()` verstuurt naar het pad `/api/chat`, en httpx moet daar een volledige URL van kunnen maken. Laat je `base_url` weg, dan krijg je een onduidelijke fout die niets met je test te maken heeft. De naam zelf doet niet mee: er is geen server met die naam, en dat hoeft ook niet.
 - **`nep_ollama` staat ín de testfunctie.** Een `def` binnen een `def` mag, en zo houdt elke test zijn eigen nep-server met zijn eigen antwoord naast zich. In bouwstap 2b hebben we er vijf verschillende nodig.
 
-De parameter `client` van `chat()` is precies hiervoor gemaakt (rondleiding [deel A](llm_client-a.md)): *"`client` is bedoeld voor tests (nep-server); normaal laat je hem leeg."* Nu gebruiken we die ingang voor het eerst. Zonder die parameter zou `chat()` altijd zijn eigen echte client maken, en kon je hem niet omleiden.
+De parameter `client` van `chat()` is precies hiervoor gemaakt (rondleiding [deel A](rondleiding__llm_client-a.md)): *"`client` is bedoeld voor tests (nep-server); normaal laat je hem leeg."* Nu gebruiken we die ingang voor het eerst. Zonder die parameter zou `chat()` altijd zijn eigen echte client maken, en kon je hem niet omleiden.
 
 ## 3. De test, regel voor regel
 
@@ -120,7 +120,7 @@ Dit is het antwoord dat de echte Ollama ons gaf in [les 02a, sectie 4](../02a-vr
 
 Regels 36–38 zijn de hele aanroep: dezelfde `chat()` als altijd, maar met onze nep-client erbij. Ruff heeft hem over drie regels verdeeld, omdat hij op één regel langer werd dan 88 tekens. De modelnaam en de vraag doen hier niets: ze gaan naar de nep-server, die ze negeert. Ze staan er alleen omdat `chat()` ze nodig heeft.
 
-Regel 39 ruimt de client op. Bij een meegegeven client doet `chat()` dat zelf niet (rondleiding [deel B](llm_client-b.md), het `finally`-blok: `if client is None`). Dat is juist: wie de client maakt, ruimt hem op. Bij een nep-transport is er geen verbinding om te sluiten, dus het is netheid, geen noodzaak.
+Regel 39 ruimt de client op. Bij een meegegeven client doet `chat()` dat zelf niet (rondleiding [deel B](rondleiding__llm_client-b.md), het `finally`-blok: `if client is None`). Dat is juist: wie de client maakt, ruimt hem op. Bij een nep-transport is er geen verbinding om te sluiten, dus het is netheid, geen noodzaak.
 
 ```python
     assert isinstance(result, ChatResult)      # regel 41
@@ -137,7 +137,7 @@ Dit is schakel 5 uit [les 02c](../02c-wat-er-mis-kan-gaan.md), van de goede kant
 Twee regels verdienen aandacht:
 
 - **Regel 46** eist geen vaste waarde, want de duur van een aanroep ligt niet vast, ook niet tegen een nep-server ([les 02d, sectie 5](../02d-tests-en-pytest.md#5-knoppen-en-keuzes)). We controleren alleen dat het veld met iets zinnigs gevuld is.
-- **Regel 47** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd ([deel D, sectie 4](llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie)), en nu ligt het vast.
+- **Regel 47** controleert dat `raw` het **hele** antwoord bewaart, dus ook velden die `ChatResult` niet apart opslaat, zoals `load_duration`. Dat hebben we expres zo gebouwd ([deel D, sectie 4](rondleiding__llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie)), en nu ligt het vast.
 
 ### Wat de nep-server binnenkrijgt
 
@@ -213,7 +213,7 @@ Dit hoort bij deze bouwstap, niet bij de volgende. Het beste moment is nu, vóó
 
 De bedoeling: `"stream": false` en `"think": false` zitten in de body, en het pad is `/api/chat`.
 
-Die twee knoppen ken je uit [deel A, *Regels 43–49 — Het verzoek opbouwen*](llm_client-a.md#regels-4349--het-verzoek-opbouwen-nieuwe-constructie-x-or-y). Zonder `stream: false` komt het antwoord in losse stukjes binnen (les [02b](../02b-streaming-en-timeouts.md)). Zonder `think: false` denkt dit model eerst na, en dat vervuilt de meting.
+Die twee knoppen ken je uit [deel A, *Regels 43–49 — Het verzoek opbouwen*](rondleiding__llm_client-a.md#regels-4349--het-verzoek-opbouwen-nieuwe-constructie-x-or-y). Zonder `stream: false` komt het antwoord in losse stukjes binnen (les [02b](../02b-streaming-en-timeouts.md)). Zonder `think: false` denkt dit model eerst na, en dat vervuilt de meting.
 
 **Twee aanwijzingen:** in `nep_ollama` kun je `request.content` lezen, en met `json.loads(...)` maak je van die tekst weer een dict.
 

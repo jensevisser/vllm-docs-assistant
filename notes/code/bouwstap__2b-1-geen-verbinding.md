@@ -18,7 +18,7 @@
 ```
 
 **Wat je al weet:**
-- de nep-server en de parameter `client`: [bouwstap 2a](tests-llm_client-a.md);
+- de nep-server en de parameter `client`: [bouwstap 2a](bouwstap__2a-eerste-test.md);
 - `pytest.raises`, `match` en `excinfo`: les [02h](../02h-testen-dat-er-een-fout-komt.md) en [02i](../02i-de-gevangen-fout-en-zijn-oorzaak.md).
 
 **Na dit deel kun je:**

@@ -15,7 +15,7 @@ In [les 02h](02h-testen-dat-er-een-fout-komt.md) leerde je vastleggen dát er ee
 Wat je al weet:
 - `pytest.raises` en `match`, en dat controles ná het blok horen: les [02h](02h-testen-dat-er-een-fout-komt.md), stap 1 en 2 en sectie 6;
 - de oorzaak bewaren, en een foutmelding met lagen lezen: les [02c](02c-wat-er-mis-kan-gaan.md), stap 4;
-- `raise ... from e`, dat de oorspronkelijke fout als oorzaak aan de nieuwe hangt: rondleiding [deel C](code/llm_client-c.md), sectie 4;
+- `raise ... from e`, dat de oorspronkelijke fout als oorzaak aan de nieuwe hangt: rondleiding [deel C](code/rondleiding__llm_client-c.md), sectie 4;
 - de `+ where`-regel die pytest bij een mislukte `assert` laat zien: les [02d](02d-tests-en-pytest.md), stap 2;
 - dat de nep-server bij schakel 1 en 2 zelf een fout gooit: les [02e](02e-de-nep-server.md), stap 5, en les [02f](02f-httpx-van-dichtbij.md), stap 5.
 
@@ -26,7 +26,7 @@ Wat je al weet:
 
 **Nieuwe begrippen (2):** de gevangen fout (`excinfo`) · de `where`-regels.
 
-De voorbeelden staan in [`code/voorbeelden/test_oorzaak_voorbeeld.py`](code/voorbeelden/test_oorzaak_voorbeeld.py). Weer de multimeter, met `lees()` uit 02h en twee broertjes. `lees_zonder_oorzaak()` gooit de oorzaak weg met `from None` ([deel C](code/llm_client-c.md)). En `lees_te_breed()` heeft een `except` die alles vangt:
+De voorbeelden staan in [`code/voorbeelden/test_oorzaak_voorbeeld.py`](code/voorbeelden/test_oorzaak_voorbeeld.py). Weer de multimeter, met `lees()` uit 02h en twee broertjes. `lees_zonder_oorzaak()` gooit de oorzaak weg met `from None` ([deel C](code/rondleiding__llm_client-c.md)). En `lees_te_breed()` heeft een `except` die alles vangt:
 
 ```python
 def lees_te_breed(antwoord: str) -> float:
@@ -94,9 +94,9 @@ excinfo.value.__cause__ : ValueError("could not convert string to float: 'OVLD'"
 Wat je daar ziet:
 - `excinfo.type` is de soort fout die gevangen werd;
 - `excinfo.value` is de fout zelf, het object dat `raise` gooide; `str(...)` daarvan geeft de melding;
-- `excinfo.value.__cause__` is de oorzaak die `from e` eraan hing ([deel C, sectie 4](code/llm_client-c.md#4-een-fout-vertalen-raise--from-e-nieuwe-constructie)), hier de originele `ValueError` van `float()`.
+- `excinfo.value.__cause__` is de oorzaak die `from e` eraan hing ([deel C, sectie 4](code/rondleiding__llm_client-c.md#4-een-fout-vertalen-raise--from-e-nieuwe-constructie)), hier de originele `ValueError` van `float()`.
 
-Die twee lage streepjes aan beide kanten betekenen: dit is een naam van Python zelf, net als `__name__` uit [deel A](code/llm_client-a.md).
+Die twee lage streepjes aan beide kanten betekenen: dit is een naam van Python zelf, net als `__name__` uit [deel A](code/rondleiding__llm_client-a.md).
 
 ### Stap 2 — De oorzaak vastleggen, en de `where`-regels lezen
 
@@ -139,7 +139,7 @@ In [les 02d, stap 2](02d-tests-en-pytest.md#stap-2--assert-de-controle) zag je a
 
 Hier komt niets nieuws bij, alleen een toepassing van wat je al hebt. [Les 02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md) zeiden het allebei al in stap 5: voor schakel 1 en 2 geeft de nep-server geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
 
-Dat is gewoon de `raise` uit [deel C](code/llm_client-c.md), in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten. Dat gebeurt op station ③, het transport ([les 02f, stap 1](02f-httpx-van-dichtbij.md#stap-1--de-kaart)).
+Dat is gewoon de `raise` uit [deel C](code/rondleiding__llm_client-c.md), in de functie die je aan `MockTransport` meegeeft. `MockTransport` geeft die fout door alsof het netwerk het liet afweten. Dat gebeurt op station ③, het transport ([les 02f, stap 1](02f-httpx-van-dichtbij.md#stap-1--de-kaart)).
 
 Probeer maar (Ollama hoeft niet te draaien):
 
@@ -178,7 +178,7 @@ In een test maakt dat niets uit, want we zoeken op `"Geen verbinding"`. Maar als
 
 **Controleer je de oorzaak?** Ja, als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan ligt vast dat de vertaling bij de goede schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`, dus daar valt geen oorzaak te controleren.
 
-**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is een `JSONDecodeError` een soort `ValueError` ([deel C, de stamboom](code/llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)).
+**Hoe nauw kies je de soort van de oorzaak?** Net als bij `pytest.raises`: zo nauw als kan. Bij schakel 1 verwacht je een `httpx.ConnectError`. Bij schakel 4 een `json.JSONDecodeError`, en níet een `ValueError`, ook al is een `JSONDecodeError` een soort `ValueError` ([deel C, de stamboom](code/rondleiding__llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt)).
 
 Dat verschil is gemeten. Achter dezelfde melding "geen geldige JSON" zit bij een kapotte body een `JSONDecodeError`, en bij de client zonder adres uit [les 02f](02f-httpx-van-dichtbij.md) een gewone `ValueError`. Met `isinstance(..., ValueError)` keurt de test ze allebei goed. Met `json.JSONDecodeError` alleen de echte JSON-fout.
 
@@ -261,9 +261,9 @@ Schakel 1 doe ik voor, en daarbij leg ik `with` uit; de andere vier kun je zelf 
 
 Daarna komen de reparaties, elk met een test die eerst rood is:
 - het lijst-antwoord, dat nu een `AttributeError` geeft ([les 02h, sectie 6](02h-testen-dat-er-een-fout-komt.md#6-waar-het-misgaat));
-- de `ReadError`, die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt));
+- de `ReadError`, die nu nog als kale httpx-fout naar boven komt ([deel C, sectie 6](code/rondleiding__llm_client-c.md#6-wat-chat-nog-níet-opvangt));
 - de te ruime `except ValueError` ([les 02f, sectie 6](02f-httpx-van-dichtbij.md#6-waar-het-misgaat)).
 
-> **Alle drie zijn dicht:** het lijst-antwoord sinds [bouwstap 2b, deel 3](code/tests-llm_client-b3.md), de andere twee sinds [deel 4](code/tests-llm_client-b4.md).
+> **Alle drie zijn dicht:** het lijst-antwoord sinds [bouwstap 2b, deel 3](code/bouwstap__2b-3-antwoord-keuren.md), de andere twee sinds [deel 4](code/bouwstap__2b-4-vangnet.md).
 
 De waarschuwing bij `done_reason=length` is geen fout maar een logregel. Daar heb je ander gereedschap voor nodig, dus die krijgt een eigen stap.

@@ -1,5 +1,5 @@
 # VOORTGANG
-Datum:          2026-12-29
+Datum:          2026-12-30
 Waar ben ik:    Project 1 · Sprint 0 (Een LLM aanroepen en meten) · lessen 00–02i gelezen · rondleiding `src/llm_client.py` A–D gelezen · bouwstap 2a af · bouwstap 2b: deelstap 1–4 van 7 af (schakel 2–5, de controle op `content: null` en de smalle `try` om `response.json()` zelf geschreven) · zijpad "`with` van binnen" ligt klaar
 Wat werkt:      `chat()` praat met Ollama via `/api/chat`, geeft een `ChatResult` terug en vertaalt fouten naar `LLMError` ·
                 `tests/test_llm_client.py`: elf tests tegen een nep-server (`httpx.MockTransport`), groen in 0,04 s zonder Ollama. Een stub, een spion (zelf geschreven), per faalschakel een test met `pytest.raises` (soort, melding, oorzaak), een voor het vangnet `httpx.RequestError` (de verbinding valt weg), en een die bewaakt dat een fout in ons eigen verzoek (`nan`) een kale `ValueError` blijft; elke fouttest één keer rood gezien ·
@@ -17,15 +17,15 @@ Besluiten:      alleen projectbesluiten; werkafspraken staan in CLAUDE.md, de le
                 Ruff format-on-save blijft aan; `notes/` staat buiten ruff, want ruff 0.17 formatteert ook Python-blokken in `.md` en haalt in de voorbeelden bewust uitgelijnd commentaar weg ·
                 `pdf/studieboek.pdf` is het enige doelbestand om mee te nemen; in losse PDF's zijn de verwijzingen tussen lessen dood. Bij de afronding van Sprint 0 (stap 7) komt er een korte herhaal-PDF naast ·
                 uitgesteld: Azure (Project 3) en LangGraph (Project 2); besluit na de vacaturecheck eind Project 2
-Volgende stap:  de bestanden in `notes/code/` hernoemen (eigen commit, zie onder 4 hieronder), daarna deelstap 5 van 2b: de melding noemt de echte client.
+Volgende stap:  deelstap 5 van 2b: de melding noemt de echte client (`http.base_url`, `http.timeout`).
                 Bouwplan Sprint 0:
                 1. ~~`ChatResult` in `chat()`~~ — af (6 november 2026)
                 2a. ~~Eerste test met `httpx.MockTransport`~~ — af (8 november 2026); eigen spion-test erbij (24 november 2026)
-                2b. ~~voorbereiding: `ruff format` en regelverwijzingen~~ — af (27 november 2026). Deelstappen (bouwuitleg in `notes/code/tests-llm_client-b*.md`):
+                2b. ~~voorbereiding: `ruff format` en regelverwijzingen~~ — af (27 november 2026). Deelstappen (bouwuitleg in `notes/code/bouwstap__2b-*.md`):
                     1–2. ~~tests voor de vijf faalschakels met `pytest.raises`~~ — af (13 december 2026)
                     3. ~~schakel 5 strenger: lijst-antwoord en `content: null`, eerst rood~~ — af (26 december 2026)
                     4. ~~elke `except` op zijn eigen schakel~~: vangnet `httpx.RequestError` (vangt ook `ReadError`) na de specifieke `except`s, `except ValueError` alleen om `response.json()`; rondleiding deel C, sectie 6 bijwerken. Af (29 december 2026). In dezelfde commit één regel "dicht sinds" in les 02f, sectie 6 en les 02i, sectie 10
-                       na de commit van deelstap 4, als aparte commit (akkoord 26 december 2026): bestanden in `notes/code/` hernoemen, zodat de naam begint met de soort en dan `__`: `bouwstap__2a-eerste-test`, `bouwstap__2b-1-geen-verbinding`, `bouwstap__2b-3-antwoord-keuren`, `bouwstap__2b-4-vangnet`, `rondleiding__llm_client-a` t/m `-d`. De zijpaden (`zijpad__...`) zijn al hernoemd op 27 december 2026. Alle verwijzingen mee (ook `scripts/controleer_links.py`), bouwstappen een eigen deel in het studieboek ná de rondleidingen, naamregel in CLAUDE.md §4
+                       ~~bestanden in `notes/code/` hernoemen naar `soort__naam`~~ — af (30 december 2026); bouwstappen en zijpaden hebben een eigen deel in het studieboek
                     5. de melding noemt de echte client (`http.base_url`, `http.timeout`); de `match` van schakel 1 en 2 strenger
                     6. `"truncate": false` in de payload, met een `assert` in de spion (kan ik zelf)
                     7. de waarschuwing bij `done_reason=length` noemt `num_predict` én een vol contextvenster; test met `caplog` (fixture is nieuw: eerst een kort lesje 02j?)

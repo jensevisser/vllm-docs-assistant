@@ -39,7 +39,7 @@ logger.info("duur=%.2fs", 0.123)          # %s / %.2f: de logger vult zelf in (g
 
 `info` ook zien? Bovenaan je script: `logging.basicConfig(level=logging.INFO)`.
 In `src/` altijd logging, geen `print` ([CLAUDE.md §6](../../CLAUDE.md#6-omgeving-harde-regels)). De `%s`-plekken staan hieronder.
-*Zie: [`src/llm_client.py`](../../src/llm_client.py) regels 9, 83, 92 · rondleiding [deel A](../code/llm_client-a.md) en D.*
+*Zie: [`src/llm_client.py`](../../src/llm_client.py) regels 9, 83, 92 · rondleiding [deel A](../code/rondleiding__llm_client-a.md) en D.*
 
 ## Plaatshouders in tekst: %s en %.2f
 
@@ -80,7 +80,7 @@ import time                       # hele module; gebruik: time.perf_counter()
 ```
 
 `__name__` = naam van de module (`src.llm_client`), of `"__main__"` als je het bestand rechtstreeks start.
-*Zie: rondleiding [deel A](../code/llm_client-a.md).*
+*Zie: rondleiding [deel A](../code/rondleiding__llm_client-a.md).*
 
 ## Parameters alleen bij naam (de ster)
 
@@ -93,7 +93,7 @@ meet(1, 100, 10)         # TypeError: na * alleen bij naam
 ```
 
 **Parameter of argument?** De namen in de `def`-regel (`kanaal`, `bereik`, `nplc`) zijn de **parameters**. De waarden die je bij de aanroep meegeeft (`meet(1, 100, nplc=10)`) zijn de **argumenten**. Dezelfde plek, twee kanten: het aansluitpunt met het opschrift tegenover het signaal dat je erop zet.
-*Zie: `chat()`, regel 34 · rondleiding [deel A](../code/llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
+*Zie: `chat()`, regel 34 · rondleiding [deel A](../code/rondleiding__llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
 
 ## Een standaardwaarde als er niets is (x or y)
 
@@ -154,7 +154,7 @@ m = None
 "content" not in m          # TypeError: argument of type 'NoneType' is not iterable
 ```
 
-*Zie: `chat()`, regel 72 · rondleiding [deel D, sectie 3](../code/llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173).*
+*Zie: `chat()`, regel 72 · rondleiding [deel D, sectie 3](../code/rondleiding__llm_client-d.md#3-schakel-5-de-inhoud-controleren-regels-7173).*
 
 ## Een lijst of dict als standaardwaarde (valkuil)
 
@@ -174,7 +174,7 @@ log_meting(9.9)    # [10.0, 9.9]   ← oude meting hangt er nog
 ```
 
 Geldt voor lijst, dict en set. Getallen en teksten zijn veilig. Bekijken wat er bewaard is: `log_meting.__defaults__`.
-*Zie: rondleiding [deel A](../code/llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
+*Zie: rondleiding [deel A](../code/rondleiding__llm_client-a.md) · [`../code/voorbeelden/standaardwaarden.py`](../code/voorbeelden/standaardwaarden.py).*
 
 ## Naam versus ding (wat het is-gelijkteken doet)
 
@@ -273,7 +273,7 @@ m.waarde = 9.9                    # dataclasses.FrozenInstanceError
 ```
 
 Python maakt zelf de `__init__` en de weergave bij `print`.
-*Zie: `ChatResult`, regels 18–27 · rondleiding [deel D](../code/llm_client-d.md) · [`../code/voorbeelden/meting_dataclass.py`](../code/voorbeelden/meting_dataclass.py).*
+*Zie: `ChatResult`, regels 18–27 · rondleiding [deel D](../code/rondleiding__llm_client-d.md) · [`../code/voorbeelden/meting_dataclass.py`](../code/voorbeelden/meting_dataclass.py).*
 
 ## Type hint: een etiket, geen keuring
 
@@ -292,7 +292,7 @@ if not isinstance(data, dict):        # de grens: één keer keuren, daarna mag 
 ```
 
 De fout van een verkeerd type komt pas waar de waarde gebruikt wordt, vaak ver van waar hij binnenkwam. Een type checker (mypy, pyright) leest de etiketten vóór het draaien; die zit niet in ons project, en bij `Any` ziet hij niets. Voor veel velden tegelijk: Pydantic.
-*Zie: `chat()`, regel 71–72 · bouwstap [2b, deel 3](../code/tests-llm_client-b3.md) · [`../code/voorbeelden/type_hint_is_een_etiket.py`](../code/voorbeelden/type_hint_is_een_etiket.py).*
+*Zie: `chat()`, regel 71–72 · bouwstap [2b, deel 3](../code/bouwstap__2b-3-antwoord-keuren.md) · [`../code/voorbeelden/type_hint_is_een_etiket.py`](../code/voorbeelden/type_hint_is_een_etiket.py).*
 
 ## Het @-teken: een decorator
 
@@ -309,7 +309,7 @@ B = dataclass(B)
 `@f` boven een class of functie betekent: stop wat hieronder staat in `f`, en gebruik wat eruit komt. Met haakjes (`@dataclass(frozen=True)`) zijn dat de instellingen: die aanroep levert de decorator op, en die wordt toegepast.
 
 Er komen nog: `@pytest.fixture` en `@pytest.mark.parametrize` (bouwstap 2), `@property`, `@app.get("/ask")` (FastAPI, Project 3).
-*Zie: rondleiding [deel D, sectie 4](../code/llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie).*
+*Zie: rondleiding [deel D, sectie 4](../code/rondleiding__llm_client-d.md#4-een-eigen-resultaat-dataclass-nieuwe-constructie).*
 
 ## Twee klokken: hoe lang (`perf_counter`) tegenover wanneer (`time.time`)
 
@@ -327,7 +327,7 @@ duur = time.perf_counter() - start      # seconden, als float
 | gebruik voor | **hoe lang** iets duurde | **wanneer** iets gebeurde |
 
 Het losse getal van `perf_counter` zegt niets; alleen het verschil van twee aflezingen. Meet je een duur met `time.time()`, dan kan een klokcorrectie je een negatieve of te lange duur geven. Omgekeerd kun je met `perf_counter` geen datum opschrijven.
-*Zie: `chat()`, regels 51 en 69 · rondleiding [deel D, sectie 2](../code/llm_client-d.md#2-de-stopwatch-regels-51-en-69).*
+*Zie: `chat()`, regels 51 en 69 · rondleiding [deel D, sectie 2](../code/rondleiding__llm_client-d.md#2-de-stopwatch-regels-51-en-69).*
 
 ## Een functie als argument (callback)
 
@@ -352,7 +352,7 @@ meet_reeks(nep_multimeter, 3)             # [10.0003, 10.0003, 10.0003]
 Haakjes vergeten geeft geen fout, maar de functie zelf: `<function nep_multimeter at 0x7fb8b451dc60>`.
 Een functie is een gewone waarde: `instrument = oplopend` mag, daarna `instrument(5)`.
 De vakterm voor zo'n meegegeven functie is een **callback**: jouw code, aangeroepen door een ander stuk code op het moment dat het nodig is. Zo werkt de nep-server in de tests (`httpx.MockTransport(nep_ollama)`).
-*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py), regels 29–33 · uitleg in [`../code/tests-llm_client-a.md`](../code/tests-llm_client-a.md), sectie 2 · [`../code/voorbeelden/functie_als_argument.py`](../code/voorbeelden/functie_als_argument.py).*
+*Zie: [`tests/test_llm_client.py`](../../tests/test_llm_client.py), regels 29–33 · uitleg in [`../code/bouwstap__2a-eerste-test.md`](../code/bouwstap__2a-eerste-test.md), sectie 2 · [`../code/voorbeelden/functie_als_argument.py`](../code/voorbeelden/functie_als_argument.py).*
 
 ## with: werk vooraf en achteraf (context manager)
 
@@ -375,7 +375,7 @@ Een object met `__enter__` en `__exit__` heet een **context manager**. Twee soor
 - **een fout keuren**: `pytest.raises` beslist in zijn `__exit__`: geen fout → `DID NOT RAISE`, andere soort → `False`, de juiste → in `excinfo` en `True`. Daarom is `excinfo` pas ná het blok gevuld.
 
 Valkuil: een `__exit__` die altijd `True` geeft, slikt elke fout in.
-*Zie: het idee in [`../code/tests-llm_client-b1.md`](../code/tests-llm_client-b1.md), sectie 4 · van binnen in het zijpad [`../code/zijpad__with-van-binnen.md`](../code/zijpad__with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
+*Zie: het idee in [`../code/bouwstap__2b-1-geen-verbinding.md`](../code/bouwstap__2b-1-geen-verbinding.md), sectie 4 · van binnen in het zijpad [`../code/zijpad__with-van-binnen.md`](../code/zijpad__with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
 
 ## Hoofdletter of niet: list, None, ChatResult
 

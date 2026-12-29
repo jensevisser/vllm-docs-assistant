@@ -21,7 +21,7 @@
 **Wat je al weet:**
 - hoe een test werkt en wat `assert` doet: les [02d](02d-tests-en-pytest.md);
 - de vijf schakels die tussen `chat()` en een bruikbaar antwoord kunnen falen, met de melding die bij elke schakel hoort: les [02c](02c-wat-er-mis-kan-gaan.md);
-- dat `chat()` een parameter `client` heeft die we nog nooit gebruikt hebben: rondleiding [deel A](code/llm_client-a.md).
+- dat `chat()` een parameter `client` heeft die we nog nooit gebruikt hebben: rondleiding [deel A](code/rondleiding__llm_client-a.md).
 
 **Waarom deze les nu:** onze tests moeten alle vijf schakels kunnen nabootsen, ook de twee die de echte Ollama nooit laat zien. Daarvoor moet je de server kunnen vervangen door iets dat jij bestuurt.
 
@@ -39,7 +39,7 @@ We willen voor elk van de vijf schakels uit [les 02c](02c-wat-er-mis-kan-gaan.md
 
 **Schakel 4 en 5 kun je niet maken.** Schakel 4 is "de body is geen geldig JSON", schakel 5 is "het veld `message.content` ontbreekt". Ollama stuurt altijd keurig JSON met een `message` erin. Juist het gedrag van `chat()` bij een kapot antwoord wil je vastleggen. En dat kapotte antwoord levert de echte server niet.
 
-Hetzelfde geldt voor het gat uit [deel C, sectie 6](code/llm_client-c.md#6-wat-chat-nog-níet-opvangt). Om een `ReadError` te zien, zou Ollama midden in een antwoord moeten crashen.
+Hetzelfde geldt voor het gat uit [deel C, sectie 6](code/rondleiding__llm_client-c.md#6-wat-chat-nog-níet-opvangt). Om een `ReadError` te zien, zou Ollama midden in een antwoord moeten crashen.
 
 **De inhoud ligt niet vast.** Gemeten in dit project: hetzelfde model, dezelfde prompt en dezelfde seed gaven op 25 oktober 53 tokens, en op 1 november 43. Er zaten drie Ollama-updates tussen. Een test die `content == "hallo"` eist, is dus op een dag rood zonder dat er iets stuk is.
 
@@ -70,7 +70,7 @@ Het belangrijkste gevolg: de uitkomst van je test hangt nu alleen nog af van **j
 
 Een nep-server werkt alleen als je code een plek heeft waar iets anders ingeschoven kan worden. Die plek noemen we hier de **koppelplaats**.
 
-Kijk nog eens naar de ingang van `chat()` (rondleiding [deel A](code/llm_client-a.md)):
+Kijk nog eens naar de ingang van `chat()` (rondleiding [deel A](code/rondleiding__llm_client-a.md)):
 
 ```python
 def chat(
@@ -220,7 +220,7 @@ Dit is de blinde vlek van een stub. De nep-multimeter antwoordt 10,0003, wat je 
 
 In bouwstap 2b gebruiken we ze allebei. Stubs voor de vijf faalschakels van stap 5, en een spion die vastlegt dat `"truncate": false` echt wordt meegestuurd. Waarom dat ertoe doet, staat in het uitgewerkte voorbeeld van sectie 6.
 
-Je eigen test uit [bouwstap 2a, sectie 6](code/tests-llm_client-a.md#6-zelf-schrijven-optioneel), op `"stream": false` en `"think": false`, is zo'n spion. Het is precies de test die de proef met regel 46 rood maakt. Hoe je in httpx bij het verzoek komt, staat daar en in les [02f](02f-httpx-van-dichtbij.md), stap 2.
+Je eigen test uit [bouwstap 2a, sectie 6](code/bouwstap__2a-eerste-test.md#6-zelf-schrijven-optioneel), op `"stream": false` en `"think": false`, is zo'n spion. Het is precies de test die de proef met regel 46 rood maakt. Hoe je in httpx bij het verzoek komt, staat daar en in les [02f](02f-httpx-van-dichtbij.md), stap 2.
 
 ### Stap 5 — De vijf schakels zijn het testplan
 
@@ -318,6 +318,6 @@ Het bewijst dat `chat()` doet wat we bedacht hadden; het bewijst niet dat Ollama
 
 In bouwstap 2a staat de eerste test al. Het gemeten antwoord uit [les 02a](02a-vraag-en-antwoord-over-http.md) gaat door een nep-server heen, en zeven `assert`-regels leggen vast dat elk veld goed in `ChatResult` terechtkomt.
 
-Eerst zie je in les [02f](02f-httpx-van-dichtbij.md) waar zo'n nep-server in httpx precies inhaakt. Daarna lees je de uitleg van bouwstap 2a, [`code/tests-llm_client-a.md`](code/tests-llm_client-a.md), met de ene nieuwe constructie die daarvoor nodig is. Daar schrijf je ook zelf een spion (sectie 6).
+Eerst zie je in les [02f](02f-httpx-van-dichtbij.md) waar zo'n nep-server in httpx precies inhaakt. Daarna lees je de uitleg van bouwstap 2a, [`code/bouwstap__2a-eerste-test.md`](code/bouwstap__2a-eerste-test.md), met de ene nieuwe constructie die daarvoor nodig is. Daar schrijf je ook zelf een spion (sectie 6).
 
 Dan doen we bouwstap 2b: de tabel uit stap 5. Daarvoor komt er één nieuw stuk gereedschap bij: testen dát er een fout komt (les [02h](02h-testen-dat-er-een-fout-komt.md)). Daarna volgen de vijf reparaties aan `chat()`, elk met een test die eerst rood is.

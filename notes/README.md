@@ -1,6 +1,6 @@
 # Lessen
 
-**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na [les 02c](02c-wat-er-mis-kan-gaan.md) komt de rondleiding door [`src/llm_client.py`](../src/llm_client.py) ([deel A](code/llm_client-a.md)–D). Na [les 02f](02f-httpx-van-dichtbij.md) komt de uitleg van bouwstap 2a. [Les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md) komen vóór bouwstap 2b, en daarna de bouwuitleg van 2b, deel voor deel. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt. In `code/` begint zo'n bestand met `zijpad__`.
+**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na [les 02c](02c-wat-er-mis-kan-gaan.md) komt de rondleiding door [`src/llm_client.py`](../src/llm_client.py) ([deel A](code/rondleiding__llm_client-a.md)–D). Na [les 02f](02f-httpx-van-dichtbij.md) komt de uitleg van bouwstap 2a. [Les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md) komen vóór bouwstap 2b, en daarna de bouwuitleg van 2b, deel voor deel. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt. In `code/` begint elke bestandsnaam met de soort: `rondleiding__`, `bouwstap__` of `zijpad__`.
 
 - [00 — Het grote plaatje](00-het-grote-plaatje.md): wat we in Project 1 bouwen, wat RAG is, waarom we meten, en waar Sprint 0 past. Zonder code.
 - [01a — Van vraag naar antwoord: tokens en token voor token](01a-tokens-en-genereren.md): wat een token is, de kansverdeling over het volgende token, waarom uitvoer trager is dan invoer.
@@ -17,14 +17,14 @@
 
 # Code-rondleidingen en bouwuitleg
 
-- [`src/llm_client.py` — deel A](code/llm_client-a.md): het bestand in vogelvlucht, logging, de ingang van `chat()` (standaardwaarden en `*`), het verzoek opbouwen (`x or y`) en versturen.
-- [`src/llm_client.py` — deel B](code/llm_client-b.md): fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat als niemand hem opvangt.
-- [`src/llm_client.py` — deel C](code/llm_client-c.md): fouten gooien en vertalen (`raise`, het eigen fouttype `LLMError`, `raise ... from e`), en één gat in de foutafhandeling.
-- [`src/llm_client.py` — deel D](code/llm_client-d.md): de stopwatch, de inhoud controleren, `ChatResult` met `@dataclass`, en `chat()` zelf draaien.
-- [Bouwstap 2a — onze eerste test, regel voor regel](code/tests-llm_client-a.md): een functie als argument, de nep-server vóór httpx met `httpx.MockTransport`, de zeven `assert`-regels, en `pythonpath`. Lees eerst [les 02d](02d-tests-en-pytest.md), [02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Sectie 6: zelf een spion schrijven.
-- [Bouwstap 2b, deel 1 — schakel 1 in een test](code/tests-llm_client-b1.md): de eerste fouttest, hem één keer rood zien, en wat `with` doet in een paar zinnen. Lees eerst [les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md). Sectie 6: zelf schakel 2–5 schrijven.
-- [Bouwstap 2b, deel 3 — schakel 5 strenger](code/tests-llm_client-b3.md): waarom Python een verkeerd type niet tegenhoudt (de type hint als etiket), een test die rood is omdat de fout er nog in zit, en de controle op de grens. Sectie 9: zelf `content: null` repareren.
-- [Bouwstap 2b, deel 4 — elke `except` op zijn eigen schakel](code/tests-llm_client-b4.md): het vangnet `httpx.RequestError` voor een verbinding die wegvalt, waarom het onderaan hoort, en een smal `try`-blok. Sectie 9: zelf de te ruime `except ValueError` repareren.
+- [`src/llm_client.py` — deel A](code/rondleiding__llm_client-a.md): het bestand in vogelvlucht, logging, de ingang van `chat()` (standaardwaarden en `*`), het verzoek opbouwen (`x or y`) en versturen.
+- [`src/llm_client.py` — deel B](code/rondleiding__llm_client-b.md): fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat als niemand hem opvangt.
+- [`src/llm_client.py` — deel C](code/rondleiding__llm_client-c.md): fouten gooien en vertalen (`raise`, het eigen fouttype `LLMError`, `raise ... from e`), en één gat in de foutafhandeling.
+- [`src/llm_client.py` — deel D](code/rondleiding__llm_client-d.md): de stopwatch, de inhoud controleren, `ChatResult` met `@dataclass`, en `chat()` zelf draaien.
+- [Bouwstap 2a — onze eerste test, regel voor regel](code/bouwstap__2a-eerste-test.md): een functie als argument, de nep-server vóór httpx met `httpx.MockTransport`, de zeven `assert`-regels, en `pythonpath`. Lees eerst [les 02d](02d-tests-en-pytest.md), [02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Sectie 6: zelf een spion schrijven.
+- [Bouwstap 2b, deel 1 — schakel 1 in een test](code/bouwstap__2b-1-geen-verbinding.md): de eerste fouttest, hem één keer rood zien, en wat `with` doet in een paar zinnen. Lees eerst [les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md). Sectie 6: zelf schakel 2–5 schrijven.
+- [Bouwstap 2b, deel 3 — schakel 5 strenger](code/bouwstap__2b-3-antwoord-keuren.md): waarom Python een verkeerd type niet tegenhoudt (de type hint als etiket), een test die rood is omdat de fout er nog in zit, en de controle op de grens. Sectie 9: zelf `content: null` repareren.
+- [Bouwstap 2b, deel 4 — elke `except` op zijn eigen schakel](code/bouwstap__2b-4-vangnet.md): het vangnet `httpx.RequestError` voor een verbinding die wegvalt, waarom het onderaan hoort, en een smal `try`-blok. Sectie 9: zelf de te ruime `except ValueError` repareren.
 
 - [Zijpad: `with` van binnen](code/zijpad__with-van-binnen.md): bij bouwstap 2b, deel 1; `__enter__` en `__exit__`, een eigen mini-`pytest.raises`, en waarom `excinfo` pas na het blok gevuld is.
 - [Zijpad: `socat`, meten aan een verbinding](code/zijpad__socat.md): bij bouwstap 2b, deel 4; met de hand een HTTP-verzoek sturen, zelf de server spelen en elke faalschakel oproepen, meeluisteren tussen `chat()` en Ollama, en wie er bij een server kan (`127.0.0.1` of `0.0.0.0`).

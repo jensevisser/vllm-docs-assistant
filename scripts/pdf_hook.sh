@@ -39,7 +39,7 @@ case "$pad" in /*) ;; *) pad="$wortel/$pad" ;; esac
 case "$pad" in "$wortel"/*) ;; *) exit 0 ;; esac
 case "$pad" in "$wortel"/pdf/*) exit 0 ;; esac
 
-# Alleen wat in het studieboek staat: alle Markdown, plus de code uit Deel 5.
+# Alleen wat in het studieboek staat: alle Markdown, plus de code zelf.
 case "$pad" in
   *.md) ;;
   "$wortel"/src/*.py | "$wortel"/tests/*.py | "$wortel"/notes/code/voorbeelden/*.py) ;;

@@ -4,13 +4,13 @@
 
 ## 1. Inleiding
 
-**Waar dit vandaan komt:** uit [bouwstap 2b, deel 1](tests-llm_client-b1.md), sectie 4. Daar las je wat `with` doet: werk vooraf, het blok, en werk achteraf dat altijd gebeurt. Hier kijken we hoe Python dat regelt, en bouwen we een eigen mini-`pytest.raises`. Je hebt dit niet nodig voor de volgende bouwstap.
+**Waar dit vandaan komt:** uit [bouwstap 2b, deel 1](bouwstap__2b-1-geen-verbinding.md), sectie 4. Daar las je wat `with` doet: werk vooraf, het blok, en werk achteraf dat altijd gebeurt. Hier kijken we hoe Python dat regelt, en bouwen we een eigen mini-`pytest.raises`. Je hebt dit niet nodig voor de volgende bouwstap.
 
 **Wat je al weet:**
 - wat `with` doet, in het kort: bouwstap 2b, deel 1, sectie 4;
 - de drie uitkomsten van `pytest.raises` (groen, `DID NOT RAISE`, een andere soort): les [02h, stap 1](../02h-testen-dat-er-een-fout-komt.md#stap-1--een-verwachte-fout-pytestraises);
 - een class met `__init__` en `self`, en `issubclass`: [Python-spiekbriefje, *Overerving*](../naslag/python-spiekbriefje.md#overerving-een-class-bouwen-op-een-andere-class);
-- een fout gaat naar boven tot iemand hem opvangt: rondleiding [deel B, sectie 3](llm_client-b.md#3-waar-een-fout-naartoe-gaat-naar-boven).
+- een fout gaat naar boven tot iemand hem opvangt: rondleiding [deel B, sectie 3](rondleiding__llm_client-b.md#3-waar-een-fout-naartoe-gaat-naar-boven).
 
 **Na dit zijpad kun je:**
 - zeggen welke twee methodes Python aanroept bij `with`, en wanneer;
@@ -89,7 +89,7 @@ class Vangnet:
 Het is een gewone class met drie methodes. `__init__` onthoudt welke soort fout we verwachten. `__enter__` geeft het vangnet zelf terug. Al het keuren gebeurt in `__exit__`:
 
 - **geen fout** (`soort_fout is None`): dan klopt er iets niet, en gooit het vangnet zelf een `AssertionError`;
-- **de verwachte soort, of een kind ervan**: dat controleert `issubclass`, langs de stamboom uit [deel C](llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt). Het vangnet bewaart de fout en geeft `True`: afgehandeld;
+- **de verwachte soort, of een kind ervan**: dat controleert `issubclass`, langs de stamboom uit [deel C](rondleiding__llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt). Het vangnet bewaart de fout en geeft `True`: afgehandeld;
 - **een andere soort**: `False`, en de fout gaat door.
 
 De `!r` in de f-string ken je uit het zijpad [`sys.argv`](zijpad__sys-argv.md#stap-1--de-lijst-bekijken): je krijgt de weergave van `repr()`, met de soort erbij. `self.soort.__name__` is de naam van de class als tekst, hier `MeetFout`.
@@ -141,7 +141,7 @@ En `excinfo`? Het `__enter__` van pytest maakt een lege `excinfo` en geeft die t
 
 De meeste `with`-regels die je buiten tests tegenkomt, gaan over opruimen. Een `httpx.Client` is zo'n object: zijn `__exit__` sluit de client. Dat zag je in [`voorbeelden/with_opruimen.py`](voorbeelden/with_opruimen.py), ook na een fout in het blok.
 
-Dat is precies wat `try / finally` doet ([deel B, sectie 2](llm_client-b.md#2-een-fout-opvangen-try--except--finally-nieuwe-constructie)), zoals het `finally`-blok in `chat()` de client sluit. Het verschil: met `with` schrijft de maker van het object dat opruimen één keer, in `__exit__`. Jij hoeft het daarna nergens meer op te schrijven.
+Dat is precies wat `try / finally` doet ([deel B, sectie 2](rondleiding__llm_client-b.md#2-een-fout-opvangen-try--except--finally-nieuwe-constructie)), zoals het `finally`-blok in `chat()` de client sluit. Het verschil: met `with` schrijft de maker van het object dat opruimen één keer, in `__exit__`. Jij hoeft het daarna nergens meer op te schrijven.
 
 Het `__exit__` van `httpx.Client` geeft niets terug (nagekeken in de broncode van httpx 0.28.1). Een fout in het blok gaat dus gewoon naar boven, nadat de client gesloten is. Dat is ook wat je wilt: opruimen, maar de fout niet verstoppen.
 

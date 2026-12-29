@@ -1,7 +1,7 @@
 """Zet de Markdown-bestanden van deze repo om naar losse PDF's in pdf/.
 
 De originelen blijven staan; pdf/ spiegelt de mappenstructuur, dus
-notes/code/llm_client-a.md wordt pdf/notes/code/llm_client-a.pdf.
+notes/code/rondleiding__llm_client-a.md wordt pdf/notes/code/rondleiding__llm_client-a.pdf.
 
 Draaien (haalt markdown-it-py en pygments los van de projectomgeving op):
 

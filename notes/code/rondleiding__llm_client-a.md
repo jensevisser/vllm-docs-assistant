@@ -104,7 +104,7 @@ INFO:demo:dit is info
 WARNING:demo:dit is een waarschuwing
 ```
 
-Daarom staat `logging.basicConfig(level=logging.INFO)` straks vooraan in het commando waarmee je `chat()` uitprobeert ([deel D](llm_client-d.md)).
+Daarom staat `logging.basicConfig(level=logging.INFO)` straks vooraan in het commando waarmee je `chat()` uitprobeert ([deel D](rondleiding__llm_client-d.md)).
 
 **Wat een module is.** In Python is elk `.py`-bestand een **module**: code die je vanuit ander Python-code kunt importeren. Bij `from src.llm_client import chat` laadt Python het bestand [`src/llm_client.py`](../../src/llm_client.py), en geeft het de naam `src.llm_client`: de `/` wordt een punt en `.py` valt weg.
 
@@ -273,7 +273,7 @@ Een **`httpx.Client`** is een verbinding met vaste instellingen. In [les 02a](..
 - met `base_url` hoef je daarna alleen nog het endpoint op te geven, `"/api/chat"`, en plakt httpx het adres ervoor;
 - de `timeout` geldt voor elk verzoek via deze client.
 
-Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 ([deel B](llm_client-b.md)).
+Een client moet je na gebruik sluiten. Dat gebeurt op regel 68 ([deel B](rondleiding__llm_client-b.md)).
 
 ### Regels 53 en 55 — Versturen en uitpakken
 
@@ -287,7 +287,7 @@ Dit ken je uit [les 02a](../02a-vraag-en-antwoord-over-http.md):
 - `http.post("/api/chat", json=payload)` stuurt de `POST` naar `http://localhost:11434/api/chat`, met de payload als JSON-body;
 - `response.json()` maakt van de JSON-body Python, `data`. Ollama stuurt een JSON-object, dus `data` is een dict.
 
-Regel 54, `response.raise_for_status()`, en de regels eromheen (`try:` en `except`) zijn de foutafhandeling uit [les 02c](../02c-wat-er-mis-kan-gaan.md). Die komen in [deel B](llm_client-b.md) en C.
+Regel 54, `response.raise_for_status()`, en de regels eromheen (`try:` en `except`) zijn de foutafhandeling uit [les 02c](../02c-wat-er-mis-kan-gaan.md). Die komen in [deel B](rondleiding__llm_client-b.md) en C.
 
 ## 4. Zelf proberen
 
@@ -323,8 +323,8 @@ Wil je zelf variëren: start `uv run python` en typ regel voor regel. Afsluiten 
 ## 6. Wat komt hierna
 
 De rest van `chat()`, in drie delen:
-- **[deel B](llm_client-b.md):** fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat;
-- **[deel C](llm_client-c.md):** fouten gooien en vertalen (`raise`, ons eigen `LLMError`, `raise ... from e`);
-- **[deel D](llm_client-d.md):** het resultaat (`ChatResult` met `@dataclass`), en daarna `chat()` zelf draaien.
+- **[deel B](rondleiding__llm_client-b.md):** fouten opvangen (`try / except / finally`), en waar een fout naartoe gaat;
+- **[deel C](rondleiding__llm_client-c.md):** fouten gooien en vertalen (`raise`, ons eigen `LLMError`, `raise ... from e`);
+- **[deel D](rondleiding__llm_client-d.md):** het resultaat (`ChatResult` met `@dataclass`), en daarna `chat()` zelf draaien.
 
 Samen is dat de foutketen uit [les 02c](../02c-wat-er-mis-kan-gaan.md), nu in code.

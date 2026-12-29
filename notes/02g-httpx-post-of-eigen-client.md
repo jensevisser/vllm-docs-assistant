@@ -16,7 +16,7 @@
 
 **Wat je al weet:**
 - les [02a](02a-vraag-en-antwoord-over-http.md), stap 4: je eerste verzoek, met `httpx.post(...)` en de volledige URL;
-- rondleiding [deel A](code/llm_client-a.md): `chat()` maakt een Client (`http = client or httpx.Client(...)`) en verstuurt met `http.post("/api/chat", ...)`;
+- rondleiding [deel A](code/rondleiding__llm_client-a.md): `chat()` maakt een Client (`http = client or httpx.Client(...)`) en verstuurt met `http.post("/api/chat", ...)`;
 - [les 02f, stap 3](02f-httpx-van-dichtbij.md#stap-3--het-transport-de-laag-die-echt-verstuurt-station-③): de Client geeft het verzoek door aan zijn transport, en in een test is dat `MockTransport`;
 - [les 02f, stap 2](02f-httpx-van-dichtbij.md#stap-2--heen-van-dict-naar-verzoek-station-①-en-②) (*Wat er allemaal in zit*): de header `connection: keep-alive` en de timeout in `extensions`.
 
@@ -177,7 +177,7 @@ Over zeven runs kwam `httpx.post` uit op 4,3 tot 5,6 ms en de eigen Client op 0,
 
 **Wanneer welke?** `httpx.post` voor één losse aanroep of een snelle proef in de terminal, zoals in [les 02a](02a-vraag-en-antwoord-over-http.md). Een eigen Client voor alles in `src/`: code die je wilt testen, en code die vaker met dezelfde server praat.
 
-**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50). Aan het eind sluit hij hem (het `finally`-blok, [deel B](code/llm_client-b.md)). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt. Op dat punt doet `chat()` hetzelfde als `httpx.post`.
+**Wat dit betekent voor `chat()`.** `chat()` gebruikt een Client, maar maakt bij elke aanroep een nieuwe (regel 50). Aan het eind sluit hij hem (het `finally`-blok, [deel B](code/rondleiding__llm_client-b.md)). Tussen twee aanroepen van `chat()` wordt dus niets hergebruikt. Op dat punt doet `chat()` hetzelfde als `httpx.post`.
 
 Dat we toch een Client gebruiken, komt door twee andere rijen uit de tabel:
 1. **het transport:** zonder Client geen nep-server, en dus geen test zoals in bouwstap 2a;
@@ -246,4 +246,4 @@ In een meetprogramma open je een instrument één keer. Je opent de VISA-sessie,
 
 ## 10. Wat we hiermee gaan bouwen
 
-Nu weet je waarom elke test in [bouwstap 2a](code/tests-llm_client-a.md) een eigen Client maakt: alleen een Client neemt een `MockTransport` aan. In bouwstap 2b krijgt elke test zo'n eigen Client met zijn eigen nep-server. In bouwstap 4 stuurt de meetlat vijf vragen achter elkaar. Daar kun je één Client meegeven via `client=`, zodat de verbinding openblijft.
+Nu weet je waarom elke test in [bouwstap 2a](code/bouwstap__2a-eerste-test.md) een eigen Client maakt: alleen een Client neemt een `MockTransport` aan. In bouwstap 2b krijgt elke test zo'n eigen Client met zijn eigen nep-server. In bouwstap 4 stuurt de meetlat vijf vragen achter elkaar. Daar kun je één Client meegeven via `client=`, zodat de verbinding openblijft.

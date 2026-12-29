@@ -20,8 +20,8 @@
 | les [02a](02a-vraag-en-antwoord-over-http.md), stap 4 | `httpx.post(...)`, `json=`, het `response`-object, `response.json()` |
 | les [02b](02b-streaming-en-timeouts.md), stap 4 | de timeout, standaard 5 seconden |
 | les [02c](02c-wat-er-mis-kan-gaan.md), stap 2 | de vijf schakels en welke httpx-fout bij welke hoort |
-| rondleiding [deel A](code/llm_client-a.md) | `httpx.Client` met `base_url` en `timeout` |
-| rondleiding [deel B](code/llm_client-b.md) en [deel C](code/llm_client-c.md) | de fouten opvangen, en de familie `TransportError` |
+| rondleiding [deel A](code/rondleiding__llm_client-a.md) | `httpx.Client` met `base_url` en `timeout` |
+| rondleiding [deel B](code/rondleiding__llm_client-b.md) en [deel C](code/rondleiding__llm_client-c.md) | de fouten opvangen, en de familie `TransportError` |
 | les [02e](02e-de-nep-server.md), stap 4 | de spion: meekijken met wat er binnenkomt |
 
 Elk stukje klopte op zijn eigen plek, maar je hebt nooit gezien hoe ze aan elkaar vastzitten. Dat is wat deze les doet.
@@ -220,7 +220,7 @@ Nu de kaart er is, krijgt de tabel uit [les 02c](02c-wat-er-mis-kan-gaan.md) een
 | 5 inhoud | ⑤ jouw code | onze eigen controle op `message.content` | `LLMError` (van ons) |
 
 Zo verdelen de fouten zich in twee groepen:
-- **Station ③: er komt geen antwoord.** De verbinding of het wachten faalt. Deze fouten maakt het transport, en ze horen allemaal bij één familie: `httpx.TransportError` ([deel C](code/llm_client-c.md)). Ook het gat uit deel C, `ReadError`, zit hier: de verbinding valt weg midden in een antwoord.
+- **Station ③: er komt geen antwoord.** De verbinding of het wachten faalt. Deze fouten maakt het transport, en ze horen allemaal bij één familie: `httpx.TransportError` ([deel C](code/rondleiding__llm_client-c.md)). Ook het gat uit deel C, `ReadError`, zit hier: de verbinding valt weg midden in een antwoord.
 - **Station ⑤: er komt wel een antwoord, maar het deugt niet.** Deze fouten ontstaan pas in jouw code, op het moment dat je het antwoord controleert.
 
 Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig heeft. Voor schakel 3, 4 en 5 geeft hij een slecht antwoord terug. Voor schakel 1 en 2 geeft hij geen antwoord, maar gooit hij zelf de fout die het echte transport zou gooien.
@@ -231,7 +231,7 @@ Dat verklaart ook waarom de nep-server in bouwstap 2b twee soorten gedrag nodig 
 - **`base_url`**: het adres dat de Client vóór elk pad plakt. Echt: `http://localhost:11434`. In een test: een verzonnen naam zoals `http://nep-ollama`. Die wordt nooit opgezocht, maar moet er wel staan.
 - **`timeout`**: standaard 5 seconden (gecontroleerd: `Timeout(timeout=5.0)`). Wij zetten 120 s, vanwege de koude start ([les 02b](02b-streaming-en-timeouts.md)).
 - **`json=` of `data=`**: `json=` maakt JSON en zet de juiste header. `data=` doet iets anders, zie sectie 6.
-- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte ([deel B](code/llm_client-b.md), het `finally`-blok). In een test sluit de test hem zelf.
+- **De Client sluiten**: wie hem maakt, ruimt hem op. `chat()` sluit alleen een Client die hij zelf maakte ([deel B](code/rondleiding__llm_client-b.md), het `finally`-blok). In een test sluit de test hem zelf.
 
 ## 6. Waar het misgaat
 
@@ -259,11 +259,11 @@ Traceback (most recent call last):
 src.llm_client.LLMError: Antwoord is geen geldige JSON (stream per ongeluk aan?)
 ```
 
-De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, [deel C](code/llm_client-c.md)), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel ([les 02c, stap 4](02c-wat-er-mis-kan-gaan.md#stap-4--de-oorzaak-bewaren-en-een-foutmelding-van-onderen-lezen)).
+De onderste regel wijst naar station ⑤ en naar streaming, terwijl er een adres ontbreekt. Alleen omdat `chat()` de oorzaak bewaart (`raise ... from e`, [deel C](code/rondleiding__llm_client-c.md)), staat de echte fout erboven. Daarom lees je zo'n melding verder dan de onderste regel ([les 02c, stap 4](02c-wat-er-mis-kan-gaan.md#stap-4--de-oorzaak-bewaren-en-een-foutmelding-van-onderen-lezen)).
 
 Dit is een van de vier bevindingen van 1 november ("`except ValueError` staat te ruim"). Met de kaart zie je waarom het ertoe doet: de melding stuurt je naar het verkeerde station. In bouwstap 2b zetten we die `except` alleen nog om `response.json()`.
 
-> **Dit gat is dicht** sinds [bouwstap 2b, deel 4](code/tests-llm_client-b4.md#9-zelf-schrijven-gat-2-de-te-ruime-except-valueerror). Geef je `chat()` nu een client zonder `base_url`, dan krijg je de `ValueError` zelf te zien.
+> **Dit gat is dicht** sinds [bouwstap 2b, deel 4](code/bouwstap__2b-4-vangnet.md#9-zelf-schrijven-gat-2-de-te-ruime-except-valueerror). Geef je `chat()` nu een client zonder `base_url`, dan krijg je de `ValueError` zelf te zien.
 
 ## 7. Zelf proberen
 
@@ -310,7 +310,7 @@ Als je instrumenten via **VISA** hebt aangestuurd, ken je het idee van het trans
 
 ## 10. Wat we hiermee gaan bouwen
 
-Nu lees je de uitleg van bouwstap 2a ([`code/tests-llm_client-a.md`](code/tests-llm_client-a.md)). Daar zie je stap 3 van deze les terug in onze eerste test: een Client met `MockTransport` als transport. Aan het eind schrijf je zelf een spion ([sectie 6](code/tests-llm_client-a.md#6-zelf-schrijven-optioneel)). Je weet dan wat `request` is: het `httpx.Request` van station ②, dat op station ③ bij `nep_ollama` aankomt.
+Nu lees je de uitleg van bouwstap 2a ([`code/bouwstap__2a-eerste-test.md`](code/bouwstap__2a-eerste-test.md)). Daar zie je stap 3 van deze les terug in onze eerste test: een Client met `MockTransport` als transport. Aan het eind schrijf je zelf een spion ([sectie 6](code/bouwstap__2a-eerste-test.md#6-zelf-schrijven-optioneel)). Je weet dan wat `request` is: het `httpx.Request` van station ②, dat op station ③ bij `nep_ollama` aankomt.
 
 Daarna doet bouwstap 2b de tabel uit stap 5, met de nep-server op station ③. Voor schakel 1 en 2 laat hij het transport falen. Voor schakel 3 tot en met 5 geeft hij een slecht antwoord terug.
 

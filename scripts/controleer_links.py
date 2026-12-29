@@ -67,7 +67,7 @@ def doel_van(soort: str, waarde: str, bron: Path) -> Path | None:
         treffers = sorted(WORTEL.glob(f"notes/{waarde}-*.md"))
         return treffers[0] if treffers else None
     if soort == "deel":
-        return WORTEL / f"notes/code/llm_client-{waarde.lower()}.md"
+        return WORTEL / f"notes/code/rondleiding__llm_client-{waarde.lower()}.md"
     if soort == "foutmodus":
         return WORTEL / "FAILURE_MODES.md"
     if soort == "claude":
