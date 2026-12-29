@@ -8,6 +8,7 @@ Afspraak: [CLAUDE.md §0](../CLAUDE.md#0-flow). Een punt dat het lezen echt blok
 
 - Een sectielink springt naar het begin van de les, niet naar de sectie.
 - Vijf links wijzen naar iets buiten het boek (de map `scripts/`, de map `voorbeelden/`, het lege [`src/__init__.py`](../src/__init__.py)) en werken daar niet.
+- Het boek wordt alleen vanzelf bijgewerkt als Claude een bestand via Write of Edit wijzigt. Niet na een wijziging in VSCodium of via een script; dan met de hand bouwen (commando bovenin [`scripts/studieboek.py`](../scripts/studieboek.py)).
 - De inhoudsopgave toont backticks letterlijk (bijv. `` `kop_uit()` ``).
 - [FM-002](../FAILURE_MODES.md): waar de eerdere meting (86%) precies op aangreep, is niet teruggevonden.
 

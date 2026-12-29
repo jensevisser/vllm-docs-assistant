@@ -136,7 +136,7 @@ $ uv run python demo.py 1500
 ```
 
 `sys.argv[0]` is het bestand zelf, `sys.argv[1]` het eerste woord erachter. Altijd **tekst**, ook bij een getal: `float(sys.argv[1])` als je ermee wilt rekenen. Zonder argumenten heeft de lijst lengte 1, en geeft `sys.argv[1]` een `IndexError`. Meer dan twee knoppen → `argparse`.
-*Zie: uitleg in [`../code/sys-argv.md`](../code/sys-argv.md) · [`../code/voorbeelden/argumenten.py`](../code/voorbeelden/argumenten.py) · [`../code/voorbeelden/hoe_komt_er_iets_in.py`](../code/voorbeelden/hoe_komt_er_iets_in.py).*
+*Zie: uitleg in [`../code/zijpad__sys-argv.md`](../code/zijpad__sys-argv.md) · [`../code/voorbeelden/argumenten.py`](../code/voorbeelden/argumenten.py) · [`../code/voorbeelden/hoe_komt_er_iets_in.py`](../code/voorbeelden/hoe_komt_er_iets_in.py).*
 
 ## and / or in een voorwaarde, en kortsluiting
 
@@ -375,7 +375,7 @@ Een object met `__enter__` en `__exit__` heet een **context manager**. Twee soor
 - **een fout keuren**: `pytest.raises` beslist in zijn `__exit__`: geen fout → `DID NOT RAISE`, andere soort → `False`, de juiste → in `excinfo` en `True`. Daarom is `excinfo` pas ná het blok gevuld.
 
 Valkuil: een `__exit__` die altijd `True` geeft, slikt elke fout in.
-*Zie: het idee in [`../code/tests-llm_client-b1.md`](../code/tests-llm_client-b1.md), sectie 4 · van binnen in het zijpad [`../code/with-van-binnen.md`](../code/with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
+*Zie: het idee in [`../code/tests-llm_client-b1.md`](../code/tests-llm_client-b1.md), sectie 4 · van binnen in het zijpad [`../code/zijpad__with-van-binnen.md`](../code/zijpad__with-van-binnen.md) · [`../code/voorbeelden/with_opruimen.py`](../code/voorbeelden/with_opruimen.py) (de client sluit, ook na een fout) en [`with_van_binnen.py`](../code/voorbeelden/with_van_binnen.py) (een eigen mini-`pytest.raises`).*
 
 ## Hoofdletter of niet: list, None, ChatResult
 
@@ -404,6 +404,7 @@ data.get("message")         # None als het veld ontbreekt (data["message"] geeft
 isinstance(x, dict)         # is x een dict?
 "content" not in message    # ontbreekt deze sleutel?
 f"Timeout na {timeout} s"   # f-string: {..} wordt ingevuld
+type(e).__name__            # de naam van de soort als tekst, bijv. "ReadError"
 ```
 
 ## Docstring: beschrijving bij een functie of class

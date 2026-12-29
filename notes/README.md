@@ -1,6 +1,6 @@
 # Lessen
 
-**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na [les 02c](02c-wat-er-mis-kan-gaan.md) komt de rondleiding door [`src/llm_client.py`](../src/llm_client.py) ([deel A](code/llm_client-a.md)–D). Na [les 02f](02f-httpx-van-dichtbij.md) komt de uitleg van bouwstap 2a. [Les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md) komen vóór bouwstap 2b, en daarna de bouwuitleg van 2b, deel voor deel. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt.
+**Leesvolgorde:** de lessen op nummer, met de rondleidingen ertussen. Na [les 02c](02c-wat-er-mis-kan-gaan.md) komt de rondleiding door [`src/llm_client.py`](../src/llm_client.py) ([deel A](code/llm_client-a.md)–D). Na [les 02f](02f-httpx-van-dichtbij.md) komt de uitleg van bouwstap 2a. [Les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md) komen vóór bouwstap 2b, en daarna de bouwuitleg van 2b, deel voor deel. Een zijpad is niet nodig voor de volgende stap; lees het wanneer je wilt. In `code/` begint zo'n bestand met `zijpad__`.
 
 - [00 — Het grote plaatje](00-het-grote-plaatje.md): wat we in Project 1 bouwen, wat RAG is, waarom we meten, en waar Sprint 0 past. Zonder code.
 - [01a — Van vraag naar antwoord: tokens en token voor token](01a-tokens-en-genereren.md): wat een token is, de kansverdeling over het volgende token, waarom uitvoer trager is dan invoer.
@@ -24,9 +24,11 @@
 - [Bouwstap 2a — onze eerste test, regel voor regel](code/tests-llm_client-a.md): een functie als argument, de nep-server vóór httpx met `httpx.MockTransport`, de zeven `assert`-regels, en `pythonpath`. Lees eerst [les 02d](02d-tests-en-pytest.md), [02e](02e-de-nep-server.md) en [02f](02f-httpx-van-dichtbij.md). Sectie 6: zelf een spion schrijven.
 - [Bouwstap 2b, deel 1 — schakel 1 in een test](code/tests-llm_client-b1.md): de eerste fouttest, hem één keer rood zien, en wat `with` doet in een paar zinnen. Lees eerst [les 02h](02h-testen-dat-er-een-fout-komt.md) en [02i](02i-de-gevangen-fout-en-zijn-oorzaak.md). Sectie 6: zelf schakel 2–5 schrijven.
 - [Bouwstap 2b, deel 3 — schakel 5 strenger](code/tests-llm_client-b3.md): waarom Python een verkeerd type niet tegenhoudt (de type hint als etiket), een test die rood is omdat de fout er nog in zit, en de controle op de grens. Sectie 9: zelf `content: null` repareren.
+- [Bouwstap 2b, deel 4 — elke `except` op zijn eigen schakel](code/tests-llm_client-b4.md): het vangnet `httpx.RequestError` voor een verbinding die wegvalt, waarom het onderaan hoort, en een smal `try`-blok. Sectie 9: zelf de te ruime `except ValueError` repareren.
 
-- [Zijpad: `with` van binnen](code/with-van-binnen.md): bij bouwstap 2b, deel 1; `__enter__` en `__exit__`, een eigen mini-`pytest.raises`, en waarom `excinfo` pas na het blok gevuld is.
-- [Zijpad: `sys.argv`](code/sys-argv.md): woorden meegeven op de opdrachtregel, waarom `[0]` het bestand zelf is, en wanneer je `argparse` wilt. Geen projectcode; komt uit de voorbeeldbestanden.
+- [Zijpad: `with` van binnen](code/zijpad__with-van-binnen.md): bij bouwstap 2b, deel 1; `__enter__` en `__exit__`, een eigen mini-`pytest.raises`, en waarom `excinfo` pas na het blok gevuld is.
+- [Zijpad: `socat`, meten aan een verbinding](code/zijpad__socat.md): bij bouwstap 2b, deel 4; met de hand een HTTP-verzoek sturen, zelf de server spelen en elke faalschakel oproepen, meeluisteren tussen `chat()` en Ollama, en wie er bij een server kan (`127.0.0.1` of `0.0.0.0`).
+- [Zijpad: `sys.argv`](code/zijpad__sys-argv.md): woorden meegeven op de opdrachtregel, waarom `[0]` het bestand zelf is, en wanneer je `argparse` wilt. Geen projectcode; komt uit de voorbeeldbestanden.
 
 De voorbeelden uit de rondleidingen staan als losse bestanden in [`code/voorbeelden/`](code/voorbeelden/).
 

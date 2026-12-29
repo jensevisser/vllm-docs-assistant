@@ -25,7 +25,7 @@
 - de test voor schakel 1 lezen, en zeggen welke drie dingen hij vastlegt;
 - in een paar zinnen zeggen wat `with` doet.
 
-**Nieuwe Python-constructie (1):** `with`, alleen het idee. Hoe Python het van binnen regelt, staat in het zijpad [`with` van binnen](with-van-binnen.md). Dat heb je niet nodig voor de volgende stap.
+**Nieuwe Python-constructie (1):** `with`, alleen het idee. Hoe Python het van binnen regelt, staat in het zijpad [`with` van binnen](zijpad__with-van-binnen.md). Dat heb je niet nodig voor de volgende stap.
 
 Open [`tests/test_llm_client.py`](../../tests/test_llm_client.py) ernaast. De nieuwe test staat op regel 77–91.
 
@@ -209,4 +209,4 @@ Schrijf je ze zelf, zeg dan "review". Wil je dat ik ze voordoe, zeg dan "door".
 
 ## 8. Wat nu
 
-Deelstap 2: schakel 2 tot en met 5, zie sectie 6. Het zijpad [`with` van binnen](with-van-binnen.md) lees je wanneer je wilt.
+Deelstap 2: schakel 2 tot en met 5, zie sectie 6. Het zijpad [`with` van binnen](zijpad__with-van-binnen.md) lees je wanneer je wilt.

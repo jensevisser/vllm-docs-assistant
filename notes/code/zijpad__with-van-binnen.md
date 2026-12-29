@@ -92,7 +92,7 @@ Het is een gewone class met drie methodes. `__init__` onthoudt welke soort fout 
 - **de verwachte soort, of een kind ervan**: dat controleert `issubclass`, langs de stamboom uit [deel C](llm_client-c.md#de-ouder-bepaalt-wie-hem-opvangt). Het vangnet bewaart de fout en geeft `True`: afgehandeld;
 - **een andere soort**: `False`, en de fout gaat door.
 
-De `!r` in de f-string ken je uit het zijpad [`sys.argv`](sys-argv.md#stap-1--de-lijst-bekijken): je krijgt de weergave van `repr()`, met de soort erbij. `self.soort.__name__` is de naam van de class als tekst, hier `MeetFout`.
+De `!r` in de f-string ken je uit het zijpad [`sys.argv`](zijpad__sys-argv.md#stap-1--de-lijst-bekijken): je krijgt de weergave van `repr()`, met de soort erbij. `self.soort.__name__` is de naam van de class als tekst, hier `MeetFout`.
 
 Het script probeert de drie gevallen uit [les 02h, stap 1](../02h-testen-dat-er-een-fout-komt.md#stap-1--een-verwachte-fout-pytestraises) (echt gedraaid):
 
