@@ -38,7 +38,8 @@ def chat(
 ) -> ChatResult:
     """Stuur messages naar Ollama en geef het antwoord terug als ChatResult.
 
-    `client` is bedoeld voor tests (nep-server); normaal laat je hem leeg.
+    `client` is voor tests (nep-server) en voor meerdere vragen over één verbinding.
+    Geef je hem mee, dan tellen `base_url` en `timeout` niet: die zitten dan in de Client.
     """
     payload = {
         "model": model,
@@ -53,10 +54,12 @@ def chat(
         response = http.post("/api/chat", json=payload)
         response.raise_for_status()
     except httpx.TimeoutException as e:
-        raise LLMError(f"Timeout na {timeout} s (koude start? model te groot?)") from e
+        raise LLMError(
+            f"Timeout na {http.timeout.read} s (koude start? model te groot?)"
+        ) from e
     except httpx.ConnectError as e:
         raise LLMError(
-            f"Geen verbinding met Ollama op {base_url}; draait de server?"
+            f"Geen verbinding met Ollama op {http.base_url}; draait de server?"
         ) from e
     except httpx.HTTPStatusError as e:
         raise LLMError(f"HTTP {e.response.status_code}: {e.response.text}") from e

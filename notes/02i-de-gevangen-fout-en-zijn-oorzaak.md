@@ -174,6 +174,8 @@ Zie je trouwens het adres in de melding? `localhost:11434`, terwijl onze nep-cli
 
 In een test maakt dat niets uit, want we zoeken op `"Geen verbinding"`. Maar als de meetlat in bouwstap 4 een client met een ander adres meegeeft, noemt de melding het verkeerde adres. Die nemen we mee in 2b.
 
+> **Dit gat is dicht** sinds [bouwstap 2b, deel 5](code/bouwstap__2b-5-echte-client.md). De melding noemt nu het adres van de Client zelf, hier dus `http://nep-ollama`.
+
 ## 5. Knoppen en keuzes
 
 **Controleer je de oorzaak?** Ja, als je code een fout vertaalt met `from e`, en dat doet `chat()` bij schakel 1 tot en met 4. Dan ligt vast dat de vertaling bij de goede schakel gebeurde. Bij schakel 5 gooit `chat()` zelf een `LLMError` zonder `from`, dus daar valt geen oorzaak te controleren.

@@ -84,7 +84,9 @@ def test_schakel_1_geen_verbinding() -> None:
         transport=httpx.MockTransport(nep_ollama),
         base_url="http://nep-ollama",
     )
-    with pytest.raises(LLMError, match="Geen verbinding") as excinfo:
+    with pytest.raises(
+        LLMError, match="Geen verbinding met Ollama op http://nep-ollama"
+    ) as excinfo:
         chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
     client.close()
 
@@ -100,8 +102,9 @@ def test_schakel_2_Het_duurt_te_lang_voor_er_antwoord_komt() -> None:
     client = httpx.Client(
         transport=httpx.MockTransport(nep_ollama),
         base_url="http://nep-ollama",
+        timeout=3.0,
     )
-    with pytest.raises(LLMError, match="Timeout na") as excinfo:
+    with pytest.raises(LLMError, match="Timeout na 3.0 s") as excinfo:
         chat("qwen3.5:9b", [{"role": "user", "content": "zeg hallo"}], client=client)
     client.close()
 
